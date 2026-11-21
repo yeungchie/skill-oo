@@ -10,6 +10,12 @@ ycExceptionDef(ExcDefaultError ycException::ValueError)
     ; **返回**
     ;   (ExcDefaultError) - 构造器返回错误对象
 
+ycExceptionDef(ExcNilDefault ExcBBError ?source nil)
+    ; 测试用错误类：显式 ?source nil，默认来源应为 nil。
+    ;
+    ; **返回**
+    ;   (ExcNilDefault) - 构造器返回错误对象
+
 
 let((e inner caught)
     e = ExcBBError("bb")
@@ -37,12 +43,16 @@ let((e inner caught)
     _Assert(classp(e 'ycException::ValueError)  "define: second parent")
     _Assert(e->source() == "ExcDefaultError"  "define: default source from name")
 
+    e = ExcNilDefault("nil-default")
+    _Assert(classp(e 'ExcNilDefault)  "define: generated child of generated class")
+    _Assert(e->source() == nil  "define: explicit nil source at definition")
+
     e = ycException::New('ExcBBError "factory" nil "src" inner)
     _Assert(classp(e 'ExcBBError)  "define: New factory class")
     _Assert(e->source() == "src"  "define: New factory source")
     _Assert(e->cause() == inner  "define: New factory cause")
 
-    _Assert(printself(ExcBBError("print")) == "ExcBBError(\"print\")"
+    _Assert(printself(ExcBBError("print")) == "ExcBBError: print"
         "define: inherited printself")
 
     _Assert(_TestSeqEq(
@@ -95,6 +105,18 @@ let((e inner caught)
     _AssertError(lambda(()
         evalstring("ycExceptionDef(ExcBadSource ycException::IOError ?source 42)")
     ) "define: rejects non-string source")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(nil ycException::IOError)")
+    ) "define: rejects nil class name")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(ExcBadNil nil)")
+    ) "define: rejects nil parent")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(ExcBadOpt ycException::IOError ?bogus 1)")
+    ) "define: rejects unknown option")
 )
 
 _TestChildDone = t

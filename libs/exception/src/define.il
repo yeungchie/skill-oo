@@ -1,7 +1,7 @@
 useNamespace("ycException")
 
 
-defmacro(ycExceptionDef (s_name s_parent \@key (source nil))
+defmacro(ycExceptionDef (\@rest l_args)
     ; 一步定义 ycException::Error 的子类及其构造器。
     ;
     ; 展开为同名的 defclass 与 procedure；构造器支持格式串、?source、
@@ -9,25 +9,45 @@ defmacro(ycExceptionDef (s_name s_parent \@key (source nil))
     ; ?source 省略时取类名的基础名；需要模块前缀时显式传入。
     ;
     ; **参数**
-    ;   s_name    (sym)      - 子类名（不求值）
-    ;   s_parent  (sym)      - 父类名（不求值，必须是已加载的错误类）
-    ;   ?source   (str|nil)  - 生成构造器的默认来源；省略取类名基础名
+    ;   l_args  (list) - 子类名、父类名与可选的 ?source 值
     ;
     ; **返回**
     ;   (progn) - 展开为类定义与构造器定义；参数非法时以 error() 中断
-    let((name parent src formals)
-        name = s_name
-        parent = s_parent
-        unless(symbolp(name) && name != t
-            error("ycExceptionDef: class name must be a symbol other than t")
+    let((name parent src srcSet rest item formals)
+        name = car(l_args)
+        parent = cadr(l_args)
+        rest = cddr(l_args)
+        unless(symbolp(name) && name != nil && name != t
+            error("ycExceptionDef: class name must be a non-nil symbol other than t")
         )
-        unless(symbolp(parent) && parent != t
-            error("ycExceptionDef: parent must be a symbol other than t")
+        unless(symbolp(parent) && parent != nil && parent != t
+            error("ycExceptionDef: parent must be a non-nil symbol other than t")
         )
-        unless(source == nil || stringp(source)
-            error("ycExceptionDef: ?source must be a string or nil")
+        while(rest
+            item = car(rest)
+            cond(
+                (item == '?source
+                    when(srcSet
+                        error("ycExceptionDef: duplicate ?source")
+                    )
+                    unless(cdr(rest)
+                        error("ycExceptionDef: ?source requires a value")
+                    )
+                    src = cadr(rest)
+                    unless(src == nil || stringp(src)
+                        error("ycExceptionDef: ?source must be a string or nil")
+                    )
+                    srcSet = t
+                    rest = cddr(rest)
+                )
+                (t
+                    error("ycExceptionDef: unknown option %A" item)
+                )
+            )
         )
-        src = if(source source symbolToString(name))
+        unless(srcSet
+            src = symbolToString(name)
+        )
         formals = list(name 't_fmt
             '\@key list('source src) list('cause nil)
             '\@rest 'l_args)

@@ -19,14 +19,20 @@ procedure(_ExcCtxThrow()  ; -> never
 )
 
 
-defclass(ExcNotError () ())
+defclass(ExcNotError () (
+    _data(
+        \@initarg _data
+        \@initform nil
+    )
+))
 
 
-_TestRun("ycException" 144
+_TestRun("ycException" 160
     "test_error.il"
     "test_try.il"
     "test_case.il"
     "test_define.il"
+    "test_namespace.il"
 )
 
 ; END

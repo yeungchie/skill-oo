@@ -3,9 +3,10 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-; Load the namespace registry first (no dependencies), then bootstrap
-; ycPathLib - the loop below needs ycPathLib::CurrentFile. ycIO is a
-; regular package below; Path->open resolves ycIO:::Open at call time.
+; Load the namespace registry first (no dependencies), then ycException
+; (it has no ycPathLib dependency, so later modules may define error classes
+; at load time), then ycPathLib - the loop below needs ycPathLib::CurrentFile.
+; ycIO is a regular package below; Path->open resolves ycIO:::Open at call time.
 let((path dir)
     path = get_filename(piport)
     unless(pcreMatchp("/" path)
@@ -13,6 +14,7 @@ let((path dir)
     )
     dir = pcreReplace(pcreCompile("(?<=/)[^/]+/*$") path "" 0)
     load(strcat(dir "registry.il"))
+    load(strcat(dir "exception/load.il"))
     load(strcat(dir "pathlib/load.il"))
 )
 
@@ -25,7 +27,6 @@ let((dir pkgs)
     pkgs = list(
         "io"
         "lang"
-        "exception"
         "regex"
         "subprocess"
         "codec"

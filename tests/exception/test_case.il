@@ -146,9 +146,13 @@ let((v n)
         evalstring("ycErrorCase(ycException::Error(\"x\") 1)")
     ) "case: rejects non-list clause")
 
-    _AssertError(lambda(()
+    _AssertErrorMsg(lambda(()
         evalstring("ycErrorCase(ycException::Error(\"x\") (() 1))")
-    ) "case: rejects empty class list")
+    ) "class list must not be empty" "case: rejects empty class list")
+
+    _AssertError(lambda(()
+        evalstring("ycErrorCase(ycException::Error(\"x\") (ycException::IOError))")
+    ) "case: rejects empty clause body")
 
     _AssertError(lambda(()
         evalstring("ycErrorCase(ycException::Error(\"x\") ((ycException::IOError 1) 2))")

@@ -26,6 +26,9 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
             )
             target = car(clause)
             forms = cdr(clause)
+            unless(forms
+                error("ycErrorCase: clause requires at least one body form")
+            )
             cond(
                 (target == t
                     when(sawDefault
@@ -33,6 +36,9 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
                     )
                     sawDefault = t
                     test = t
+                )
+                (target == nil
+                    error("ycErrorCase: class list must not be empty")
                 )
                 (symbolp(target)
                     when(sawDefault

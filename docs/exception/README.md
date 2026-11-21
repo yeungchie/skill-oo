@@ -13,7 +13,8 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycErrorCase` 按错误类分派，写法接近 `case`；分支先写具体子类，再写父类。
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 - 原生 `error()` 自动包装为 `NativeError`，外来 `throw` 包装为 `ControlError`；原始载荷不可恢复。
-- 错误模块本身不打印、不记录日志；需要留痕时在处理器中显式处理。
+- 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
+- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。
 
 ## 快速上手
 
@@ -66,6 +67,10 @@ ycException::Error(
 **描述**
 
 构造通用错误对象。`t_fmt` 是消息或格式串；给出格式参数时按 `lsprintf` 规则展开，没有格式参数时原样作为消息，因此普通消息中的 `%` 不需要转义。`?source` 省略时默认为 `"ycException::Error"`，显式 `?source nil` 表示无来源。`?cause` 用于串接上一级错误。
+
+`printself` / `%A` 输出 `ycException::Error: 消息`；有上下文时末尾附 `@上下文`，消息中的引号与反斜杠按原文显示，不再转义。
+
+构造器参数校验由共享工厂 `ycException::New` 执行，因此参数错误的消息前缀是 `ycException::New`，而不是具体子类名。
 
 **参数**
 
@@ -234,7 +239,7 @@ ycException::IOError(
 => ycException::IOError
 ```
 
-表示文件、端口、子进程、数据库访问等 I/O 类失败。构造参数与 `Error` 相同，默认来源为 `"ycException::IOError"`；继承 `Error` 的全部方法。
+表示文件、端口、子进程等 I/O 类失败。数据库错误由具体模块自己的错误基类表达，不要依赖 `ycException::IOError` 统一捕获。构造参数与 `Error` 相同，默认来源为 `"ycException::IOError"`；继承 `Error` 的全部方法。
 
 **例程**
 
@@ -300,7 +305,7 @@ ycException::NativeError(
 => ycException::NativeError
 ```
 
-包装原生 `error()`。由 `ycTry` 自动创建时，`source()` 是原生错误的来源函数名；消息末尾的 `*Error* ` 前缀会被去掉。也可以手动构造；默认来源为 `"ycException::NativeError"`。
+包装原生 `error()`。由 `ycTry` 自动创建时，`source()` 是原生错误的来源函数名；消息开头的 `*Error* ` 前缀会被去掉。也可以手动构造；默认来源为 `"ycException::NativeError"`。
 
 **例程**
 
@@ -401,6 +406,8 @@ ycException::New(
 
 `ycException::Error` — 指定类的新实例；类不存在、不是错误子类或构造失败时以 `error()` 中断。
 
+`New` 用 `errset` 包住构造过程；自定义子类的 `initializeInstance` 不应在其中主动 `Raise`，否则会被压成“cannot construct”诊断。
+
 **例程**
 
 ```lisp
@@ -487,7 +494,7 @@ ycErrorCase(
 => any
 ```
 
-按错误类分派。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时以 `error()` 中断。分支先写具体子类、再写父类，否则父类分支会截走子类。
+按错误类分派已捕获的错误；它不负责捕获，捕获请用 `ycTry`。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时以 `error()` 中断。每个分支至少一个表达式，空分支在展开期以 `error()` 中断。分支先写具体子类、再写父类，否则父类分支会截走子类。
 
 **参数**
 
@@ -531,7 +538,7 @@ ycExceptionDef(
 => progn
 ```
 
-一行定义错误子类及其构造器。展开为同名的 `defclass` 与 `procedure`；构造器支持格式串、`?source`、`?cause` 与格式参数。`?source` 省略时取类名的基础名；需要模块前缀时显式传入。父类必须已加载。
+一行定义错误子类及其构造器。展开为同名的 `defclass` 与 `procedure`；构造器支持格式串、`?source`、`?cause` 与格式参数。`?source` 省略时取类名的基础名；显式 `?source nil` 表示默认来源为 `nil`；需要模块前缀时显式传入字符串。父类必须已加载。
 
 在模块中使用时，必须先把子类名登记进本模块的 `src/ns.il`，再调用本宏；`ns.il` 先于源码加载，类名才能落在本模块命名空间。
 
@@ -541,7 +548,7 @@ ycExceptionDef(
 | --- | --- | --- | --- |
 | s_name | sym |  | 子类名，不参与求值 |
 | s_parent | sym |  | 父类名，不参与求值，必须是已加载的错误类 |
-| ?source t_source | str / nil | 类名基础名 | 生成构造器的默认来源 |
+| ?source t_source | str / nil | 类名基础名 | 生成构造器的默认来源；显式 `nil` 表示无来源 |
 
 **返回值**
 
@@ -581,12 +588,12 @@ ycErrorCase(e
 
 - 原生 `error()` 不可类型化：只能包装为 `NativeError`，按消息或来源字符串分类不可靠。
 - 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
-- 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出错误对象的描述（类名、消息、上下文），不会再只显示通用 throw 信息；此时无法再按类型捕获。
+- 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError: 消息 @上下文` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。
 - 需要按类型处理时，必须在外层使用 `ycTry`；`ycTry` 没有 `?except` 时会把错误继续抛出，最外层最终仍以原生错误显示具体描述。
-- `errset` 能接住本模块的抛出并继续执行，但拿不到错误对象与原消息；要按类型或消息处理，使用 `ycTry` / `ycErrorCase`。
+- 顶层没有活动 `ycTry` 时，`errset` 能拿到具体消息但拿不到错误对象；活动 `ycTry` 内再用 `errset` 截住 `Raise` 的 `throw` 时，`?except` 看不到该错误。不要用 `errset` 包住可能 `raise` 的调用。
 - `err(err)` 不能按标签捕获；本模块只用 `throw` 与内部标签。
 - `unwindProtect` 保护体内不能用非局部 `return` 跳出外层 `prog`；`ycTry` 本体与处理器用返回值或状态变量传递结果。
-- 同一个错误对象在不同函数中重抛时，`raise` 生成副本；处理器不要依赖对象身份，按字段与类型判断。
+- 同一个错误对象在不同函数中重抛时，`raise` 生成副本，只复制 `message/source/context/cause`；手写子类的额外槽不会保留。处理器不要依赖对象身份，按字段与类型判断。
 - 嵌套 `ycTry` 的内层 `?finally` 先于外层处理器执行。
 
 [返回首页](../../README.md)

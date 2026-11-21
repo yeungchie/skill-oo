@@ -19,7 +19,7 @@ procedure(_Catch(g_thunk)  ; -> any
         )
         when(res
             payload = car(res)
-            when(listp(payload) && car(payload) == '_Raised
+            when(listp(payload) && car(payload) == _Raised
                 payload = cadr(payload)
             )
         )
@@ -62,7 +62,7 @@ procedure(_Try(g_body g_except g_finally)  ; -> any
                 )
                 (and(
                         listp(car(res))
-                        car(car(res)) == '_Raised
+                        car(car(res)) == _Raised
                     )
                     err = cadr(car(res))
                     if(g_except
@@ -152,6 +152,13 @@ defmacro(ycTry (\@rest l_args)
                     )
                     sawFinally = t
                     stage = 'finally
+                )
+                ((and
+                        listp(item)
+                        symbolp(car(item))
+                        pcreMatchp("^\\?" symbolToString(car(item)))
+                    )
+                    error("ycTry: unknown keyword %A" car(item))
                 )
                 ((symbolp(item) && pcreMatchp("^\\?" symbolToString(item)))
                     error("ycTry: unknown keyword %A" item)

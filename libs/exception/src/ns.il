@@ -25,8 +25,9 @@ addToNamespace("ycException"
         _ResolveContext  ; proc
         _WithContext  ; proc
         _Throw  ; proc
+        _TopDescription  ; proc
         _Raise  ; sym
-        _Raised  ; sym
+        _Raised  ; var
         _Unset  ; sym
 
         ; try.il

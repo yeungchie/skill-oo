@@ -48,13 +48,13 @@ let((e inner outer caught depthSym)
         "error: toSkill snapshot")
 
     e = ycException::IOError("printed")
-    _Assert(printself(e) == "ycException::IOError(\"printed\")"
+    _Assert(printself(e) == "ycException::IOError: printed"
         "error: printself without context")
 
     caught = _ExcCatch(lambda(()
         ycException::IOError("ctx")->raise(?context "where")
     ))
-    _Assert(printself(caught) == "ycException::IOError(\"ctx\") @where"
+    _Assert(printself(caught) == "ycException::IOError: ctx @where"
         "error: printself with context")
 
     ; ---------- New factory ----------
@@ -88,9 +88,10 @@ let((e inner outer caught depthSym)
         ycException::New('ycException::Error "x" nil nil "cause")
     ) "new: rejects non-Error cause")
 
-    _AssertError(lambda(()
+    _AssertErrorMsg(lambda(()
         ycException::New('ExcNotError "x" nil nil nil)
-    ) "new: rejects non-Error class")
+    ) "not a ycException::Error subclass"
+        "new: rejects non-Error class")
 
     _AssertError(lambda(()
         ycException::New('NoSuchExcClass "x" nil nil nil)
@@ -183,6 +184,15 @@ let((e inner outer caught depthSym)
     _AssertErrorMsg(lambda(()
         ycException::IOError("top-level %s" "detail")->raise()
     ) "top-level detail" "raise: top-level displays specific message")
+
+    _AssertErrorMsg(lambda(()
+        ycException::IOError(
+            "outer-detail"
+            ?source "src"
+            ?cause ycException::ValueError("inner-detail")
+        )->raise()
+    ) "cause=ycException::ValueError: inner-detail"
+        "raise: top-level displays source and cause")
 
     _AssertErrorMsg(lambda(()
         ycTry(ycException::Error("unhandled detail")->raise())

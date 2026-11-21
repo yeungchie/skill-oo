@@ -3,6 +3,8 @@ useNamespace("ycException")
 
 ; _TryDepth 由 _Try 在动态作用域内局部绑定。_Throw 用 boundp/fixp 判断
 ; 当前是否有捕获者；因此 _Throw 必须保持动态作用域，不能放进 inScheme。
+; _Raised 是唯一载荷标记对象，避免正常返回同形列表被误判为抛出。
+_Raised = makeTable("ycException::Raised")
 
 
 ; ---------- error data ----------
@@ -132,13 +134,13 @@ defmethod(printself (self(Error))  ; -> str
     ;   self  (Error) - 错误实例
     ;
     ; **返回**
-    ;   (str) - ycException::IOError("消息")；有上下文时附在末尾
+    ;   (str) - ycException::IOError: 消息；有上下文时末尾附 @上下文
     if(self->_data->context
     then
-        lsprintf("%A(%A) @%s"
+        lsprintf("%A: %s @%s"
             className(self) self->_data->message self->_data->context)
     else
-        lsprintf("%A(%A)" className(self) self->_data->message)
+        lsprintf("%A: %s" className(self) self->_data->message)
     )
 )
 
@@ -333,9 +335,31 @@ procedure(_Throw(g_err)  ; -> never
     )
     if(boundp('_TryDepth) && fixp(_TryDepth) && _TryDepth > 0
     then
-        throw('_Raise list('_Raised g_err))
+        throw('_Raise list(_Raised g_err))
     else
-        error("%A" g_err)
+        error("%s" _TopDescription(g_err))
+    )
+)
+
+
+procedure(_TopDescription(g_err)  ; -> str
+    ; 生成顶层错误描述：类名、消息、上下文，并附来源与原因链。
+    ;
+    ; **参数**
+    ;   g_err  (Error) - 错误对象
+    ;
+    ; **返回**
+    ;   (str) - 可读的单行描述；非默认来源与原因链递归展开
+    let((text)
+        text = lsprintf("%A" g_err)
+        when(g_err->source()
+                && g_err->source() != lsprintf("%A" className(g_err))
+            text = lsprintf("%s source=%s" text g_err->source())
+        )
+        when(g_err->cause()
+            text = lsprintf("%s cause=%A" text g_err->cause())
+        )
+        text
     )
 )
 

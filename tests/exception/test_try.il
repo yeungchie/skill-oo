@@ -109,6 +109,10 @@ let((v e res caught)
     _Assert(classp(v 'ycException::NativeError)
         "try: native error rethrown without handler")
 
+    _AssertErrorMsg(lambda(()
+        ycTry(error("native-detail"))
+    ) "native-detail" "try: top-level native error keeps message")
+
     ; ---------- grouping and nesting ----------
 
     v = ycTry(
@@ -185,6 +189,24 @@ let((v e res caught)
         "try: normal Error return is not a throw")
     _Assert(v->message() == "returned"  "try: normal Error value kept")
 
+    v = ycTry(
+        errset(ycException::Error("swallowed")->raise() nil)
+        ?except(e)
+            "caught"
+    )
+    _Assert(v == nil  "try: inner errset swallows raise")
+
+    let((markerSym)
+        markerSym = findSymbol("_Raised" ?namespace "ycException")
+        v = ycTry(
+            list(markerSym ycException::Error("normal-marker"))
+            ?except(e)
+                "caught"
+        )
+        _Assert(car(v) == markerSym
+            "try: normal marker-shaped list is not a throw")
+    )
+
     res = errset(
         ycTry(
             ycException::Raise(ycException::Error("x"))
@@ -196,6 +218,13 @@ let((v e res caught)
     _Assert(res == nil  "try: errset catches rethrow")
     _Assert(car(errset.errset) == "error"
         "try: top-level rethrow becomes native error")
+    _AssertErrorMsg(lambda(()
+        ycTry(
+            ycException::Raise(ycException::Error("rethrow-detail"))
+            ?except(e)
+                e->raise()
+        )
+    ) "rethrow-detail" "try: top-level rethrow keeps message")
 
     _TryOrder = nil
     res = errset(
@@ -245,6 +274,10 @@ let((v e res caught)
     _AssertError(lambda(()
         evalstring("ycTry(1 ?bogus 2)")
     ) "try: unknown keyword rejected")
+
+    _AssertError(lambda(()
+        evalstring("ycTry(1 ?bogus() 2)")
+    ) "try: unknown list keyword rejected")
 
     _AssertError(lambda(()
         evalstring("ycTry(1 ?except(a b) a)")
