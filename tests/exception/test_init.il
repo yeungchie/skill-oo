@@ -6,18 +6,7 @@ procedure(_ExcCatch(g_thunk "g")  ; -> any
     ;
     ; **返回**
     ;   (any) - 捕获到的 Error；正常返回时为返回值；原生错误为 nil
-    let((res payload)
-        ycException::_TryDepth = ycException::_TryDepth + 1
-        res = errset(catch('ycException::_Raise funcall(g_thunk)) nil)
-        ycException::_TryDepth = ycException::_TryDepth - 1
-        when(res
-            payload = car(res)
-            when(listp(payload) && car(payload) == 'ycException::_Raised
-                payload = cadr(payload)
-            )
-        )
-        payload
-    )
+    ycException::_Catch(g_thunk)
 )
 
 
@@ -33,7 +22,7 @@ procedure(_ExcCtxThrow()  ; -> never
 defclass(ExcNotError () ())
 
 
-_TestRun("ycException" 142
+_TestRun("ycException" 144
     "test_error.il"
     "test_try.il"
     "test_case.il"

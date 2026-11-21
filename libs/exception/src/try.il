@@ -1,6 +1,33 @@
 useNamespace("ycException")
 
 
+procedure(_Catch(g_thunk)  ; -> any
+    ; 内部捕获助手：在动态 _TryDepth 绑定下执行 thunk。
+    ;
+    ; **参数**
+    ;   g_thunk  (funobj) - 零参 thunk
+    ;
+    ; **返回**
+    ;   (any) - 捕获到的 Error；正常返回时为返回值；原生错误为 nil
+    let((res payload outer)
+        outer = 0
+        when(boundp('_TryDepth) && fixp(_TryDepth) && _TryDepth > 0
+            outer = _TryDepth
+        )
+        let(((_TryDepth (outer + 1)))
+            res = errset(catch('_Raise funcall(g_thunk)) nil)
+        )
+        when(res
+            payload = car(res)
+            when(listp(payload) && car(payload) == '_Raised
+                payload = cadr(payload)
+            )
+        )
+        payload
+    )
+)
+
+
 procedure(_Try(g_body g_except g_finally)  ; -> any
     ; ycTry 的运行时实现：执行本体、分派错误并保证清理段执行。
     ;
@@ -11,40 +38,42 @@ procedure(_Try(g_body g_except g_finally)  ; -> any
     ;
     ; **返回**
     ;   (any) - 本体或处理器的返回值；无处理器时错误继续抛出
-    let((res info err result)
+    let((res info err result outer)
+        outer = 0
+        when(boundp('_TryDepth) && fixp(_TryDepth) && _TryDepth > 0
+            outer = _TryDepth
+        )
+        let(((_TryDepth (outer + 1)))
+            res = errset(catch('_Raise funcall(g_body)) nil)
+            unless(res
+                info = errset.errset
+            )
+        )
         unwindProtect(
-            progn(
-                _TryDepth++
-                res = errset(catch('_Raise funcall(g_body)) nil)
-                _TryDepth--
-                unless(res
-                    info = errset.errset
+            result = cond(
+                (!res
+                    err = _ErrorFromInfo(info)
+                    if(g_except
+                    then
+                        funcall(g_except err)
+                    else
+                        Raise(err)
+                    )
                 )
-                result = cond(
-                    (!res
-                        err = _ErrorFromInfo(info)
-                        if(g_except
-                        then
-                            funcall(g_except err)
-                        else
-                            Raise(err)
-                        )
+                (and(
+                        listp(car(res))
+                        car(car(res)) == '_Raised
                     )
-                    (and(
-                            listp(car(res))
-                            car(car(res)) == '_Raised
-                        )
-                        err = cadr(car(res))
-                        if(g_except
-                        then
-                            funcall(g_except err)
-                        else
-                            Raise(err)
-                        )
+                    err = cadr(car(res))
+                    if(g_except
+                    then
+                        funcall(g_except err)
+                    else
+                        Raise(err)
                     )
-                    (t
-                        car(res)
-                    )
+                )
+                (t
+                    car(res)
                 )
             )
             when(g_finally

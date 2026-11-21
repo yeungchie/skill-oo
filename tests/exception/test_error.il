@@ -1,4 +1,4 @@
-let((e inner outer caught)
+let((e inner outer caught depthSym)
     ; ---------- construction ----------
 
     e = ycException::Error("hello")
@@ -189,7 +189,21 @@ let((e inner outer caught)
     ) "unhandled detail" "try: top-level no-handler displays specific message")
 
     errset(ycException::Error("depth")->raise() nil)
-    _Assert(ycException::_TryDepth == 0  "raise: try depth restored")
+    depthSym = findSymbol("_TryDepth" ?namespace "ycException")
+    _Assert(!depthSym || !boundp(depthSym)
+        "raise: try depth unbound at top level")
+
+    errset(
+        ycTry(
+            ycException::Error("depth")->raise()
+            ?except(err)
+                err->raise()
+        )
+        nil
+    )
+    depthSym = findSymbol("_TryDepth" ?namespace "ycException")
+    _Assert(!depthSym || !boundp(depthSym)
+        "raise: try depth unbound after rethrow")
 )
 
 _TestChildDone = t

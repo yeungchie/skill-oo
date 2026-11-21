@@ -135,6 +135,17 @@ let((v e res caught)
     _Assert(_TestSeqEq(car(_TryOrder) list('inner 'outer))
         "try: nested order inner then outer")
 
+    v = _ExcCatch(lambda(()
+        ycTry(
+            ycTry(1)
+            ycException::Raise(ycException::Error("outer-after-inner"))
+            ?except(e)
+                "outer-caught"
+        )
+    ))
+    _Assert(v == "outer-caught"
+        "try: outer catch survives inner try")
+
     _TryOrder = nil
     v = _ExcCatch(lambda(()
         ycTry(
