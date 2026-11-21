@@ -71,14 +71,14 @@ procedure(String(t_s "t")  ; -> String
 ; ---------- 方法安装 ----------
 
 inScheme(
-procedure(_InstallString(self t_value "gt")  ; -> any
+procedure(_InstallString(self t_value "gt")  ; -> t
     ; 把 String 的全部方法安装到实例（由 initializeInstance 调用）。
     ;
     ; **参数**
     ;   t_value  (str) - 实例持有的原生字符串
     ;
     ; **返回**
-    ;   (any) - 返回最后一条安装赋值的结果，调用方忽略
+    ;   (t) - 安装完成；调用方忽略
 
 self->str = lambda(()  ; -> str
     ; 返回当前包装的原生字符串。
@@ -305,6 +305,7 @@ self->naturalLess = lambda((t_other "t")  ; -> t | nil
     NaturalLess(t_value t_other)
 )
 
+t
 ))
 
 inScheme(
