@@ -1,0 +1,590 @@
+# ycException
+
+[返回首页](../../README.md)
+
+Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、消息、来源、上下文与原因链，调用方按类分派而不用解析消息字符串。
+
+## 概要
+
+- 所有错误类继承 `ycException::Error`；实例判定用 `classp`，子类自动匹配父类。
+- 错误对象只读：`message()`、`source()`、`context()`、`cause()` 返回构造与最近一次抛出点的信息。
+- `Raise` 与 `e->raise(...)` 等价；`?context` 省略时沿用已有上下文，没有则自动取调用者名。
+- `ycTry` 按语句捕获：本体在前，`?except` / `?finally` 分段；处理器先执行，`?finally` 最后执行。
+- `ycErrorCase` 按错误类分派，写法接近 `case`；分支先写具体子类，再写父类。
+- `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
+- 原生 `error()` 自动包装为 `NativeError`，外来 `throw` 包装为 `ControlError`；原始载荷不可恢复。
+- 错误模块本身不打印、不记录日志；需要留痕时在处理器中显式处理。
+
+## 快速上手
+
+```lisp
+; 构造与读取
+e = ycException::IOError("file not found: %s" "./x")
+e->message()
+; => "file not found: ./x"
+e->source()
+; => "ycException::IOError"
+
+; 捕获、处理与清理
+ycTry(
+    e->raise(?context "ycIO::Open")
+    ?except(err)
+        printf("%s: %s\n" err->context() err->message())
+    ?finally
+        printf("cleanup\n")
+)
+; => 依次打印 "ycIO::Open: file not found: ./x" 与 "cleanup"
+
+; 按类分派
+ycErrorCase(e
+    (ycException::ValueError "value")
+    (ycException::IOError "io")
+    (t "other")
+)
+; => "io"
+
+; 自定义错误类
+ycExceptionDef(MyError ycException::ValueError ?source "ycMy::Error")
+MyError("bad record: %d" 7)->message()
+; => "bad record: 7"
+```
+
+## API 参考
+
+### ycException::Error <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::Error(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::Error
+```
+
+**描述**
+
+构造通用错误对象。`t_fmt` 是消息或格式串；给出格式参数时按 `lsprintf` 规则展开，没有格式参数时原样作为消息，因此普通消息中的 `%` 不需要转义。`?source` 省略时默认为 `"ycException::Error"`，显式 `?source nil` 表示无来源。`?cause` 用于串接上一级错误。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| t_fmt | str |  | 消息或格式串；不是字符串时以 `error()` 中断 |
+| ?source g_source | str / nil | `"ycException::Error"` | 错误来源；显式 `nil` 表示不记录 |
+| ?cause g_cause | Error / nil | nil | 原因链的上一级错误；不是错误对象时以 `error()` 中断 |
+| g_args | any |  | 可选格式参数；省略时 `t_fmt` 原样作为消息 |
+
+**返回值**
+
+`ycException::Error` — 新错误对象。
+
+**例程**
+
+```lisp
+e = ycException::Error("plain 100%")
+e->message()
+; => "plain 100%"
+
+e = ycException::Error("count=%d" 3)
+e->message()
+; => "count=3"
+e->source()
+; => "ycException::Error"
+
+inner = ycException::ValueError("inner")
+outer = ycException::Error("outer" ?cause inner)
+outer->cause() == inner
+; => t
+```
+
+**方法**
+
+> 必须使用 `->` 符号调用方法。
+
+#### message <sub>`method`</sub>
+
+```text
+e->message()
+=> str
+```
+
+返回构造时格式化后的消息。
+
+**例程**
+
+```lisp
+ycException::Error("hello")->message()
+; => "hello"
+```
+
+#### source <sub>`method`</sub>
+
+```text
+e->source()
+=> str / nil
+```
+
+返回错误来源：原生错误的来源函数名、构造时给出的模块名，或类名缺省来源。显式 `?source nil` 时为 `nil`。
+
+**例程**
+
+```lisp
+ycException::IOError("x")->source()
+; => "ycException::IOError"
+ycException::IOError("x" ?source nil)->source()
+; => nil
+```
+
+#### context <sub>`method`</sub>
+
+```text
+e->context()
+=> str / nil
+```
+
+返回最近一次抛出点的上下文。尚未抛出过的对象为 `nil`；同一对象在不同函数中以不同上下文重抛时，只保留最近一次。
+
+**例程**
+
+```lisp
+e = ycException::Error("x")
+e->context()
+; => nil
+
+ycTry(
+    e->raise(?context "ycLib::Load")
+    ?except(err)
+        err->context()
+)
+; => "ycLib::Load"
+```
+
+#### cause <sub>`method`</sub>
+
+```text
+e->cause()
+=> Error / nil
+```
+
+返回原因链的上一级错误。
+
+**例程**
+
+```lisp
+inner = ycException::ValueError("inner")
+ycException::IOError("outer" ?cause inner)->cause() == inner
+; => t
+```
+
+#### raise <sub>`method`</sub>
+
+```text
+e->raise(
+    [ ?context g_context ]
+)
+=> never
+```
+
+抛出自身，与 `ycException::Raise(e ...)` 等价。`?context` 省略时保留对象已有上下文；对象没有上下文时自动取调用者名；`?context nil` 清空；字符串覆盖。需要换上下文时生成同类型副本，原对象不变。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串以 `error()` 中断 |
+
+**例程**
+
+```lisp
+ycTry(
+    ycException::Error("boom")->raise(?context "ycRun")
+    ?except(e)
+        e->context()
+)
+; => "ycRun"
+```
+
+#### toSkill <sub>`method`</sub>
+
+```text
+e->toSkill()
+=> list
+```
+
+返回错误快照 `(类名 消息 来源 上下文 原因快照)`；原因快照是对 `cause()` 递归调用 `toSkill()` 的结果，没有原因时为 `nil`。
+
+**例程**
+
+```lisp
+ycException::IOError("x" ?source "src")->toSkill()
+; => (ycException::IOError "x" "src" nil nil)
+```
+
+### ycException::IOError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::IOError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::IOError
+```
+
+表示文件、端口、子进程、数据库访问等 I/O 类失败。构造参数与 `Error` 相同，默认来源为 `"ycException::IOError"`；继承 `Error` 的全部方法。
+
+**例程**
+
+```lisp
+e = ycException::IOError("cannot open %s" "./x")
+classp(e 'ycException::IOError)
+; => t
+classp(e 'ycException::Error)
+; => t
+```
+
+### ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ValueError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::ValueError
+```
+
+表示取值非法、越界或格式不符。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`；继承 `Error` 的全部方法。
+
+**例程**
+
+```lisp
+classp(ycException::ValueError("bad") 'ycException::Error)
+; => t
+```
+
+### ycException::TypeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::TypeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::TypeError
+```
+
+表示参数类型不符。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`；继承 `Error` 的全部方法。
+
+**例程**
+
+```lisp
+ycException::TypeError("expected a list, got %A" 42)->message()
+; => "expected a list, got 42"
+```
+
+### ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NativeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::NativeError
+```
+
+包装原生 `error()`。由 `ycTry` 自动创建时，`source()` 是原生错误的来源函数名；消息末尾的 `*Error* ` 前缀会被去掉。也可以手动构造；默认来源为 `"ycException::NativeError"`。
+
+**例程**
+
+```lisp
+ycTry(
+    error("native boom")
+    ?except(e)
+        list(className(e) e->message())
+)
+; => (ycException::NativeError "native boom")
+```
+
+### ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ControlError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::ControlError
+```
+
+包装未匹配的外来 `throw`。原始载荷不可恢复，只能得到通用的抛出错误消息。也可以手动构造；默认来源为 `"ycException::ControlError"`。
+
+**例程**
+
+```lisp
+ycTry(
+    throw('other 1)
+    ?except(e)
+        classp(e 'ycException::ControlError)
+)
+; => t
+```
+
+### ycException::Raise <sub>`function`</sub>
+
+```text
+ycException::Raise(
+    g_err
+    [ ?context g_context ]
+)
+=> never
+```
+
+函数式抛出入口，与 `e->raise(...)` 等价。只接受 `ycException::Error` 及其子类；上下文解析规则与 `raise` 方法相同。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_err | Error |  | 待抛出的错误对象；其他类型以 `error()` 中断 |
+| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串以 `error()` 中断 |
+
+**返回值**
+
+`never` — 总是抛出错误对象，不返回。
+
+**例程**
+
+```lisp
+ycTry(
+    ycException::Raise(ycException::ValueError("bad"))
+    ?except(e)
+        e->message()
+)
+; => "bad"
+```
+
+### ycException::New <sub>`function`</sub>
+
+```text
+ycException::New(
+    s_class
+    t_fmt
+    l_args
+    [ g_source ]
+    [ g_cause ]
+)
+=> ycException::Error
+```
+
+按错误类名构造实例。供各构造器与跨模块子类共用；日常使用直接调用具体类构造器即可。`s_class` 必须是 `ycException::Error` 的子类，`l_args` 为空时 `t_fmt` 原样作为消息。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| s_class | sym |  | 目标错误类名 |
+| t_fmt | str |  | 消息或格式串 |
+| l_args | list |  | 格式参数列表；空列表表示不格式化 |
+| g_source | str / nil | nil | 来源 |
+| g_cause | Error / nil | nil | 原因错误 |
+
+**返回值**
+
+`ycException::Error` — 指定类的新实例；类不存在、不是错误子类或构造失败时以 `error()` 中断。
+
+**例程**
+
+```lisp
+e = ycException::New('ycException::IOError "made %s" list("x") "src" nil)
+e->message()
+; => "made x"
+e->source()
+; => "src"
+```
+
+### ycTry <sub>`macro`</sub>
+
+```text
+ycTry(
+    body ...
+    [ ?except ]
+    [ ?except() ]
+    [ ?except(s_name) ]
+    handler ...
+    [ ?finally ]
+    [ ?finally() ]
+    cleanup ...
+)
+=> any
+```
+
+语句级捕获。第一个 `?except` / `?finally` 之前的全部形式是本体；处理器先执行，`?finally` 最后执行。
+
+- `?except` 与 `?except()` 等效：处理器不接收错误变量。
+- `?except(e)` 把错误对象绑定到局部变量 `e`；`e` 只在处理器段内可见。
+- `?finally` 与 `?finally()` 等效；不接受绑定。
+- `?finally` 在正常返回、抛出、原生错误与外来 `throw` 四条路径上都执行。
+- 没有 `?except` 时，捕获到的错误继续抛出；`?finally` 仍会执行。
+- `{ ... }` 只是把多条语句合成一个 `progn` 的可选分组，不写也可以。
+- 本体为空、重复关键字、`?except` 出现在 `?finally` 之后、未知 `?xxx`、`?except(...)` 参数非法时，在展开期以 `error()` 中断。
+- 处理器自身报错或重抛时，`?finally` 仍会执行；清理段自身报错会覆盖原错误。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| body | any |  | 本体表达式，至少一个 |
+| ?except s_name | sym |  | 可选；省略参数表示不绑定错误对象 |
+| handler | any |  | `?except` 之后的处理器表达式，至少一个 |
+| ?finally |  |  | 可选；其后为清理表达式 |
+| cleanup | any |  | `?finally` 之后的清理表达式，可为空 |
+
+**返回值**
+
+`any` — 本体最后一个表达式的值；有处理器时为处理器最后一个表达式的值；无处理器且发生错误时继续抛出。
+
+**例程**
+
+```lisp
+ycTry(
+    printf("work\n")
+    ycException::Error("boom")->raise()
+    ?except(e)
+        printf("caught: %s\n" e->message())
+    ?finally
+        printf("done\n")
+)
+; => 依次打印 work / caught: boom / done
+
+; 只做清理
+ycTry(
+    printf("work\n")
+    ?finally
+        printf("cleanup\n")
+)
+; => 依次打印 work / cleanup
+```
+
+### ycErrorCase <sub>`macro`</sub>
+
+```text
+ycErrorCase(
+    g_expr
+    (s_class form ...)
+    ((s_class1 s_class2 ...) form ...)
+    ...
+    (t form ...)
+)
+=> any
+```
+
+按错误类分派。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时以 `error()` 中断。分支先写具体子类、再写父类，否则父类分支会截走子类。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_expr | Error |  | 待检查的错误对象 |
+| s_class | sym |  | 单个类分支 |
+| s_class1 ... | sym |  | 多个类分支，命中任一即可 |
+| t | sym |  | 默认分支，必须最后 |
+| form | any |  | 分支表达式 |
+
+**返回值**
+
+`any` — 匹配分支最后一个表达式的值；无匹配且无 `t` 时为 `nil`。
+
+**例程**
+
+```lisp
+ycErrorCase(ycException::TypeError("bad")
+    (ycException::IOError
+        "io"
+    )
+    ((ycException::ValueError ycException::TypeError)
+        "value-or-type"
+    )
+    (t
+        "other"
+    )
+)
+; => "value-or-type"
+```
+
+### ycExceptionDef <sub>`macro`</sub>
+
+```text
+ycExceptionDef(
+    s_name
+    s_parent
+    [ ?source t_source ]
+)
+=> progn
+```
+
+一行定义错误子类及其构造器。展开为同名的 `defclass` 与 `procedure`；构造器支持格式串、`?source`、`?cause` 与格式参数。`?source` 省略时取类名的基础名；需要模块前缀时显式传入。父类必须已加载。
+
+在模块中使用时，必须先把子类名登记进本模块的 `src/ns.il`，再调用本宏；`ns.il` 先于源码加载，类名才能落在本模块命名空间。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| s_name | sym |  | 子类名，不参与求值 |
+| s_parent | sym |  | 父类名，不参与求值，必须是已加载的错误类 |
+| ?source t_source | str / nil | 类名基础名 | 生成构造器的默认来源 |
+
+**返回值**
+
+`progn` — 展开为类定义与构造器定义；参数非法时以 `error()` 中断。
+
+**例程**
+
+```lisp
+ycExceptionDef(MyError ycException::ValueError ?source "ycMy::Error")
+
+e = MyError("bad record: %d" 7)
+e->message()
+; => "bad record: 7"
+e->source()
+; => "ycMy::Error"
+classp(e 'ycException::ValueError)
+; => t
+
+ycErrorCase(e
+    (MyError "mine")
+    (ycException::ValueError "value")
+)
+; => "mine"
+```
+
+## 错误类扩展
+
+扩展模块按以下顺序落地：
+
+1. 在 `src/ns.il` 的 `addToNamespace` 名单中加入错误类名，标注 `proc, class`。
+2. 在源码中调用 `ycExceptionDef(错误类名 父类名 ?source "模块::来源")`。
+3. 模块加载顺序排在 `ycException` 之后；宏生成的构造器在调用期解析 `ycException::New`。
+
+生成的构造器与 `Error` 共用全部访问器、`raise`、`toSkill` 与 `printself`，不需要重复实现。
+
+## 边界
+
+- 原生 `error()` 不可类型化：只能包装为 `NativeError`，按消息或来源字符串分类不可靠。
+- 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
+- `errset` 能接住本模块的抛出并继续执行，但拿不到错误对象与原消息；要按类型或消息处理，使用 `ycTry` / `ycErrorCase`。
+- `err(err)` 不能按标签捕获；本模块只用 `throw` 与内部标签。
+- `unwindProtect` 保护体内不能用非局部 `return` 跳出外层 `prog`；`ycTry` 本体与处理器用返回值或状态变量传递结果。
+- 同一个错误对象在不同函数中重抛时，`raise` 生成副本；处理器不要依赖对象身份，按字段与类型判断。
+- 嵌套 `ycTry` 的内层 `?finally` 先于外层处理器执行。
+
+[返回首页](../../README.md)

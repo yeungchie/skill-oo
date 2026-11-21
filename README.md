@@ -50,6 +50,7 @@ load("<path-to-dir>/skill-oo/load.il")
 ### 语言辅助
 
 + [ycLang](docs/lang/README.md) —— 作用域资源管理：`ycWith` 与对象进入/退出协议。
++ [ycException](docs/exception/README.md) —— 对象化错误、语句级捕获/清理与按类分派。
 
 ### 几何
 

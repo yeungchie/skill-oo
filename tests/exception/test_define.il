@@ -1,0 +1,102 @@
+ycExceptionDef(ExcBBError ycException::IOError ?source "test::BB")
+    ; 测试用错误类：继承 IOError，默认来源 test::BB。
+    ;
+    ; **返回**
+    ;   (ExcBBError) - 构造器返回错误对象
+
+ycExceptionDef(ExcDefaultError ycException::ValueError)
+    ; 测试用错误类：继承 ValueError，省略 ?source。
+    ;
+    ; **返回**
+    ;   (ExcDefaultError) - 构造器返回错误对象
+
+
+let((e inner caught)
+    e = ExcBBError("bb")
+    _Assert(classp(e 'ExcBBError)  "define: generated class")
+    _Assert(classp(e 'ycException::IOError)  "define: parent class")
+    _Assert(classp(e 'ycException::Error)  "define: base class")
+    _Assert(e->source() == "test::BB"  "define: default source")
+    _Assert(e->message() == "bb"  "define: message")
+
+    e = ExcBBError("x" ?source "override")
+    _Assert(e->source() == "override"  "define: source override")
+
+    e = ExcBBError("x" ?source nil)
+    _Assert(e->source() == nil  "define: nil source")
+
+    inner = ycException::ValueError("inner")
+    e = ExcBBError("outer" ?cause inner)
+    _Assert(e->cause() == inner  "define: cause passthrough")
+
+    e = ExcBBError("%s-%d" "a" 7)
+    _Assert(e->message() == "a-7"  "define: format arguments")
+
+    e = ExcDefaultError("default")
+    _Assert(classp(e 'ExcDefaultError)  "define: second generated class")
+    _Assert(classp(e 'ycException::ValueError)  "define: second parent")
+    _Assert(e->source() == "ExcDefaultError"  "define: default source from name")
+
+    e = ycException::New('ExcBBError "factory" nil "src" inner)
+    _Assert(classp(e 'ExcBBError)  "define: New factory class")
+    _Assert(e->source() == "src"  "define: New factory source")
+    _Assert(e->cause() == inner  "define: New factory cause")
+
+    _Assert(printself(ExcBBError("print")) == "ExcBBError(\"print\")"
+        "define: inherited printself")
+
+    _Assert(_TestSeqEq(
+            ExcBBError("snap")->toSkill()
+            list('ExcBBError "snap" "test::BB" nil nil)
+        )
+        "define: inherited toSkill")
+
+    caught = _ExcCatch(lambda(()
+        ExcBBError("raised")->raise(?context "define-ctx")
+    ))
+    _Assert(classp(caught 'ExcBBError)  "define: inherited raise class")
+    _Assert(caught->context() == "define-ctx"  "define: inherited raise context")
+
+    ycTry(
+        ExcBBError("try")->raise()
+        ?except(ex)
+            _Assert(classp(ex 'ExcBBError)  "define: try catches generated class")
+    )
+
+    ycErrorCase(ExcBBError("case")
+        (ExcBBError
+            _Assert(t  "define: error case matches generated class")
+        )
+        (t
+            _Assert(nil  "define: error case wrong branch")
+        )
+    )
+
+    _AssertError(lambda(()
+        ExcBBError(42)
+    ) "define: constructor rejects non-string format")
+
+    _AssertError(lambda(()
+        ExcBBError("x" ?source 42)
+    ) "define: constructor rejects non-string source")
+
+    _AssertError(lambda(()
+        ExcBBError("x" ?cause "bad")
+    ) "define: constructor rejects non-Error cause")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(42 ycException::IOError)")
+    ) "define: rejects non-symbol class name")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(ExcBadParent \"parent\")")
+    ) "define: rejects non-symbol parent")
+
+    _AssertError(lambda(()
+        evalstring("ycExceptionDef(ExcBadSource ycException::IOError ?source 42)")
+    ) "define: rejects non-string source")
+)
+
+_TestChildDone = t
+
+; END

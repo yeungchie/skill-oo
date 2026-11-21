@@ -1,0 +1,435 @@
+useNamespace("ycException")
+
+
+; ---------- error data ----------
+
+defclass(_ErrorData () (
+    ; _ErrorData 数据桶：错误消息、来源、抛出上下文与原因链。
+    message(
+        \@initarg message
+        \@initform ""
+    )
+    source(
+        \@initarg source
+        \@initform nil
+    )
+    context(
+        \@initarg context
+        \@initform nil
+    )
+    cause(
+        \@initarg cause
+        \@initform nil
+    )
+))
+
+
+; ---------- error classes ----------
+
+defclass(Error () (
+    ; Error 错误基类：所有 ycException 错误类都继承它。
+    _data(
+        \@initarg _data
+        \@initform nil
+    )
+    message()
+    source()
+    context()
+    cause()
+    raise()
+    toSkill()
+))
+
+
+inScheme(
+procedure(_InstallError(self "g")  ; -> t
+    ; 安装 Error 及其子类共用的访问器与抛出方法。
+    ;
+    ; **参数**
+    ;   self  (Error) - 错误实例
+    ;
+    ; **返回**
+    ;   (t) - 安装完成
+    unless(self->_data
+        self->_data = makeInstance('_ErrorData)
+    )
+    self->message = lambda(()  ; -> str
+        ; 返回错误消息。
+        ;
+        ; **返回**
+        ;   (str) - 构造时格式化后的消息
+        self->_data->message
+    )
+    self->source = lambda(()  ; -> str | nil
+        ; 返回错误来源。
+        ;
+        ; **返回**
+        ;   (str|nil) - 原生错误来源函数名、模块名或定义期默认来源
+        self->_data->source
+    )
+    self->context = lambda(()  ; -> str | nil
+        ; 返回最近一次抛出点的上下文。
+        ;
+        ; **返回**
+        ;   (str|nil) - 抛出点上下文；尚未抛出过时为 nil
+        self->_data->context
+    )
+    self->cause = lambda(()  ; -> Error | nil
+        ; 返回原因链的上一级错误。
+        ;
+        ; **返回**
+        ;   (Error|nil) - 原因错误；无原因时为 nil
+        self->_data->cause
+    )
+    self->raise = lambda((\@key (context '_Unset))  ; -> never
+        ; 抛出自身；内部委托给函数式 Raise。
+        ;
+        ; **参数**
+        ;   ?context  (str|nil) - 覆盖抛出上下文；省略时沿用已有上下文或自动取调用者
+        ;
+        ; **返回**
+        ;   (never) - 总是抛出错误对象，不返回
+        Raise(self ?context context)
+    )
+    self->toSkill = lambda(()  ; -> list
+        ; 返回错误快照。
+        ;
+        ; **返回**
+        ;   (list) - (类名 消息 来源 上下文 原因快照)
+        list(
+            className(self)
+            self->_data->message
+            self->_data->source
+            self->_data->context
+            if(self->_data->cause self->_data->cause->toSkill() nil)
+        )
+    )
+    t
+)
+)
+
+
+defmethod(initializeInstance (self(Error) \@rest _args)
+    ; 为 Error 及全部子类安装访问器与抛出方法。
+    ;
+    ; **参数**
+    ;   self  (Error) - 新建实例
+    ;
+    ; **返回**
+    ;   (t) - 安装完成
+    _InstallError(self)
+)
+
+
+defmethod(printself (self(Error))  ; -> str
+    ; 返回错误的打印描述串。
+    ;
+    ; **参数**
+    ;   self  (Error) - 错误实例
+    ;
+    ; **返回**
+    ;   (str) - ycException::IOError("消息")；有上下文时附在末尾
+    if(self->_data->context
+    then
+        lsprintf("%A(%A) @%s"
+            className(self) self->_data->message self->_data->context)
+    else
+        lsprintf("%A(%A)" className(self) self->_data->message)
+    )
+)
+
+
+procedure(Error(t_fmt \@key (source "ycException::Error") (cause nil) \@rest l_args)  ; -> Error
+    ; 构造通用错误对象。
+    ;
+    ; **参数**
+    ;   t_fmt    (str)      - 消息或格式串
+    ;   ?source  (str|nil)  - 默认来源；显式 nil 表示无来源
+    ;   ?cause   (Error|nil) - 原因错误
+    ;   l_args   (list)     - 格式参数；为空时 t_fmt 原样作为消息
+    ;
+    ; **返回**
+    ;   (Error) - 新错误对象
+    New('Error t_fmt l_args source cause)
+)
+
+
+ycExceptionDef(IOError Error ?source "ycException::IOError")
+    ; IOError：文件、端口、子进程、数据库访问等 I/O 失败。
+    ;
+    ; **返回**
+    ;   (IOError) - 构造器 ycException::IOError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(ValueError Error ?source "ycException::ValueError")
+    ; ValueError：取值非法、越界或格式不符。
+    ;
+    ; **返回**
+    ;   (ValueError) - 构造器 ycException::ValueError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(TypeError Error ?source "ycException::TypeError")
+    ; TypeError：参数类型不符。
+    ;
+    ; **返回**
+    ;   (TypeError) - 构造器 ycException::TypeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NativeError Error ?source "ycException::NativeError")
+    ; NativeError：原生 error() 的包装。
+    ;
+    ; **返回**
+    ;   (NativeError) - 构造器 ycException::NativeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(ControlError Error ?source "ycException::ControlError")
+    ; ControlError：外来 throw 的包装；原始载荷不可恢复。
+    ;
+    ; **返回**
+    ;   (ControlError) - 构造器 ycException::ControlError(t_fmt ...) 返回错误对象
+
+
+; ---------- construction ----------
+
+procedure(New(s_class t_fmt l_args g_source g_cause)  ; -> Error
+    ; 构造指定错误类的实例；供各构造器与跨模块子类共用。
+    ;
+    ; **参数**
+    ;   s_class  (sym)       - 错误类名
+    ;   t_fmt    (str)       - 消息或格式串
+    ;   l_args   (list)      - 格式参数；为空时 t_fmt 原样作为消息
+    ;   g_source (str|nil)   - 来源
+    ;   g_cause  (Error|nil) - 原因错误
+    ;
+    ; **返回**
+    ;   (Error) - 指定类的新实例；参数非法或类不是 Error 子类时以 error() 中断
+    let((res err msg)
+        unless(symbolp(s_class) && s_class != t
+            error("ycException::New: class must be a symbol other than t, got %A"
+                s_class)
+        )
+        unless(stringp(t_fmt)
+            error("ycException::New: message format must be a string, got %A"
+                t_fmt)
+        )
+        unless(listp(l_args)
+            error("ycException::New: format arguments must be a list, got %A"
+                l_args)
+        )
+        unless(g_source == nil || stringp(g_source)
+            error("ycException::New: source must be a string or nil, got %A"
+                g_source)
+        )
+        unless(g_cause == nil || classp(g_cause 'Error)
+            error("ycException::New: cause must be an Error or nil, got %A"
+                g_cause)
+        )
+        msg = if(l_args apply('lsprintf t_fmt l_args) t_fmt)
+        res = errset(
+            makeInstance(s_class ?_data makeInstance('_ErrorData
+                ?message msg
+                ?source g_source
+                ?cause g_cause
+            ))
+            nil
+        )
+        unless(res
+            error("ycException::New: cannot construct %A: %A"
+                s_class errset.errset)
+        )
+        err = car(res)
+        unless(classp(err 'Error)
+            error("ycException::New: %A is not a ycException::Error subclass"
+                s_class)
+        )
+        err
+    )
+)
+
+
+; ---------- raising ----------
+
+procedure(Raise(g_err \@key (context '_Unset))  ; -> never
+    ; 抛出错误对象；函数式入口，与 e->raise(...) 等价。
+    ;
+    ; **参数**
+    ;   g_err    (Error)     - 待抛出的错误对象
+    ;   ?context (str|nil)   - 覆盖上下文；省略时沿用已有上下文或自动取调用者
+    ;
+    ; **返回**
+    ;   (never) - 总是抛出错误对象，不返回；参数非法时以 error() 中断
+    unless(classp(g_err 'Error)
+        error("ycException::Raise: expected a ycException::Error, got %A"
+            g_err)
+    )
+    unless(context == '_Unset || context == nil || stringp(context)
+        error("ycException::Raise: context must be a string or nil, got %A"
+            context)
+    )
+    _Throw(_ResolveContext(g_err context))
+)
+
+
+procedure(_ResolveContext(g_err g_context)  ; -> Error
+    ; 解析抛出上下文；需要换上下文时生成同类型副本。
+    ;
+    ; **参数**
+    ;   g_err      (Error)   - 原错误对象
+    ;   g_context  (str|nil|sym) - 上下文值或 _Unset 哨兵
+    ;
+    ; **返回**
+    ;   (Error) - 上下文符合要求的对象；原对象保持不变
+    let((ctx)
+        ctx = if(g_context == '_Unset
+        then
+            if(g_err->context()
+            then
+                g_err->context()
+            else
+                _AutoContext()
+            )
+        else
+            g_context
+        )
+        if(ctx == g_err->context()
+        then
+            g_err
+        else
+            _WithContext(g_err ctx)
+        )
+    )
+)
+
+
+procedure(_WithContext(g_err g_context)  ; -> Error
+    ; 复制错误对象并替换上下文。
+    ;
+    ; **参数**
+    ;   g_err      (Error)   - 原错误对象
+    ;   g_context  (str|nil) - 新上下文
+    ;
+    ; **返回**
+    ;   (Error) - 同类型副本；消息、来源与原因链保持不变
+    makeInstance(className(g_err) ?_data makeInstance('_ErrorData
+        ?message g_err->message()
+        ?source g_err->source()
+        ?context g_context
+        ?cause g_err->cause()
+    ))
+)
+
+
+procedure(_Throw(g_err)  ; -> never
+    ; 以内部标签抛出错误载荷。
+    ;
+    ; **参数**
+    ;   g_err  (Error) - 待抛出的错误对象
+    ;
+    ; **返回**
+    ;   (never) - 总是抛出，不返回；参数非法时以 error() 中断
+    unless(classp(g_err 'Error)
+        error("ycException: _Throw: expected a ycException::Error, got %A"
+            g_err)
+    )
+    throw('_Raise list('_Raised g_err))
+)
+
+
+; ---------- auto context ----------
+
+procedure(_IsInternalFrame(t_base)  ; -> t | nil
+    ; 判断函数基础名是否属于异常模块内部帧。
+    ;
+    ; **参数**
+    ;   t_base  (str) - 去命名空间前缀后的函数名
+    ;
+    ; **返回**
+    ;   (t|nil) - 内部帧为 t
+    member(t_base list(
+        "Raise"
+        "raise"
+        "_Throw"
+        "_WithContext"
+        "_ResolveContext"
+        "_AutoContext"
+        "_Try"
+        "load"
+        "eval"
+        "apply"
+        "funcall"
+    ))
+)
+
+
+procedure(_AutoContext()  ; -> str | nil
+    ; 尽力从调用栈自动获取抛出点上下文。
+    ;
+    ; getCallingFunction 不可用时静默回退 nil；匿名帧与字符串帧被跳过。
+    ;
+    ; **返回**
+    ;   (str|nil) - 第一个非内部的命名函数；取不到时为 nil
+    let((i f name base prev res)
+        i = 1
+        while(i <= 16 && !res
+            f = errset(getCallingFunction(i) nil)
+            when(f
+                f = car(f)
+            )
+            when(symbolp(f)
+                name = symbolToString(f)
+                base = pcreReplace(pcreCompile("^.*::") name "" 0)
+                unless(name == prev || _IsInternalFrame(base)
+                    res = name
+                )
+                prev = name
+            )
+            i++
+        )
+        res
+    )
+)
+
+
+; ---------- native mapping ----------
+
+procedure(_ErrorFromInfo(g_info)  ; -> Error
+    ; 把 errset.errset 信息包装为 NativeError 或 ControlError。
+    ;
+    ; **参数**
+    ;   g_info  (list|nil) - errset.errset 的内容
+    ;
+    ; **返回**
+    ;   (Error) - 包装后的错误对象；信息缺失时为 NativeError("unknown error")
+    let((kind source message item msgList)
+        unless(g_info
+            return(New('NativeError "unknown error" nil nil nil))
+        )
+        kind = car(g_info)
+        when(symbolp(kind)
+            kind = symbolToString(kind)
+        )
+        source = if(stringp(kind) kind nil)
+        foreach(item g_info
+            when(listp(item)
+                msgList = item
+            )
+        )
+        when(msgList
+            message = car(msgList)
+        )
+        when(stringp(message)
+            message = pcreReplace(pcreCompile("^\\*Error\\* ") message "" 0)
+        )
+        unless(stringp(message)
+            message = "unknown error"
+        )
+        New(
+            if(kind == "throw" 'ControlError 'NativeError)
+            message
+            nil
+            source
+            nil
+        )
+    )
+)
+
+
+unuseNamespace("ycException")
+
+; END

@@ -1,0 +1,184 @@
+let((e inner outer caught)
+    ; ---------- construction ----------
+
+    e = ycException::Error("hello")
+    _Assert(classp(e 'ycException::Error)  "error: base class")
+    _Assert(e->message() == "hello"  "error: message")
+    _Assert(e->source() == "ycException::Error"  "error: default source")
+    _Assert(e->context() == nil  "error: context initially nil")
+    _Assert(e->cause() == nil  "error: cause initially nil")
+
+    e = ycException::IOError("file not found: %s" "/a/b")
+    _Assert(e->message() == "file not found: /a/b"  "error: format arguments")
+    _Assert(e->source() == "ycException::IOError"  "error: subclass default source")
+    _Assert(classp(e 'ycException::IOError)  "error: subclass classp")
+    _Assert(classp(e 'ycException::Error)  "error: subclass matches base")
+
+    e = ycException::ValueError("plain %")
+    _Assert(e->message() == "plain %"  "error: literal percent without arguments")
+
+    e = ycException::Error("%d%%" 50)
+    _Assert(e->message() == "50%"  "error: percent escape with arguments")
+
+    e = ycException::TypeError("a %d b %d" 1 ?source "src" 2)
+    _Assert(e->message() == "a 1 b 2"  "error: key between format arguments")
+    _Assert(e->source() == "src"  "error: explicit source")
+
+    e = ycException::Error("no source" ?source nil)
+    _Assert(e->source() == nil  "error: explicit nil source")
+
+    inner = ycException::ValueError("inner")
+    outer = ycException::IOError("outer" ?cause inner)
+    _Assert(outer->cause() == inner  "error: cause passthrough")
+
+    e = ycException::NativeError("native")
+    _Assert(classp(e 'ycException::NativeError)  "error: NativeError class")
+    _Assert(e->source() == "ycException::NativeError"  "error: NativeError source")
+
+    e = ycException::ControlError("control")
+    _Assert(classp(e 'ycException::ControlError)  "error: ControlError class")
+
+    ; ---------- snapshots and printing ----------
+
+    e = ycException::IOError("snap" ?source "src" ?cause inner)
+    _Assert(_TestSeqEq(
+            e->toSkill()
+            list('ycException::IOError "snap" "src" nil inner->toSkill())
+        )
+        "error: toSkill snapshot")
+
+    e = ycException::IOError("printed")
+    _Assert(printself(e) == "ycException::IOError(\"printed\")"
+        "error: printself without context")
+
+    caught = _ExcCatch(lambda(()
+        ycException::IOError("ctx")->raise(?context "where")
+    ))
+    _Assert(printself(caught) == "ycException::IOError(\"ctx\") @where"
+        "error: printself with context")
+
+    ; ---------- New factory ----------
+
+    e = ycException::New('ycException::IOError "made %s" list("x") "src" nil)
+    _Assert(e->message() == "made x"  "new: formats message")
+    _Assert(e->source() == "src"  "new: stores source")
+    _Assert(classp(e 'ycException::IOError)  "new: requested class")
+
+    _AssertError(lambda(()
+        ycException::New('IOError "x" nil nil nil)
+    ) "new: bare symbol is not a class in this scope")
+
+    _AssertError(lambda(()
+        ycException::New(t "x" nil nil nil)
+    ) "new: rejects t as class")
+
+    _AssertError(lambda(()
+        ycException::New('ycException::Error 42 nil nil nil)
+    ) "new: rejects non-string format")
+
+    _AssertError(lambda(()
+        ycException::New('ycException::Error "x" "not-a-list" nil nil)
+    ) "new: rejects non-list arguments")
+
+    _AssertError(lambda(()
+        ycException::New('ycException::Error "x" nil 42 nil)
+    ) "new: rejects non-string source")
+
+    _AssertError(lambda(()
+        ycException::New('ycException::Error "x" nil nil "cause")
+    ) "new: rejects non-Error cause")
+
+    _AssertError(lambda(()
+        ycException::New('ExcNotError "x" nil nil nil)
+    ) "new: rejects non-Error class")
+
+    _AssertError(lambda(()
+        ycException::New('NoSuchExcClass "x" nil nil nil)
+    ) "new: rejects unknown class")
+
+    _AssertError(lambda(()
+        ycException::Error(42)
+    ) "constructor: rejects non-string format")
+
+    _AssertError(lambda(()
+        ycException::Error("x" ?source 42)
+    ) "constructor: rejects non-string source")
+
+    _AssertError(lambda(()
+        ycException::Error("x" ?cause "bad")
+    ) "constructor: rejects non-Error cause")
+
+    ; ---------- raising and context ----------
+
+    _AssertError(lambda(()
+        ycException::Raise("not-an-error")
+    ) "raise: rejects non-Error")
+
+    _AssertError(lambda(()
+        ycException::Raise(ycException::Error("x") ?context 42)
+    ) "raise: rejects non-string context")
+
+    caught = _ExcCatch(lambda(()
+        ycException::Raise(ycException::Error("x") ?context "explicit")
+    ))
+    _Assert(caught->context() == "explicit"  "raise: explicit context")
+
+    caught = _ExcCatch(lambda(()
+        ycException::Error("x")->raise(?context "method")
+    ))
+    _Assert(caught->context() == "method"  "raise: method context")
+
+    e = ycException::Error("copy" ?source "src" ?cause inner)
+    caught = _ExcCatch(lambda(() e->raise(?context "copy-ctx")))
+    _Assert(caught != e  "raise: copies object for new context")
+    _Assert(e->context() == nil  "raise: original keeps context")
+    _Assert(caught->message() == "copy"  "raise: copy keeps message")
+    _Assert(caught->source() == "src"  "raise: copy keeps source")
+    _Assert(caught->cause() == inner  "raise: copy keeps cause")
+
+    caught = _ExcCatch(lambda(()
+        ycException::Error("x")->raise(?context nil)
+    ))
+    _Assert(caught->context() == nil  "raise: explicit nil context")
+
+    caught = _ExcCatch(lambda(()
+        let((err)
+            err = ycException::Error("again" ?source "s")
+            err = _ExcCatch(lambda(() err->raise(?context "first")))
+            err->raise()
+        )
+    ))
+    _Assert(caught->context() == "first"  "raise: reraises keep context")
+
+    caught = _ExcCatch(lambda(() _ExcCtxThrow()))
+    _Assert(
+        caught->context() && index(caught->context() "_ExcCtxThrow")
+        "raise: automatic caller context")
+
+    ; ---------- native and control mapping ----------
+
+    ycTry(
+        error("native boom")
+        ?except(e)
+            _Assert(classp(e 'ycException::NativeError)  "try: native error class")
+            _Assert(e->message() == "native boom"  "try: native error message")
+            _Assert(stringp(e->source())  "try: native error source")
+    )
+
+    ycTry(
+        throw('exc_foreign 1)
+        ?except(e)
+            _Assert(classp(e 'ycException::ControlError)  "try: foreign throw class")
+            _Assert(index(e->message() "throw")  "try: foreign throw message")
+    )
+
+    ycTry(
+        ycException::Raise(ycException::Error("x" ?cause inner))
+        ?except(e)
+            _Assert(e->cause() == inner  "try: raised cause survives")
+    )
+)
+
+_TestChildDone = t
+
+; END

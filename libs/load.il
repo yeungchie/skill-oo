@@ -25,6 +25,7 @@ let((dir pkgs)
     pkgs = list(
         "io"
         "lang"
+        "exception"
         "regex"
         "subprocess"
         "codec"

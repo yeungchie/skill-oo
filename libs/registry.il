@@ -27,6 +27,7 @@ _ValidNames = list(
     "ycPathLib"
     "ycIO"
     "ycLang"
+    "ycException"
     "ycRegEx"
     "ycSubProcess"
     "ycCodec"

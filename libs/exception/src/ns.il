@@ -1,0 +1,40 @@
+unless(findNamespace("ycException")
+    makeNamespace("ycException")
+)
+
+; ycTry / ycErrorCase / ycExceptionDef 是全局宏，不登记；登记会把宏绑定
+; 重绑成普通符号，宏随即失效。
+addToNamespace("ycException"
+    mapcar('symbolToString '(
+        ; define.il
+
+        ; exception.il
+        Error  ; proc, class
+        IOError  ; proc, class
+        ValueError  ; proc, class
+        TypeError  ; proc, class
+        NativeError  ; proc, class
+        ControlError  ; proc, class
+        Raise  ; proc
+        New  ; proc
+        _ErrorData  ; class
+        _InstallError  ; proc
+        _ErrorFromInfo  ; proc
+        _AutoContext  ; proc
+        _IsInternalFrame  ; proc
+        _ResolveContext  ; proc
+        _WithContext  ; proc
+        _Throw  ; proc
+        _Raise  ; sym
+        _Raised  ; sym
+        _Unset  ; sym
+
+        ; try.il
+        _Try  ; proc
+
+        ; case.il
+    ))
+)
+unuseNamespace("ycException")
+
+; END
