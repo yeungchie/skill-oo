@@ -73,6 +73,9 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
 
     e = ycException::Error(long1500)
     _Assert(e->message() == long1500  "error: long message kept complete")
+    _ExcCatch(lambda(() e->raise()))
+    _Assert(length(ycException::LastRaised()->message()) == 1500
+        "last raised: long message kept complete")
     preview = printself(e)
     _Assert(substring(preview 1 20) == "ycException::Error: "
         "error: long printself keeps class prefix")
@@ -203,6 +206,19 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
         caught->context() && index(caught->context() "_ExcCtxThrow")
         "raise: automatic caller context")
 
+    caught = _ExcCatch(lambda(()
+        ycException::IOError("last-one")->raise(?context "last-ctx")
+    ))
+    _Assert(ycException::LastRaised() == caught
+        "last raised: returns the raised object")
+    _Assert(ycException::LastRaised()->context() == "last-ctx"
+        "last raised: keeps resolved context")
+    caught = _ExcCatch(lambda(()
+        ycException::ValueError("last-two")->raise()
+    ))
+    _Assert(ycException::LastRaised() == caught
+        "last raised: latest raise wins")
+
     ; ---------- native and control mapping ----------
 
     ycTry(
@@ -246,9 +262,28 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     ) "ycException::IOError: "
         "raise: top-level long message keeps class prefix")
 
+    errset(ycException::Error("last-top")->raise() nil)
+    _Assert(ycException::LastRaised()->message() == "last-top"
+        "last raised: top-level raise is recorded")
+
     _AssertErrorMsg(lambda(()
         ycException::IOError(long1500)->raise()
     ) "bytes omitted" "raise: top-level long message is truncated")
+
+    errset(ycException::IOError(long1500)->raise() nil)
+    _Assert(length(ycException::LastRaised()->message()) == 1500
+        "last raised: top-level long message kept complete")
+
+    caught = _ExcCatch(lambda(()
+        ycException::Error("kept-last")->raise()
+    ))
+    ycTry(
+        error("native-only")
+        ?except(err)
+            nil
+    )
+    _Assert(ycException::LastRaised() == caught
+        "last raised: native error does not replace")
 
     _AssertErrorMsg(lambda(()
         ycTry(ycException::Error("unhandled detail")->raise())

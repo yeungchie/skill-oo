@@ -27,7 +27,7 @@ defclass(ExcNotError () (
 ))
 
 
-_TestRun("ycException" 171
+_TestRun("ycException" 178
     "test_error.il"
     "test_try.il"
     "test_case.il"

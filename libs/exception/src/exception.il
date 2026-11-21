@@ -10,6 +10,9 @@ _Raised = makeTable("ycException::Raised")
 ; message()、toSkill() 或捕获到的错误对象。
 _MaxMessageBytes = 1000
 
+; 最近一次进入 Raise / raise 的错误对象；供 LastRaised 查询完整数据。
+_LastRaisedError = nil
+
 
 ; ---------- error data ----------
 
@@ -308,6 +311,15 @@ procedure(Raise(g_err \@key (context '_Unset))  ; -> never
 )
 
 
+procedure(LastRaised()  ; -> Error | nil
+    ; 返回最近一次通过 Raise / raise 抛出的错误对象。
+    ;
+    ; **返回**
+    ;   (Error|nil) - 最近一次抛出的错误对象；尚未抛出过时为 nil
+    _LastRaisedError
+)
+
+
 procedure(_ResolveContext(g_err g_context)  ; -> Error
     ; 解析抛出上下文；需要换上下文时生成同类型副本。
     ;
@@ -369,6 +381,8 @@ procedure(_Throw(g_err)  ; -> never
         error("ycException: _Throw: expected a ycException::Error, got %A"
             g_err)
     )
+    ; 先记录再抛出；顶层 error() 中断后仍可查询完整错误数据。
+    _LastRaisedError = g_err
     if(boundp('_TryDepth) && fixp(_TryDepth) && _TryDepth > 0
     then
         throw('_Raise list(_Raised g_err))

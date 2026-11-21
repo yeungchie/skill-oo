@@ -11,7 +11,7 @@
 结果：
 
 ```text
-PASS: 171 / FAIL: 0
+PASS: 178 / FAIL: 0
 ```
 
-覆盖范围：错误类构造与继承、格式串、来源与原因链、`New` 工厂、`Raise` / `raise`、上下文覆盖与自动上下文、原生错误与外来 `throw` 映射、`ycTry` 三种处理器形态与 `?finally` 四路径、嵌套捕获/重抛与局部 `_TryDepth` 恢复、`ycErrorCase` 单类/多类/默认分支、`ycExceptionDef` 生成类/构造器与命名空间接入、展开期参数校验、顶层错误描述、长消息预览与 UTF-8 边界、`errset` 吞错边界与标记对象。
+覆盖范围：错误类构造与继承、格式串、来源与原因链、`New` 工厂、`Raise` / `raise`、`LastRaised` 最近抛出查询、上下文覆盖与自动上下文、原生错误与外来 `throw` 映射、`ycTry` 三种处理器形态与 `?finally` 四路径、嵌套捕获/重抛与局部 `_TryDepth` 恢复、`ycErrorCase` 单类/多类/默认分支、`ycExceptionDef` 生成类/构造器与命名空间接入、展开期参数校验、顶层错误描述、长消息预览与 UTF-8 边界、`errset` 吞错边界与标记对象。

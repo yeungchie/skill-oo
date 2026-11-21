@@ -16,6 +16,7 @@ addToNamespace("ycException"
         NativeError  ; proc, class
         ControlError  ; proc, class
         Raise  ; proc
+        LastRaised  ; proc
         New  ; proc
         _ErrorData  ; class
         _InstallError  ; proc
@@ -30,6 +31,7 @@ addToNamespace("ycException"
         _Raise  ; sym
         _Raised  ; var
         _MaxMessageBytes  ; var
+        _LastRaisedError  ; var
         _Unset  ; sym
 
         ; try.il

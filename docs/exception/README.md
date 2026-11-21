@@ -14,7 +14,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 - 原生 `error()` 自动包装为 `NativeError`，外来 `throw` 包装为 `ControlError`；原始载荷不可恢复。
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
-- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整。
+- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
 ## 快速上手
 
@@ -192,7 +192,7 @@ e->raise(
 => never
 ```
 
-抛出自身，与 `ycException::Raise(e ...)` 等价。`?context` 省略时保留对象已有上下文；对象没有上下文时自动取调用者名；`?context nil` 清空；字符串覆盖。需要换上下文时生成同类型副本，原对象不变。
+抛出自身，与 `ycException::Raise(e ...)` 等价。`?context` 省略时保留对象已有上下文；对象没有上下文时自动取调用者名；`?context nil` 清空；字符串覆盖。需要换上下文时生成同类型副本，原对象不变。每次成功抛出后，可用 `ycException::LastRaised()` 取回本次错误对象。
 
 **参数**
 
@@ -353,7 +353,7 @@ ycException::Raise(
 => never
 ```
 
-函数式抛出入口，与 `e->raise(...)` 等价。只接受 `ycException::Error` 及其子类；上下文解析规则与 `raise` 方法相同。
+函数式抛出入口，与 `e->raise(...)` 等价。只接受 `ycException::Error` 及其子类；上下文解析规则与 `raise` 方法相同。每次成功抛出后，可用 `ycException::LastRaised()` 取回本次错误对象。
 
 **参数**
 
@@ -375,6 +375,49 @@ ycTry(
         e->message()
 )
 ; => "bad"
+```
+
+### ycException::LastRaised <sub>`function`</sub>
+
+```text
+ycException::LastRaised()
+=> ycException::Error / nil
+```
+
+返回最近一次通过 `ycException::Raise` 或 `e->raise(...)` 抛出的错误对象。记录发生在真正抛出之前，因此顶层显示裁剪后的消息并中断后仍可查询；后续再次抛出会覆盖上一条记录。
+
+只记录进入 `Raise` / `raise` 的错误。原生 `error()` 直接产生、被 `ycTry` 捕获且没有重抛时不会更新记录；在处理器里再次 `raise` 后才会更新。
+
+**参数**
+
+无。
+
+**返回值**
+
+`ycException::Error / nil` — 最近一次抛出的错误对象；尚未抛出过时为 `nil`。
+
+**例程**
+
+```lisp
+ycTry(
+    ycException::IOError(
+        "big report"
+        ?source "ycReport"
+    )->raise(?context "ycReport::Run")
+    ?except(e)
+        ycException::LastRaised() == e
+)
+; => t
+
+ycTry(
+    ycException::IOError(
+        "big report"
+        ?source "ycReport"
+    )->raise(?context "ycReport::Run")
+    ?except(e)
+        ycException::LastRaised()->toSkill()
+)
+; => (ycException::IOError "big report" "ycReport" "ycReport::Run" nil)
 ```
 
 ### ycException::New <sub>`function`</sub>
@@ -587,6 +630,7 @@ ycErrorCase(e
 ## 边界
 
 - 错误消息在对象中完整保留；`printself` / `%A` 与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。来源与原因链仍附在消息预览之后。
+- `LastRaised()` 只保留最近一次进入 `Raise` / `raise` 的错误对象；被 `ycTry` 捕获但未重抛的原生 `error()` 不更新记录。需要保留更早的错误时，应在处理器中自行复制或收集 `toSkill()` 快照。
 - 原生 `error()` 不可类型化：只能包装为 `NativeError`，按消息或来源字符串分类不可靠。
 - 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
 - 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError: 消息 @上下文` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。
