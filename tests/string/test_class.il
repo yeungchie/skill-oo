@@ -20,6 +20,7 @@ _AssertErrorMsg(
     "String: constructor rejects a non-string"
 )
 _Assert(printself(ycString::String("a\nb")) == "ycString::String(\"a\\nb\")"  "String: printself escapes the value")
+_Assert(evalstring(printself(ycString::String("a\nb")))->str() == "a\nb"  "String: printself roundtrips through evalstring")
 
 let((a b)
     a = ycString::String("same")
@@ -111,6 +112,26 @@ _Assert(ycString::String("ab")->pad(5 ?fill "-")->replace("-" "_")->str() == "ab
 _Assert(ycString::String("-")->join(list("a" "b"))->toPascal()->str() == "AB"  "String: chain join and toPascal")
 
 ; ---- 错误路径 ----
+_AssertErrorMsg(
+    lambda(() ycString::String("a")->pad("5"))
+    "argument #1 should be an integer"
+    "String: pad rejects a non-integer width"
+)
+_AssertErrorMsg(
+    lambda(() ycString::String("a")->pad(5 ?fill 1))
+    "argument for keyword ?fill should be a string"
+    "String: pad rejects a non-string fill"
+)
+_AssertErrorMsg(
+    lambda(() ycString::String("a")->join("b"))
+    "argument #1 should be a list"
+    "String: join rejects a non-list argument"
+)
+_AssertErrorMsg(
+    lambda(() ycString::String("a")->naturalLess(1))
+    "argument #1 should be a string"
+    "String: naturalLess rejects a non-string operand"
+)
 _AssertErrorMsg(
     lambda(() ycString::String("a")->pad(-1))
     "width must be a non-negative integer"
