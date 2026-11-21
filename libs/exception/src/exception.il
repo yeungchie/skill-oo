@@ -17,7 +17,7 @@ _LastRaisedError = nil
 ; ---------- error data ----------
 
 defclass(_ErrorData () (
-    ; _ErrorData 数据桶：错误消息、来源、抛出上下文与原因链。
+    ; _ErrorData 数据桶：错误消息、来源、抛出上下文、原因链与结构化详情。
     message(
         \@initarg message
         \@initform ""
@@ -32,6 +32,10 @@ defclass(_ErrorData () (
     )
     cause(
         \@initarg cause
+        \@initform nil
+    )
+    details(
+        \@initarg details
         \@initform nil
     )
 ))
@@ -49,6 +53,7 @@ defclass(Error () (
     source()
     context()
     cause()
+    details()
     raise()
     toSkill()
 ))
@@ -77,7 +82,7 @@ procedure(_InstallError(self "g")  ; -> t
         ; 返回错误来源。
         ;
         ; **返回**
-        ;   (str|nil) - 原生错误来源函数名、模块名或定义期默认来源
+        ;   (str|nil) - 来源标签、模块名或定义期默认来源；自动包装的原生错误为 nil
         self->_data->source
     )
     self->context = lambda(()  ; -> str | nil
@@ -94,6 +99,13 @@ procedure(_InstallError(self "g")  ; -> t
         ;   (Error|nil) - 原因错误；无原因时为 nil
         self->_data->cause
     )
+    self->details = lambda(()  ; -> table | nil
+        ; 返回错误附带的结构化详情表。
+        ;
+        ; **返回**
+        ;   (table|nil) - 构造时传入的详情表；未提供时为 nil
+        self->_data->details
+    )
     self->raise = lambda((\@key (context '_Unset))  ; -> never
         ; 抛出自身；内部委托给函数式 Raise。
         ;
@@ -104,17 +116,29 @@ procedure(_InstallError(self "g")  ; -> t
         ;   (never) - 总是抛出错误对象，不返回
         Raise(self ?context context)
     )
-    self->toSkill = lambda(()  ; -> list
+    self->toSkill = lambda((\@key (includeDetails nil))  ; -> list
         ; 返回错误快照。
         ;
+        ; **参数**
+        ;   ?includeDetails (t|nil) - 非 nil 时在快照末尾附带 details 表
+        ;
         ; **返回**
-        ;   (list) - (类名 消息 来源 上下文 原因快照)
-        list(
-            className(self)
-            self->_data->message
-            self->_data->source
-            self->_data->context
-            if(self->_data->cause self->_data->cause->toSkill() nil)
+        ;   (list) - (类名 消息 来源 上下文 原因快照 [details])
+        let((res)
+            res = list(
+                className(self)
+                self->_data->message
+                self->_data->source
+                self->_data->context
+                if(self->_data->cause
+                    self->_data->cause->toSkill(?includeDetails includeDetails)
+                    nil
+                )
+            )
+            when(includeDetails
+                res = append(res list(self->_data->details))
+            )
+            res
         )
     )
     t
@@ -184,18 +208,19 @@ defmethod(printself (self(Error))  ; -> str
 )
 
 
-procedure(Error(t_fmt \@key (source "ycException::Error") (cause nil) \@rest l_args)  ; -> Error
+procedure(Error(t_fmt \@key (source "ycException::Error") (cause nil) (details nil) \@rest l_args)  ; -> Error
     ; 构造通用错误对象。
     ;
     ; **参数**
     ;   t_fmt    (str)      - 消息或格式串
     ;   ?source  (str|nil)  - 默认来源；显式 nil 表示无来源
     ;   ?cause   (Error|nil) - 原因错误
+    ;   ?details (table|nil) - 结构化详情表
     ;   l_args   (list)     - 格式参数；为空时 t_fmt 原样作为消息
     ;
     ; **返回**
     ;   (Error) - 新错误对象
-    New('Error t_fmt l_args source cause)
+    New('Error t_fmt l_args source cause ?details details)
 )
 
 
@@ -232,7 +257,7 @@ ycExceptionDef(ControlError Error ?source "ycException::ControlError")
 
 ; ---------- construction ----------
 
-procedure(New(s_class t_fmt l_args g_source g_cause)  ; -> Error
+procedure(New(s_class t_fmt l_args g_source g_cause \@key (details nil))  ; -> Error
     ; 构造指定错误类的实例；供各构造器与跨模块子类共用。
     ;
     ; **参数**
@@ -241,6 +266,7 @@ procedure(New(s_class t_fmt l_args g_source g_cause)  ; -> Error
     ;   l_args   (list)      - 格式参数；为空时 t_fmt 原样作为消息
     ;   g_source (str|nil)   - 来源
     ;   g_cause  (Error|nil) - 原因错误
+    ;   ?details (table|nil) - 结构化详情表
     ;
     ; **返回**
     ;   (Error) - 指定类的新实例；参数非法或类不是 Error 子类时以 error() 中断
@@ -265,12 +291,17 @@ procedure(New(s_class t_fmt l_args g_source g_cause)  ; -> Error
             error("ycException::New: cause must be an Error or nil, got %A"
                 g_cause)
         )
+        unless(details == nil || tablep(details)
+            error("ycException::New: details must be a table or nil, got %A"
+                details)
+        )
         msg = if(l_args apply('lsprintf t_fmt l_args) t_fmt)
         res = errset(
             makeInstance(s_class ?_data makeInstance('_ErrorData
                 ?message msg
                 ?source g_source
                 ?cause g_cause
+                ?details details
             ))
             nil
         )
@@ -359,12 +390,13 @@ procedure(_WithContext(g_err g_context)  ; -> Error
     ;   g_context  (str|nil) - 新上下文
     ;
     ; **返回**
-    ;   (Error) - 同类型副本；消息、来源与原因链保持不变
+    ;   (Error) - 同类型副本；消息、来源、上下文、原因链与 details 保持不变
     makeInstance(className(g_err) ?_data makeInstance('_ErrorData
         ?message g_err->message()
         ?source g_err->source()
         ?context g_context
         ?cause g_err->cause()
+        ?details g_err->details()
     ))
 )
 
@@ -474,12 +506,15 @@ procedure(_AutoContext()  ; -> str | nil
 procedure(_ErrorFromInfo(g_info)  ; -> Error
     ; 把 errset.errset 信息包装为 NativeError 或 ControlError。
     ;
+    ; errset.errset 不提供原始调用函数，自动包装时 source 固定为 nil；
+    ; 边界类别由 NativeError / ControlError 类本身表达。
+    ;
     ; **参数**
     ;   g_info  (list|nil) - errset.errset 的内容
     ;
     ; **返回**
     ;   (Error) - 包装后的错误对象；信息缺失时为 NativeError("unknown error")
-    let((kind source message item msgList)
+    prog((kind message item msgList)
         unless(g_info
             return(New('NativeError "unknown error" nil nil nil))
         )
@@ -487,7 +522,6 @@ procedure(_ErrorFromInfo(g_info)  ; -> Error
         when(symbolp(kind)
             kind = symbolToString(kind)
         )
-        source = if(stringp(kind) kind nil)
         foreach(item g_info
             when(listp(item)
                 msgList = item
@@ -502,13 +536,13 @@ procedure(_ErrorFromInfo(g_info)  ; -> Error
         unless(stringp(message)
             message = "unknown error"
         )
-        New(
+        return(New(
             if(kind == "throw" 'ControlError 'NativeError)
             message
             nil
-            source
             nil
-        )
+            nil
+        ))
     )
 )
 

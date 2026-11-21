@@ -1,4 +1,4 @@
-let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
+let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
     ; ---------- construction ----------
 
     e = ycException::Error("hello")
@@ -30,6 +30,28 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     inner = ycException::ValueError("inner")
     outer = ycException::IOError("outer" ?cause inner)
     _Assert(outer->cause() == inner  "error: cause passthrough")
+
+    d = makeTable("errorDetails")
+    d['line] = 7
+    d['column] = 3
+    _Assert(ycException::Error("no-details")->details() == nil
+        "error: details default nil")
+    e = ycException::Error("detail" ?details d)
+    _Assert(e->details() == d  "error: details table")
+    _Assert(e->details()['line] == 7  "error: details lookup")
+    _Assert(_TestSeqEq(
+            e->toSkill()
+            list('ycException::Error "detail" "ycException::Error" nil nil)
+        )
+        "error: toSkill keeps core shape")
+    _Assert(_TestSeqEq(
+            e->toSkill(?includeDetails t)
+            list('ycException::Error "detail" "ycException::Error" nil nil d)
+        )
+        "error: toSkill includes details")
+    _AssertError(lambda(()
+        ycException::Error("x" ?details "bad")
+    ) "constructor: rejects non-table details")
 
     e = ycException::NativeError("native")
     _Assert(classp(e 'ycException::NativeError)  "error: NativeError class")
@@ -114,6 +136,9 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     _Assert(e->source() == "src"  "new: stores source")
     _Assert(classp(e 'ycException::IOError)  "new: requested class")
 
+    e = ycException::New('ycException::Error "detail-new" nil nil nil ?details d)
+    _Assert(e->details() == d  "new: stores details")
+
     _AssertError(lambda(()
         ycException::New('IOError "x" nil nil nil)
     ) "new: bare symbol is not a class in this scope")
@@ -137,6 +162,10 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     _AssertError(lambda(()
         ycException::New('ycException::Error "x" nil nil "cause")
     ) "new: rejects non-Error cause")
+
+    _AssertError(lambda(()
+        ycException::New('ycException::Error "x" nil nil nil ?details "bad")
+    ) "new: rejects non-table details")
 
     _AssertErrorMsg(lambda(()
         ycException::New('ExcNotError "x" nil nil nil)
@@ -188,6 +217,17 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     _Assert(caught->cause() == inner  "raise: copy keeps cause")
 
     caught = _ExcCatch(lambda(()
+        ycException::Error("detail-raise" ?details d)->raise(?context "detail-ctx")
+    ))
+    _Assert(caught->details() == d  "raise: copy keeps details")
+    _Assert(caught->details()['line] == 7  "raise: copy details lookup")
+    _Assert(_TestSeqEq(
+            caught->toSkill(?includeDetails t)
+            list('ycException::Error "detail-raise" "ycException::Error" "detail-ctx" nil d)
+        )
+        "raise: copy toSkill includes details")
+
+    caught = _ExcCatch(lambda(()
         ycException::Error("x")->raise(?context nil)
     ))
     _Assert(caught->context() == nil  "raise: explicit nil context")
@@ -226,7 +266,7 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
         ?except(e)
             _Assert(classp(e 'ycException::NativeError)  "try: native error class")
             _Assert(e->message() == "native boom"  "try: native error message")
-            _Assert(stringp(e->source())  "try: native error source")
+            _Assert(e->source() == nil  "try: native error source unavailable")
     )
 
     ycTry(
@@ -234,7 +274,12 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
         ?except(e)
             _Assert(classp(e 'ycException::ControlError)  "try: foreign throw class")
             _Assert(index(e->message() "throw")  "try: foreign throw message")
+            _Assert(e->source() == nil  "try: foreign throw source unavailable")
     )
+
+    e = ycException::_ErrorFromInfo(nil)
+    _Assert(classp(e 'ycException::NativeError)  "native: missing info class")
+    _Assert(e->message() == "unknown error"  "native: missing info message")
 
     ycTry(
         ycException::Raise(ycException::Error("x" ?cause inner))

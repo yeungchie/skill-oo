@@ -16,8 +16,10 @@ ycExceptionDef(ExcNilDefault ExcBBError ?source nil)
     ; **返回**
     ;   (ExcNilDefault) - 构造器返回错误对象
 
+defclass(ExcNativeChild (ycException::NativeError) ())
 
-let((e inner caught)
+
+let((e inner caught d)
     e = ExcBBError("bb")
     _Assert(classp(e 'ExcBBError)  "define: generated class")
     _Assert(classp(e 'ycException::IOError)  "define: parent class")
@@ -34,6 +36,11 @@ let((e inner caught)
     inner = ycException::ValueError("inner")
     e = ExcBBError("outer" ?cause inner)
     _Assert(e->cause() == inner  "define: cause passthrough")
+
+    d = makeTable("defineDetails")
+    d['code] = 42
+    e = ExcBBError("detail" ?details d)
+    _Assert(e->details() == d  "define: details argument")
 
     e = ExcBBError("%s-%d" "a" 7)
     _Assert(e->message() == "a-7"  "define: format arguments")
@@ -60,6 +67,12 @@ let((e inner caught)
             list('ExcBBError "snap" "test::BB" nil nil)
         )
         "define: inherited toSkill")
+
+    _Assert(_TestSeqEq(
+            ExcBBError("snap-detail" ?details d)->toSkill(?includeDetails t)
+            list('ExcBBError "snap-detail" "test::BB" nil nil d)
+        )
+        "define: inherited toSkill details")
 
     caught = _ExcCatch(lambda(()
         ExcBBError("raised")->raise(?context "define-ctx")
@@ -95,6 +108,10 @@ let((e inner caught)
     ) "define: constructor rejects non-Error cause")
 
     _AssertError(lambda(()
+        ExcBBError("x" ?details "bad")
+    ) "define: constructor rejects non-table details")
+
+    _AssertError(lambda(()
         evalstring("ycExceptionDef(42 ycException::IOError)")
     ) "define: rejects non-symbol class name")
 
@@ -117,6 +134,31 @@ let((e inner caught)
     _AssertError(lambda(()
         evalstring("ycExceptionDef(ExcBadOpt ycException::IOError ?bogus 1)")
     ) "define: rejects unknown option")
+
+    _AssertErrorMsg(lambda(()
+        evalstring("ycExceptionDef(ExcBadNative ycException::NativeError)")
+    ) "boundary error class"
+        "define: rejects NativeError parent")
+
+    _AssertErrorMsg(lambda(()
+        evalstring("ycExceptionDef(ExcBadControl ycException::ControlError)")
+    ) "boundary error class"
+        "define: rejects ControlError parent")
+
+    _AssertErrorMsg(lambda(()
+        evalstring("ycExceptionDef(ExcBadNativeChild ExcNativeChild)")
+    ) "boundary error class"
+        "define: rejects NativeError subclass parent")
+
+    _AssertErrorMsg(lambda(()
+        evalstring("ycExceptionDef(ExcBadClass ycPathLib::Path)")
+    ) "must be a ycException::Error subclass"
+        "define: rejects non-Error parent")
+
+    _AssertErrorMsg(lambda(()
+        evalstring("ycExceptionDef(ExcUnknownClass NoSuchExcParent)")
+    ) "not a loaded class"
+        "define: rejects unknown parent")
 )
 
 _TestChildDone = t
