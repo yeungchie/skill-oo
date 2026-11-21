@@ -183,7 +183,8 @@ let((v e res caught)
         nil
     )
     _Assert(res == nil  "try: errset catches rethrow")
-    _Assert(car(errset.errset) == "throw"  "try: errset sees throw")
+    _Assert(car(errset.errset) == "error"
+        "try: top-level rethrow becomes native error")
 
     _TryOrder = nil
     res = errset(

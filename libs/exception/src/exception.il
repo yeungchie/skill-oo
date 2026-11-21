@@ -1,6 +1,11 @@
 useNamespace("ycException")
 
 
+; 活动 ycTry 捕获层数：大于 0 时 Raise 走 throw，交给 catch 保留对象；
+; 为 0 时说明顶层没有捕获者，退化为原生 error() 以显示具体错误描述。
+_TryDepth = 0
+
+
 ; ---------- error data ----------
 
 defclass(_ErrorData () (
@@ -327,7 +332,12 @@ procedure(_Throw(g_err)  ; -> never
         error("ycException: _Throw: expected a ycException::Error, got %A"
             g_err)
     )
-    throw('_Raise list('_Raised g_err))
+    if(_TryDepth > 0
+    then
+        throw('_Raise list('_Raised g_err))
+    else
+        error("%A" g_err)
+    )
 )
 
 

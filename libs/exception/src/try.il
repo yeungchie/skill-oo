@@ -14,7 +14,9 @@ procedure(_Try(g_body g_except g_finally)  ; -> any
     let((res info err result)
         unwindProtect(
             progn(
+                _TryDepth++
                 res = errset(catch('_Raise funcall(g_body)) nil)
+                _TryDepth--
                 unless(res
                     info = errset.errset
                 )

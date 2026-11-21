@@ -177,6 +177,19 @@ let((e inner outer caught)
         ?except(e)
             _Assert(e->cause() == inner  "try: raised cause survives")
     )
+
+    ; ---------- top-level reporting ----------
+
+    _AssertErrorMsg(lambda(()
+        ycException::IOError("top-level %s" "detail")->raise()
+    ) "top-level detail" "raise: top-level displays specific message")
+
+    _AssertErrorMsg(lambda(()
+        ycTry(ycException::Error("unhandled detail")->raise())
+    ) "unhandled detail" "try: top-level no-handler displays specific message")
+
+    errset(ycException::Error("depth")->raise() nil)
+    _Assert(ycException::_TryDepth == 0  "raise: try depth restored")
 )
 
 _TestChildDone = t
