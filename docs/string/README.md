@@ -56,7 +56,7 @@ ycString::String(t_s)
 
 **描述**
 
-构造不可变字符串包装对象。每个调整方法都返回新的 `String`，原对象保持不变；末尾用 `->str()` 取原生字符串。值比较请比较 `->str()` 的结果（`==` 对实例按身份比较）。
+构造不可变字符串包装对象。每个调整方法都返回新的 `String`，原对象保持不变；末尾用 `->str()` 取原生字符串。值比较请比较 `->str()` 的结果（`==` 对实例按身份比较）。方法的参数或取值错误沿用对应函数的错误消息（如 `ycString::Pad: ...`），可用 `errset` 捕获。
 
 **参数**
 
@@ -91,9 +91,19 @@ s->str()
 => str
 ```
 
+**描述**
+
 返回当前包装的原生字符串。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`str` — 原生字符串值。
+
+**例程**
 
 ```lisp
 ycString::String("abc")->str()  ; => "abc"
@@ -110,11 +120,21 @@ s->trim(
 => ycString::String
 ```
 
+**描述**
+
 去除两端字符集内字符，返回新的 `String`；原对象不变。
 
-| 参数 | 类型 | 默认值 | 说明 |
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?chars t_chars | str | `" \t\r\n"` | 待剥离的字面字符集 |
+
+**返回值**
+
+`ycString::String` — 剥离后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("  ab  ")->trim()->str()              ; => "ab"
@@ -130,11 +150,21 @@ s->trimStart(
 => ycString::String
 ```
 
+**描述**
+
 只去除前端字符集内字符，返回新的 `String`；原对象不变。
 
-| 参数 | 类型 | 默认值 | 说明 |
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?chars t_chars | str | `" \t\r\n"` | 待剥离的字面字符集 |
+
+**返回值**
+
+`ycString::String` — 剥离后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("  ab  ")->trimStart()->str()  ; => "ab  "
@@ -149,11 +179,21 @@ s->trimEnd(
 => ycString::String
 ```
 
+**描述**
+
 只去除尾端字符集内字符，返回新的 `String`；原对象不变。
 
-| 参数 | 类型 | 默认值 | 说明 |
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?chars t_chars | str | `" \t\r\n"` | 待剥离的字面字符集 |
+
+**返回值**
+
+`ycString::String` — 剥离后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("  ab  ")->trimEnd()->str()  ; => "  ab"
@@ -172,15 +212,25 @@ s->pad(
 => ycString::String
 ```
 
-补足到目标宽度，返回新的 `String`；永不截断。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+补足到目标宽度，返回新的 `String`；永不截断。宽度按 `?unit` 计：`"display"`（默认）为显示列宽，`"char"` 为码点数；补在 `?side` 指定的一端。`n_width` 为负数、`?fill` 非单字符（显示模式下还须单列宽）、`?side` / `?unit` / `?ambiguous` 取值非法时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | n_width | int |  | 目标宽度（`>= 0`） |
 | ?fill t_fill | str | `" "` | 填充字符（单字符） |
 | ?side t_side | str | `"end"` | `"end"` 尾补 / `"start"` 首补 |
 | ?unit t_unit | str | `"display"` | `"display"` 显示列宽 / `"char"` 码点数 |
 | ?ambiguous n_ambiguous | int | `1` | East Asian Ambiguous 宽度（`1` 或 `2`） |
+
+**返回值**
+
+`ycString::String` — 补足后的新对象；已足宽时内容相同，原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("ab")->pad(5 ?fill "-")->str()                  ; => "ab---"
@@ -200,12 +250,22 @@ s->width(
 => int
 ```
 
-计算当前字符串的显示列宽或码点数。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+计算当前字符串的显示列宽或码点数。`"display"` 按显示列宽计（控制字符为 0、East Asian Wide/Fullwidth 为 2、Ambiguous 由 `?ambiguous` 决定），`"char"` 按 UTF-8 码点数计；`?unit` 或 `?ambiguous` 取值非法时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?unit t_unit | str | `"display"` | `"display"` 显示列宽 / `"char"` 码点数 |
 | ?ambiguous n_ambiguous | int | `1` | East Asian Ambiguous 宽度（`1` 或 `2`） |
+
+**返回值**
+
+`int` — 显示列宽或码点数。
+
+**例程**
 
 ```lisp
 ycString::String("中文")->width()              ; => 4
@@ -216,14 +276,24 @@ ycString::String("中文")->width(?unit "char")  ; => 2
 
 ```text
 s->startsWith(t_prefix)
-=> t / nil
+=> t | nil
 ```
+
+**描述**
 
 判断当前字符串是否以指定前缀开始；空前缀回 `t`。
 
-| 参数 | 类型 | 默认值 | 说明 |
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_prefix | str |  | 前缀 |
+
+**返回值**
+
+`t | nil` — 是则为 `t`，否则为 `nil`。
+
+**例程**
 
 ```lisp
 ycString::String("abc")->startsWith("ab")  ; => t
@@ -234,14 +304,24 @@ ycString::String("abc")->startsWith("bc")  ; => nil
 
 ```text
 s->endsWith(t_suffix)
-=> t / nil
+=> t | nil
 ```
+
+**描述**
 
 判断当前字符串是否以指定后缀结束；空后缀回 `t`。
 
-| 参数 | 类型 | 默认值 | 说明 |
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_suffix | str |  | 后缀 |
+
+**返回值**
+
+`t | nil` — 是则为 `t`，否则为 `nil`。
+
+**例程**
 
 ```lisp
 ycString::String("abc")->endsWith("bc")  ; => t
@@ -258,12 +338,22 @@ s->count(
 => int
 ```
 
-统计非重叠出现次数；`t_sub` 不能为空。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+统计 `t_sub` 的非重叠出现次数；`t_sub` 不能为空，正则无效时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_sub | str |  | 待计数子串或正则模式 |
-| ?regex g_regex | any | `nil` | 非 `nil` 时 `t_sub` 按正则模式解释 |
+| ?regex g_regex | any | nil | 非 `nil` 时 `t_sub` 按正则模式解释 |
+
+**返回值**
+
+`int` — 非重叠出现次数；无匹配为 0。
+
+**例程**
 
 ```lisp
 ycString::String("banana")->count("a")              ; => 3
@@ -274,12 +364,22 @@ ycString::String("banana")->count("a+" ?regex t)    ; => 3
 
 ```text
 s->words()
-=> list[str]
+=> list[str] | nil
 ```
+
+**描述**
 
 按大小写与数字边界切分为词列表；无词时为 `nil`。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`list[str] | nil` — 词列表；无词时为 `nil`。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->words()  ; => ("HTML" "Parser")
@@ -289,14 +389,24 @@ ycString::String("HTMLParser")->words()  ; => ("HTML" "Parser")
 
 ```text
 s->naturalLess(t_other)
-=> t / nil
+=> t | nil
 ```
 
-按自然序比较当前字符串与 `t_other`；当前串排在前面回 `t`，相等或在后回 `nil`。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+按自然序比较当前字符串与 `t_other`：连续数字段按数值比较，其余按大小写不敏感比较；当前串排在前面回 `t`，相等或在后回 `nil`。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_other | str |  | 右串 |
+
+**返回值**
+
+`t | nil` — 排在 `t_other` 之前为 `t`；相等或在后为 `nil`。
+
+**例程**
 
 ```lisp
 ycString::String("VDD2")->naturalLess("VDD10")   ; => t
@@ -313,16 +423,26 @@ s->split(
     [ ?regex g_regex ]
     [ ?keepEmpty g_keepEmpty ]
 )
-=> list[str]
+=> list[str] | nil
 ```
 
-切分当前字符串，返回切分段列表。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+切分当前字符串。缺省按空白字符连续段切分并丢弃空段；给定 `?sep` 时按字面分隔符切分并保留空段；`?sep` 配 `?regex t` 时按正则模式切分；`?keepEmpty nil` 时去除空段。字面分隔符不能为空串，正则模式要求非空模式，正则无效时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?sep t_sep | str / nil | `nil` | 分隔符或正则模式；缺省时按空白符切分 |
-| ?regex g_regex | any | `nil` | 非 `nil` 时 `?sep` 按正则模式解释 |
-| ?keepEmpty g_keepEmpty | any | `t` | 非 `nil` 时保留空段 |
+| ?sep t_sep | str / nil | nil | 分隔符或正则模式；缺省时按空白符切分 |
+| ?regex g_regex | any | nil | 非 `nil` 时 `?sep` 按正则模式解释 |
+| ?keepEmpty g_keepEmpty | any | t | 非 `nil` 时保留空段 |
+
+**返回值**
+
+`list[str] | nil` — 切分段列表；无段时为 `nil`。
+
+**例程**
 
 ```lisp
 ycString::String("  a\tb\n c ")->split()                    ; => ("a" "b" "c")
@@ -337,11 +457,21 @@ s->join(l_items)
 => ycString::String
 ```
 
-以当前字符串为分隔符连接 `l_items`，返回新的 `String`；空列表为空串。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+以当前字符串为分隔符连接 `l_items`，返回新的 `String`；空列表为空串。`l_items` 中任一项不是字符串时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | l_items | list[str] |  | 待连接项（全部须为字符串） |
+
+**返回值**
+
+`ycString::String` — 连接结果的新对象；空列表为空串。
+
+**例程**
 
 ```lisp
 ycString::String("-")->join(list("a" "b"))->str()   ; => "a-b"
@@ -361,13 +491,23 @@ s->replace(
 => ycString::String
 ```
 
-替换全部出现，返回新的 `String`；无匹配时新对象内容相同。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+替换全部出现（非重叠），返回新的 `String`；无匹配时新对象内容相同。`t_old` 在字面模式下不能为空串，`?regex t` 时按正则模式解释且模式不能为空；正则无效时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_old | str |  | 待替换串或正则模式 |
 | t_new | str |  | 替换串 |
-| ?regex g_regex | any | `nil` | 非 `nil` 时 `t_old` 按正则模式解释 |
+| ?regex g_regex | any | nil | 非 `nil` 时 `t_old` 按正则模式解释 |
+
+**返回值**
+
+`ycString::String` — 替换后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("abcabc")->replace("a" "X")->str()             ; => "XbcXbc"
@@ -383,11 +523,21 @@ s->escape(
 => ycString::String
 ```
 
-转义反斜杠、双引号、换行、制表与回车，返回新的 `String`。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+转义反斜杠、双引号、换行、制表与回车，返回新的 `String`；`?quote` 非 `nil` 时在结果两端加双引号，可直接 `evalstring` 回读。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?quote g_quote | any | `nil` | 非 `nil` 时包裹双引号 |
+| ?quote g_quote | any | nil | 非 `nil` 时包裹双引号 |
+
+**返回值**
+
+`ycString::String` — 转义后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("a\nb")->escape()->str()          ; => "a\\nb"
@@ -403,11 +553,21 @@ s->unescape(
 => ycString::String
 ```
 
-还原转义序列，返回新的 `String`。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+还原 `Escape` 的转义序列，返回新的 `String`；`?strict` 非 `nil` 时遇到未知转义或悬尾反斜杠以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?strict g_strict | any | `nil` | 非 `nil` 时未知转义与悬尾反斜杠报错 |
+| ?strict g_strict | any | nil | 非 `nil` 时未知转义与悬尾反斜杠报错 |
+
+**返回值**
+
+`ycString::String` — 还原后的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("a\\nb")->unescape()->str()  ; => "a\nb"
@@ -424,11 +584,21 @@ s->sanitize(
 => ycString::String
 ```
 
-清洗为合法标识符形态，返回新的 `String`；数字开头补下划线，无可用字符时报错。
+**描述**
 
-| 参数 | 类型 | 默认值 | 说明 |
+清洗为合法标识符形态，返回新的 `String`；数字开头补下划线。没有可用字符或 `?style` 取值非法时以 `error()` 中断。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?style t_style | str | `"snake"` | `"snake"` / `"kebab"` / `"camel"` / `"pascal"` |
+
+**返回值**
+
+`ycString::String` — 标识符形式的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->sanitize()->str()              ; => "html_parser"
@@ -442,9 +612,19 @@ s->toSnake()
 => ycString::String
 ```
 
+**描述**
+
 转换为 snake 形式标识符，返回新的 `String`。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`ycString::String` — snake 形式的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->toSnake()->str()  ; => "html_parser"
@@ -457,9 +637,19 @@ s->toKebab()
 => ycString::String
 ```
 
+**描述**
+
 转换为 kebab 形式标识符，返回新的 `String`。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`ycString::String` — kebab 形式的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->toKebab()->str()  ; => "html-parser"
@@ -472,9 +662,19 @@ s->toCamel()
 => ycString::String
 ```
 
+**描述**
+
 转换为 camel 形式标识符，返回新的 `String`。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`ycString::String` — camel 形式的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->toCamel()->str()  ; => "htmlParser"
@@ -487,9 +687,19 @@ s->toPascal()
 => ycString::String
 ```
 
+**描述**
+
 转换为 pascal 形式标识符，返回新的 `String`。
 
-无参数。
+**参数**
+
+无。
+
+**返回值**
+
+`ycString::String` — pascal 形式的新对象；原对象不变。
+
+**例程**
 
 ```lisp
 ycString::String("HTMLParser")->toPascal()->str()  ; => "HtmlParser"
