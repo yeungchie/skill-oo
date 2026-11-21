@@ -6,6 +6,10 @@ useNamespace("ycException")
 ; _Raised 是唯一载荷标记对象，避免正常返回同形列表被误判为抛出。
 _Raised = makeTable("ycException::Raised")
 
+; 错误消息进入显示路径时的默认上限；只影响 printself / 顶层描述，不改写
+; message()、toSkill() 或捕获到的错误对象。
+_MaxMessageBytes = 1000
+
 
 ; ---------- error data ----------
 
@@ -60,10 +64,10 @@ procedure(_InstallError(self "g")  ; -> t
         self->_data = makeInstance('_ErrorData)
     )
     self->message = lambda(()  ; -> str
-        ; 返回错误消息。
+        ; 返回完整的错误消息。
         ;
         ; **返回**
-        ;   (str) - 构造时格式化后的消息
+        ;   (str) - 构造时格式化后的完整消息
         self->_data->message
     )
     self->source = lambda(()  ; -> str | nil
@@ -127,6 +131,36 @@ defmethod(initializeInstance (self(Error) \@rest _args)
 )
 
 
+procedure(_PreviewText(t_text n_max)  ; -> str
+    ; 生成显示用文本预览；超长时按 UTF-8 字符边界裁剪。
+    ;
+    ; **参数**
+    ;   t_text  (str) - 原始文本
+    ;   n_max   (int) - 最大字节数
+    ;
+    ; **返回**
+    ;   (str) - 不超过上限时返回原文；超长时保留前缀并附省略标记
+    let((n_len t_preview n_cut)
+        n_len = length(t_text)
+        if(n_len > n_max
+        then
+            ; substring 按字节截断；去掉可能落在多字节字符中间的不完整尾部。
+            t_preview = pcreReplace(
+                pcreCompile("[\\xC2-\\xDF]$|[\\xE0-\\xEF][\\x80-\\xBF]?$|[\\xF0-\\xF4][\\x80-\\xBF]{0,2}$")
+                substring(t_text 1 n_max)
+                ""
+                0
+            )
+            n_cut = n_len - length(t_preview)
+            lsprintf("%s ... (%d byte%s omitted)"
+                t_preview n_cut if(n_cut == 1 "" "s"))
+        else
+            t_text
+        )
+    )
+)
+
+
 defmethod(printself (self(Error))  ; -> str
     ; 返回错误的打印描述串。
     ;
@@ -134,13 +168,15 @@ defmethod(printself (self(Error))  ; -> str
     ;   self  (Error) - 错误实例
     ;
     ; **返回**
-    ;   (str) - ycException::IOError: 消息；有上下文时末尾附 @上下文
-    if(self->_data->context
-    then
-        lsprintf("%A: %s @%s"
-            className(self) self->_data->message self->_data->context)
-    else
-        lsprintf("%A: %s" className(self) self->_data->message)
+    ;   (str) - ycException::IOError: 消息预览；有上下文时末尾附 @上下文
+    let((t_message)
+        t_message = _PreviewText(self->_data->message _MaxMessageBytes)
+        if(self->_data->context
+        then
+            lsprintf("%A: %s @%s" className(self) t_message self->_data->context)
+        else
+            lsprintf("%A: %s" className(self) t_message)
+        )
     )
 )
 
@@ -343,13 +379,13 @@ procedure(_Throw(g_err)  ; -> never
 
 
 procedure(_TopDescription(g_err)  ; -> str
-    ; 生成顶层错误描述：类名、消息、上下文，并附来源与原因链。
+    ; 生成顶层错误描述：类名、消息预览、上下文，并附来源与原因链。
     ;
     ; **参数**
     ;   g_err  (Error) - 错误对象
     ;
     ; **返回**
-    ;   (str) - 可读的单行描述；非默认来源与原因链递归展开
+    ;   (str) - 可读的单行描述；超长消息裁剪，非默认来源与原因链递归展开
     let((text)
         text = lsprintf("%A" g_err)
         when(g_err->source()

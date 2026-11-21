@@ -1,4 +1,4 @@
-let((e inner outer caught depthSym)
+let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh)
     ; ---------- construction ----------
 
     e = ycException::Error("hello")
@@ -56,6 +56,53 @@ let((e inner outer caught depthSym)
     ))
     _Assert(printself(caught) == "ycException::IOError: ctx @where"
         "error: printself with context")
+
+    long1000 = ""
+    i = 0
+    while(i < 1000
+        long1000 = strcat(long1000 "x")
+        i++
+    )
+    long1001 = strcat(long1000 "x")
+    long1500 = long1000
+    i = 0
+    while(i < 500
+        long1500 = strcat(long1500 "x")
+        i++
+    )
+
+    e = ycException::Error(long1500)
+    _Assert(e->message() == long1500  "error: long message kept complete")
+    preview = printself(e)
+    _Assert(substring(preview 1 20) == "ycException::Error: "
+        "error: long printself keeps class prefix")
+    _Assert(index(preview "bytes omitted")
+        "error: long printself marks truncation")
+    _Assert(length(preview) < 1100  "error: long printself is shortened")
+
+    e = ycException::Error(long1000)
+    _Assert(printself(e) == strcat("ycException::Error: " long1000)
+        "error: 1000-byte message is not truncated")
+    e = ycException::Error(long1001)
+    _Assert(index(printself(e) "1 byte omitted")
+        "error: 1001-byte message is truncated")
+
+    zh = ""
+    i = 0
+    while(i < 400
+        zh = strcat(zh "中")
+        i++
+    )
+    e = ycException::Error(zh)
+    _Assert(e->message() == zh  "error: long CJK message kept complete")
+    preview = printself(e)
+    _Assert(pcreMatchp(
+            "^(?:[\\x00-\\x7F]|[\\xC2-\\xDF][\\x80-\\xBF]|[\\xE0-\\xEF][\\x80-\\xBF]{2}|[\\xF0-\\xF4][\\x80-\\xBF]{3})*$"
+            preview
+        )
+        "error: long CJK preview is valid UTF-8")
+    _Assert(index(preview "bytes omitted")
+        "error: long CJK preview marks truncation")
 
     ; ---------- New factory ----------
 
@@ -193,6 +240,15 @@ let((e inner outer caught depthSym)
         )->raise()
     ) "cause=ycException::ValueError: inner-detail"
         "raise: top-level displays source and cause")
+
+    _AssertErrorMsg(lambda(()
+        ycException::IOError(long1500)->raise()
+    ) "ycException::IOError: "
+        "raise: top-level long message keeps class prefix")
+
+    _AssertErrorMsg(lambda(()
+        ycException::IOError(long1500)->raise()
+    ) "bytes omitted" "raise: top-level long message is truncated")
 
     _AssertErrorMsg(lambda(()
         ycTry(ycException::Error("unhandled detail")->raise())

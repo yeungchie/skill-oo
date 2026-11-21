@@ -14,7 +14,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 - 原生 `error()` 自动包装为 `NativeError`，外来 `throw` 包装为 `ControlError`；原始载荷不可恢复。
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
-- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。
+- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整。
 
 ## 快速上手
 
@@ -68,7 +68,7 @@ ycException::Error(
 
 构造通用错误对象。`t_fmt` 是消息或格式串；给出格式参数时按 `lsprintf` 规则展开，没有格式参数时原样作为消息，因此普通消息中的 `%` 不需要转义。`?source` 省略时默认为 `"ycException::Error"`，显式 `?source nil` 表示无来源。`?cause` 用于串接上一级错误。
 
-`printself` / `%A` 输出 `ycException::Error: 消息`；有上下文时末尾附 `@上下文`，消息中的引号与反斜杠按原文显示，不再转义。
+`printself` / `%A` 输出 `ycException::Error: 消息`；有上下文时末尾附 `@上下文`，消息中的引号与反斜杠按原文显示，不再转义。完整消息保留在 `message()` 中，显示时最多取前 1000 字节，超出部分以 `... (N bytes omitted)` 标记，并保证不截断 UTF-8 字符。
 
 构造器参数校验由共享工厂 `ycException::New` 执行，因此参数错误的消息前缀是 `ycException::New`，而不是具体子类名。
 
@@ -115,7 +115,7 @@ e->message()
 => str
 ```
 
-返回构造时格式化后的消息。
+返回构造时格式化后的完整消息；显示路径的裁剪不改变这里的结果。
 
 **例程**
 
@@ -586,6 +586,7 @@ ycErrorCase(e
 
 ## 边界
 
+- 错误消息在对象中完整保留；`printself` / `%A` 与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。来源与原因链仍附在消息预览之后。
 - 原生 `error()` 不可类型化：只能包装为 `NativeError`，按消息或来源字符串分类不可靠。
 - 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
 - 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError: 消息 @上下文` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。

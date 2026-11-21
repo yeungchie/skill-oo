@@ -26,8 +26,10 @@ addToNamespace("ycException"
         _WithContext  ; proc
         _Throw  ; proc
         _TopDescription  ; proc
+        _PreviewText  ; proc
         _Raise  ; sym
         _Raised  ; var
+        _MaxMessageBytes  ; var
         _Unset  ; sym
 
         ; try.il
