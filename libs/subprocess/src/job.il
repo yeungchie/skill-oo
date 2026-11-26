@@ -244,6 +244,7 @@ defclass(AsyncJob () (
     ; AsyncJob 任务对象：控制子进程生命周期，状态经 _AsyncJobData 持有，构造后 start() 启动。
     ; 状态在 initializeInstance 的闭包里（_AsyncJobData），只经只读方法读取。
     ; 可写配置：callback（_AsyncJobCallbackData 对象）、userData 与 verbose。
+    ; callback 被换成别的值时，所有回调一律跳过，任务照常运行。
     callback(
         \@initform makeInstance('_AsyncJobCallbackData)
     )
@@ -381,6 +382,29 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                 _error(t_method "job has not started, current status is '%s'" self->state())
             )
         )
+        procedure(_callbackSlot(s_name "s")  ; -> any
+            ; 读取回调集合上的指定槽。
+            ; aj->callback 不是 _AsyncJobCallbackData 实例时返回 nil：
+            ; 此时所有回调都跳过，任务本身照常运行。
+            ;
+            ; **参数**
+            ;   s_name  (sym) - 槽名：'stdout、'stderr、'stdoutLine、'stderrLine、
+            ;                   'beforeBegin、'afterBegin、'post
+            ;
+            ; **返回**
+            ;   (any) - 槽值；回调集合不可用时为 nil
+            when(classp(self->callback 'ycSubProcess::_AsyncJobCallbackData)
+                case(s_name
+                    ('stdout      self->callback->stdout)
+                    ('stderr      self->callback->stderr)
+                    ('stdoutLine  self->callback->stdoutLine)
+                    ('stderrLine  self->callback->stderrLine)
+                    ('beforeBegin self->callback->beforeBegin)
+                    ('afterBegin  self->callback->afterBegin)
+                    ('post        self->callback->post)
+                )
+            )
+        )
         procedure(_lineCallback(s_stream "s")  ; -> any
             ; 返回指定输出流的行回调槽。
             ;
@@ -389,11 +413,24 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ;
             ; **返回**
             ;   (any) - 行回调；未设置时为 nil
-            when(self->callback
-                if(s_stream == 'stdout
-                    self->callback->stdoutLine
-                    self->callback->stderrLine
+            _callbackSlot(if(s_stream == 'stdout 'stdoutLine 'stderrLine))
+        )
+        procedure(_fireCallback(s_name g_data "sg")  ; -> t
+            ; 触发指定回调槽；槽未设置或回调集合不可用时不执行。
+            ; 回调抛出的错误只打印，不打断任务。
+            ;
+            ; **参数**
+            ;   s_name  (sym) - 槽名
+            ;   g_data  (any) - 传给回调的数据
+            ;
+            ; **返回**
+            ;   (t) - 处理完成
+            let((cb)
+                cb = _callbackSlot(s_name)
+                when(cb
+                    errset(funcall(cb self g_data) t)
                 )
+                t
             )
         )
         procedure(_emitLines(s_stream t_text "st")  ; -> t
@@ -455,6 +492,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ; 启动子进程：注册 stdout/stderr/退出回调并等待到进程启动完成。
             ; 原始块回调先于行回调触发；进程结束时先补发残行，再触发 callback->post。
             ; 所有回调抛出的错误只打印、不打断任务。
+            ; callback 不是 _AsyncJobCallbackData 实例时，全部回调跳过。
             ; 已启动（ipcId 非 nil）时 error() 中断。
             ;
             ; **返回**
@@ -462,11 +500,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             when(data->ipcId
                 _error("start" "job already started, current status is '%s'" self->state())
             )
-            when(self->callback
-                when(self->callback->beforeBegin
-                    errset(funcall(self->callback->beforeBegin self nil) t)
-                )
-            )
+            _fireCallback('beforeBegin nil)
             ; ipcBeginProcess 自己会剥离一层反斜杠：先给 " \ $ 补一层转义，
             ; 抵消它的剥离，shell 最终收到原始命令串。
             data->ipcId = ipcBeginProcess(  ; #. 读期编译一次，等价于原 _rsrec 缓存
@@ -477,11 +511,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                     when(self->verbose
                         fprintf(inSkill(IL::stdout) "%s" t_data)
                     )
-                    when(self->callback
-                        when(self->callback->stdout
-                            errset(funcall(self->callback->stdout self t_data) t)
-                        )
-                    )
+                    _fireCallback('stdout t_data)
                     _emitLines('stdout t_data)
                 )
                 lambda((g_cid t_data)
@@ -489,11 +519,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                     when(self->verbose
                         fprintf(inSkill(IL::stderr) "%s" t_data)
                     )
-                    when(self->callback
-                        when(self->callback->stderr
-                            errset(funcall(self->callback->stderr self t_data) t)
-                        )
-                    )
+                    _fireCallback('stderr t_data)
                     _emitLines('stderr t_data)
                 )
                 lambda((g_cid n_code)
@@ -501,20 +527,12 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                     data->elapsed->mark()
                     _flushLine('stdout)
                     _flushLine('stderr)
-                    when(self->callback
-                        when(self->callback->post
-                            errset(funcall(self->callback->post self nil) t)
-                        )
-                    )
+                    _fireCallback('post nil)
                 )
             )
             data->elapsed->mark()
             ipcWaitForProcess(data->ipcId)
-            when(self->callback
-                when(self->callback->afterBegin
-                    errset(funcall(self->callback->afterBegin self nil) t)
-                )
-            )
+            _fireCallback('afterBegin nil)
             self
         )
         self->wait = lambda((\@optional n_timeout(1000000) wait_interval(30) "xx")  ; -> self

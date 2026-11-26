@@ -207,6 +207,52 @@ let((aj)
     _Assert(aj->callback->post == nil "post defaults to nil")
 )
 
+let((aj blocks lines saved)
+    blocks = 0
+    lines = 0
+    aj = ycSubProcess::CreateJob("printf" "z\n")
+    saved = aj->callback
+    aj->callback->stdout = lambda((g_job g_data "gg")
+        blocks = blocks + 1
+        nil
+    )
+    aj->callback->stdoutLine = lambda((g_job g_data "gg")
+        lines = lines + 1
+        nil
+    )
+    aj->callback = 5
+    _Assert(aj->await() == "z\n" "a replaced callback object leaves the job running")
+    _Assert(blocks == 0 "no block callback runs when the callback object is replaced")
+    _Assert(lines == 0 "no line callback runs when the callback object is replaced")
+    aj->callback = saved
+    _Assert(aj->callback->stdout != nil "the saved callback object can be restored")
+)
+
+let((aj blocks proc)
+    blocks = 0
+    proc = lambda((g_job g_data "gg") nil)
+    aj = ycSubProcess::CreateJob("printf" "y\n")
+    aj->callback->stdout = lambda((g_job g_data "gg")
+        blocks = blocks + 1
+        nil
+    )
+    aj->callback = proc
+    _Assert(aj->await() == "y\n" "a procedure callback object leaves the job running")
+    _Assert(blocks == 0 "no callback runs when the callback object is a procedure")
+)
+
+let((aj blocks)
+    blocks = 0
+    aj = ycSubProcess::CreateJob("printf" "x\n")
+    aj->callback->stdout = lambda((g_job g_data "gg")
+        blocks = blocks + 1
+        nil
+    )
+    aj->callback = nil
+    _Assert(aj->await() == "x\n" "a nil callback object leaves the job running")
+    _Assert(blocks == 0 "no callback runs when the callback object is nil")
+)
+
 _TestChildDone = t
 
 ; END
