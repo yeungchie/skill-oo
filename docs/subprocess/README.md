@@ -2,7 +2,7 @@
 
 [返回首页](../../README.md)
 
-Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按事件回调，同步与异步双接口。
+Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按回调槽处理输出与生命周期，同步与异步双接口。
 
 ## 概要
 
@@ -10,7 +10,7 @@ Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按�
 + 进程状态以小写符号表示：`'none`（未启动）/ `'active`（运行中）/ `'dead`（已结束）/ `'stopped`（已暂停）。
 + 输出按条收进 `Stream` 对象：`text()` 全量拼接，`last()`/`peek()`/`read()` 读取原始数据块，`readLine()`/`peekLine()` 按行读取，`lines()` 统计行数；耗时由 `Elapsed` 记录。
 + `read()` 与 `readLine()` 默认用 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，正数则最多等待指定秒数（约 20 ms 轮询，实际返回可能多出一个轮询周期）。
-+ 回调函数按事件符号触发：`'stdout`/`'stderr`/`'post`/`'beforeBegin`/`'afterBegin`。
++ 回调通过 `AsyncJob->callback` 的七个槽设置：`stdout`/`stderr` 接收原始数据块，`stdoutLine`/`stderrLine` 接收完整行，`beforeBegin`/`afterBegin`/`post` 处理生命周期；所有回调签名均为 `callback(g_job, g_data)`。
 + 单参数形式的命令串交给 shell 解释（引号、`$` 展开、管道、重定向照常生效）；多参数形式按参数列表拼接，每个参数自动加引号保护，空格与元字符不再被解释。
 + 输出缓冲依赖 `ycQueue`；未加载时构造任务会以 `error()` 中断并提示 `ycQueue is not loaded`。
 + `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时以 `error()` 中断并提示 `ycString is not loaded`。
@@ -169,7 +169,6 @@ res = ycSubProcess::RunWithRead("sleep" 5 ?timeout 2)
 ycSubProcess::CreateJob(
     g_arg
     [ l_args ... ]
-    [ ?callback g_funcobj ]
     [ ?userData g_data ]
     [ ?verbose g_enable ]
 )
@@ -178,7 +177,7 @@ ycSubProcess::CreateJob(
 
 **描述**
 
-创建异步任务对象，可通过回调函数处理输出。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。
+创建异步任务对象。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。回调在对象创建后通过 `aj->callback-><槽>` 设置，槽位与数据契约见 `AsyncJob` 的 `callback` 属性。
 
 **参数**
 
@@ -186,27 +185,8 @@ ycSubProcess::CreateJob(
 | --- | --- | --- | --- |
 | g_arg | any | | 命令，非字符串会自动转换 |
 | l_args | any | | 命令的其余部分；多个参数以空格拼接 |
-| ?callback g_funcobj | nil / sym / funobj | nil | 可选，回调函数 |
 | ?userData g_data | any | nil | 可选，随任务对象携带的数据 |
 | ?verbose g_enable | nil / t | nil | 可选，控制是否实时打印子进程输出 |
-
-回调函数签名：`callback(s_event, g_job)`
-
-+ `s_event`指定事件类型。
-
-    | 有效值 | 触发时机 |
-    | --- | --- |
-    | `'stdout` | 标准输出有新数据 |
-    | `'stderr` | 标准错误输出有新数据 |
-    | `'post` | 任务进程执行结束后 |
-    | `'beforeBegin` | 任务进程开始执行前 |
-    | `'afterBegin` | 任务进程开始执行后 |
-
-+ `g_job`为 `AsyncJob` 对象。
-
-+ 触发顺序：`'beforeBegin` → `'afterBegin` → `'stdout`/`'stderr`（随输出多次触发、可交错）→ `'post`。
-
-+ 回调抛出的错误会被打印，但不会中断任务。
 
 **返回值**
 
@@ -224,12 +204,22 @@ printf("%s" aj->await())
 ; Swap:          4.0G          0B        4.0G
 ```
 
+```lisp
+aj = ycSubProcess::CreateJob("printf" "a\nb\n")
+aj->callback->stdoutLine = lambda((g_job g_data "gg")
+    printf("LINE: %s" g_data)
+)
+aj->await()
+; LINE: a
+; LINE: b
+; => "a\nb\n"
+```
+
 ### ycSubProcess::AsyncJob <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycSubProcess::AsyncJob(
     t_command
-    [ ?callback g_funcobj ]
     [ ?userData g_data ]
     [ ?verbose g_enable ]
 )
@@ -238,14 +228,13 @@ ycSubProcess::AsyncJob(
 
 **描述**
 
-异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。`?command` 缺省或不是字符串时以 `error()` 中断，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
+异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」。`?command` 缺省或不是字符串时以 `error()` 中断，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_command | str | | 完整命令串 |
-| ?callback g_funcobj | nil / sym / funobj | nil | 可选，回调函数（签名见 `CreateJob`） |
 | ?userData g_data | any | nil | 可选，可用于携带任意数据 |
 | ?verbose g_enable | nil / t | nil | 可选，控制是否实时打印子进程输出 |
 
@@ -264,13 +253,45 @@ aj->start()
 
 **属性**
 
-`callback` / `userData` / `verbose` 是可读写属性；命令、进程 ID、退出码、耗时与两路输出通过只读方法读取（见下方方法）。
+`callback`、`userData` 与 `verbose` 是可读写属性；命令、进程 ID、退出码、耗时与两路输出通过只读方法读取（见下方方法）。
 
 | 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| callback | nil / sym / funobj | 特定事件触发的回调函数 |
+| callback | 回调集合对象 | 七个回调槽；默认对象中全部为 nil |
 | userData | any | 可用于携带任意数据 |
 | verbose | nil / t | 控制是否实时打印子进程输出 |
+
+**回调槽**
+
+`callback` 是每个任务自带的回调集合对象，通过 `aj->callback-><槽> = lambda((g_job g_data "gg") ...)` 设置。所有槽默认 `nil`，`nil` 槽跳过。
+
+| 槽 | 数据 | 触发时机 |
+| --- | --- | --- |
+| stdout | 原始数据块字符串 | 标准输出有新数据 |
+| stderr | 原始数据块字符串 | 标准错误有新数据 |
+| stdoutLine | 一行字符串 | 标准输出形成一个完整行 |
+| stderrLine | 一行字符串 | 标准错误形成一个完整行 |
+| beforeBegin | nil | 任务进程开始执行前 |
+| afterBegin | nil | 任务进程开始执行后 |
+| post | nil | 任务进程执行结束后 |
+
++ 行回调接收的行包含末尾 `\n`；跨数据块的半行会拼接后触发，一个数据块含多个换行时逐行触发，空行也会触发，CRLF 原样保留。
++ 进程结束时，没有以 `\n` 结尾的残行也会作为最后一行触发；`g_data` 不含 `\n`，调用方可据此判断。行回调不会消费 `Stream`，`text()`/`read()`/`readLine()` 仍保留全量数据。
++ 同一次输出先触发 `stdout`/`stderr`，再触发对应的行回调；进程结束时先补发残行，再触发 `post`。生命周期回调的 `g_data` 恒为 `nil`。
++ `post` 中通过 `g_job->returncode()` 读取退出码。
++ 回调槽建议在 `start()` 前设置；运行中修改只对后续事件生效，行回调不会补发此前已经过去的数据。
++ 回调抛出的错误会被打印，但不会中断任务。
+
+```lisp
+aj = ycSubProcess::CreateJob("printf" "a\nb\n")
+aj->callback->stdoutLine = lambda((g_job g_data "gg")
+    printf("LINE: %s" g_data)
+)
+aj->await()
+; LINE: a
+; LINE: b
+; => "a\nb\n"
+```
 
 **方法**
 

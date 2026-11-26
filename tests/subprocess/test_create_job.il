@@ -156,10 +156,14 @@ let((aj)
     _Assert(eq(aj->elapsed() aj->elapsed()) "elapsed returns the same timer each call")
     aj->userData = "changed"
     aj->verbose = t
-    aj->callback = lambda((s_event job "sg") nil)
+    aj->callback->stdout = lambda((g_job g_data "gg") nil)
+    aj->callback->stdoutLine = lambda((g_job g_data "gg") nil)
+    aj->callback->post = lambda((g_job g_data "gg") nil)
     _Assert(aj->userData == "changed" "userData stays writable")
     _Assert(aj->verbose == t "verbose stays writable")
-    _Assert(aj->callback != nil "callback stays writable")
+    _Assert(aj->callback->stdout != nil "callback->stdout stays writable")
+    _Assert(aj->callback->stdoutLine != nil "callback->stdoutLine stays writable")
+    _Assert(aj->callback->post != nil "callback->post stays writable")
 )
 
 let((a b)

@@ -8,6 +8,7 @@ addToNamespace("ycSubProcess"
 
         ; job.il
         _AsyncJobData  ; class
+        _AsyncJobCallbackData  ; class
         AsyncJob  ; proc, class
         _WaitJob  ; proc
         Run  ; proc

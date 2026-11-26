@@ -135,17 +135,17 @@ procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gg
 )
 
 
-procedure(CreateJob(g_arg \@key callback userData verbose \@rest l_args "ggggg")  ; -> AsyncJob
+procedure(CreateJob(g_arg \@key userData verbose \@rest l_args "gggg")  ; -> AsyncJob
     ; 创建异步任务对象：命令各段拼接后构造 AsyncJob（未启动）。
     ;
     ; 只有一个实参时它是完整命令串，原样交给 shell（可用管道、重定向、变量）；
     ; 给了后续参数时按参数列表拼接，每个参数单独加引号保护，空格与
     ; `;` `|` `&` `>` 等元字符不再被 shell 解释。
+    ; 回调通过返回对象的 callback 属性设置：job->callback->stdout = lambda(...)。
     ;
     ; **参数**
     ;   g_arg      (any) - 命令；非字符串按 %A 自动转换
     ;   l_args     (list) - 命令的其余部分；非字符串同样自动转换
-    ;   ?callback  (any) - 事件回调函数 callback(s_event job)；默认 nil
     ;   ?userData  (any) - 随对象携带的任意数据；默认 nil
     ;   ?verbose   (t|nil) - 是否实时打印子进程输出；默认 nil
     ;
@@ -160,21 +160,17 @@ procedure(CreateJob(g_arg \@key callback userData verbose \@rest l_args "ggggg")
         else
             stringp(g_arg) && g_arg || lsprintf("%A" g_arg)
         )
-        AsyncJob(command
-            ?callback   callback
-            ?userData   userData
-            ?verbose    verbose
-        )
+        AsyncJob(command ?userData userData ?verbose verbose)
     )
 )
 
 
-procedure(AsyncJob(t_command \@key callback userData verbose "tggg")  ; -> AsyncJob
+procedure(AsyncJob(t_command \@key userData verbose "tgg")  ; -> AsyncJob
     ; 构造 AsyncJob 实例（未启动）；一般经 CreateJob 使用，后者先拼接命令。
+    ; 回调通过返回对象的 callback 属性设置：job->callback->stdout = lambda(...)。
     ;
     ; **参数**
     ;   t_command  (str) - 完整命令串
-    ;   ?callback  (any) - 事件回调函数 callback(s_event job)；默认 nil
     ;   ?userData  (any) - 随对象携带的任意数据；默认 nil
     ;   ?verbose   (t|nil) - 是否实时打印子进程输出；默认 nil
     ;
@@ -182,7 +178,6 @@ procedure(AsyncJob(t_command \@key callback userData verbose "tggg")  ; -> Async
     ;   (AsyncJob) - 新任务对象，需再调用 start() 启动
     makeInstance('AsyncJob
         ?command    t_command
-        ?callback   callback
         ?userData   userData
         ?verbose    verbose && t
     )
@@ -213,13 +208,44 @@ defclass(_AsyncJobData () (
     )
 ))
 
+defclass(_AsyncJobCallbackData () (
+    ; _AsyncJobCallbackData 回调集合：七个回调槽默认 nil，由任务对象通过 callback 属性持有。
+    stdout(
+        \@initarg stdout
+        \@initform nil
+    )
+    stderr(
+        \@initarg stderr
+        \@initform nil
+    )
+    stdoutLine(
+        \@initarg stdoutLine
+        \@initform nil
+    )
+    stderrLine(
+        \@initarg stderrLine
+        \@initform nil
+    )
+    beforeBegin(
+        \@initarg beforeBegin
+        \@initform nil
+    )
+    afterBegin(
+        \@initarg afterBegin
+        \@initform nil
+    )
+    post(
+        \@initarg post
+        \@initform nil
+    )
+))
+
 defclass(AsyncJob () (
     ; AsyncJob 任务对象：控制子进程生命周期，状态经 _AsyncJobData 持有，构造后 start() 启动。
     ; 状态在 initializeInstance 的闭包里（_AsyncJobData），只经只读方法读取。
-    ; 可写配置：callback / userData / verbose。
+    ; 可写配置：callback（_AsyncJobCallbackData 对象）、userData 与 verbose。
     callback(
-        \@initarg callback
-        \@initform lambda((s_event job "sg") nil)
+        \@initform makeInstance('_AsyncJobCallbackData)
     )
     userData(
         \@initarg userData
@@ -269,13 +295,12 @@ defmethod(printself (self(AsyncJob))  ; -> str
 
 inScheme(
 
-defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) (userData nil) (verbose nil))
+defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
     ; 安装 AsyncJob 全部方法：start/wait/await/kill/state/stop/continue/send/close/signal/sleep。
-    ; callback / userData / verbose 由主类槽的 @initarg 接收，这里声明只为关键字表完整。
+    ; callback 由主类槽的 @initform 创建；userData 与 verbose 由 @initarg 接收。
     ;
     ; **参数**
     ;   ?command  (str)     - 完整命令串；缺省或非字符串时报错
-    ;   ?callback (any)     - 回调函数；由主类槽接收
     ;   ?userData (any)     - 随对象数据；由主类槽接收
     ;   ?verbose  (t|nil)   - 实时打印开关；由主类槽接收
     ;
@@ -284,7 +309,9 @@ defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) 
     unless(stringp(command)
         error("%A: ?command must be a string, got %A" className(self) command)
     )
-    let((data)
+    let((data outLineBuf errLineBuf)
+        outLineBuf = ""
+        errLineBuf = ""
         data = makeInstance('_AsyncJobData ?command command)
         data->stdout = makeInstance('Stream ?owner self)
         data->stderr = makeInstance('Stream ?owner self)
@@ -354,9 +381,80 @@ defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) 
                 _error(t_method "job has not started, current status is '%s'" self->state())
             )
         )
+        procedure(_lineCallback(s_stream "s")  ; -> any
+            ; 返回指定输出流的行回调槽。
+            ;
+            ; **参数**
+            ;   s_stream  (sym) - 'stdout 或 'stderr
+            ;
+            ; **返回**
+            ;   (any) - 行回调；未设置时为 nil
+            when(self->callback
+                if(s_stream == 'stdout
+                    self->callback->stdoutLine
+                    self->callback->stderrLine
+                )
+            )
+        )
+        procedure(_emitLines(s_stream t_text "st")  ; -> t
+            ; 把新到的数据块拆成完整行并逐行触发行回调；残行留到进程结束时补发。
+            ;
+            ; **参数**
+            ;   s_stream  (sym) - 'stdout 或 'stderr
+            ;   t_text    (str) - 新到的原始数据块
+            ;
+            ; **返回**
+            ;   (t) - 处理完成
+            let((cb buf cut len pos line)
+                cb = _lineCallback(s_stream)
+                when(cb
+                    buf = strcat(if(s_stream == 'stdout outLineBuf errLineBuf) t_text)
+                    while((cut = index(buf "\n"))
+                        len = length(buf)
+                        pos = len - length(cut) + 1
+                        line = substring(buf 1 pos)
+                        buf = if(pos < len substring(buf pos + 1 len - pos) "")
+                        errset(funcall(cb self line) t)
+                    )
+                    if(s_stream == 'stdout
+                    then
+                        outLineBuf = buf
+                    else
+                        errLineBuf = buf
+                    )
+                )
+                t
+            )
+        )
+        procedure(_flushLine(s_stream "s")  ; -> t
+            ; 进程结束时补发没有换行符的残行，并清空对应缓冲。
+            ;
+            ; **参数**
+            ;   s_stream  (sym) - 'stdout 或 'stderr
+            ;
+            ; **返回**
+            ;   (t) - 处理完成
+            let((cb buf)
+                cb = _lineCallback(s_stream)
+                when(cb
+                    buf = if(s_stream == 'stdout outLineBuf errLineBuf)
+                    when(buf != ""
+                        errset(funcall(cb self buf) t)
+                    )
+                    if(s_stream == 'stdout
+                    then
+                        outLineBuf = ""
+                    else
+                        errLineBuf = ""
+                    )
+                )
+                t
+            )
+        )
         self->start = lambda(()  ; -> self
-            ; 启动子进程：注册 stdout/stderr/退出回调并等待到进程启动完成；
-            ; 'beforeBegin 在启动前、'afterBegin 在启动后触发；回调抛出的错误只打印、不打断任务。
+            ; 启动子进程：注册 stdout/stderr/退出回调并等待到进程启动完成。
+            ; 原始块回调先于行回调触发；进程结束时先补发残行，再触发 callback->post。
+            ; 所有回调抛出的错误只打印、不打断任务。
             ; 已启动（ipcId 非 nil）时 error() 中断。
             ;
             ; **返回**
@@ -365,7 +463,9 @@ defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) 
                 _error("start" "job already started, current status is '%s'" self->state())
             )
             when(self->callback
-                errset(funcall(self->callback 'beforeBegin self) t)
+                when(self->callback->beforeBegin
+                    errset(funcall(self->callback->beforeBegin self nil) t)
+                )
             )
             ; ipcBeginProcess 自己会剥离一层反斜杠：先给 " \ $ 补一层转义，
             ; 抵消它的剥离，shell 最终收到原始命令串。
@@ -378,8 +478,11 @@ defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) 
                         fprintf(inSkill(IL::stdout) "%s" t_data)
                     )
                     when(self->callback
-                        errset(funcall(self->callback 'stdout self) t)
+                        when(self->callback->stdout
+                            errset(funcall(self->callback->stdout self t_data) t)
+                        )
                     )
+                    _emitLines('stdout t_data)
                 )
                 lambda((g_cid t_data)
                     data->stderr->push(t_data)
@@ -387,21 +490,30 @@ defmethod(initializeInstance (self(AsyncJob) \@key (command nil) (callback nil) 
                         fprintf(inSkill(IL::stderr) "%s" t_data)
                     )
                     when(self->callback
-                        errset(funcall(self->callback 'stderr self) t)
+                        when(self->callback->stderr
+                            errset(funcall(self->callback->stderr self t_data) t)
+                        )
                     )
+                    _emitLines('stderr t_data)
                 )
                 lambda((g_cid n_code)
                     data->returncode = n_code
                     data->elapsed->mark()
+                    _flushLine('stdout)
+                    _flushLine('stderr)
                     when(self->callback
-                        errset(funcall(self->callback 'post self) t)
+                        when(self->callback->post
+                            errset(funcall(self->callback->post self nil) t)
+                        )
                     )
                 )
             )
             data->elapsed->mark()
             ipcWaitForProcess(data->ipcId)
             when(self->callback
-                errset(funcall(self->callback 'afterBegin self) t)
+                when(self->callback->afterBegin
+                    errset(funcall(self->callback->afterBegin self nil) t)
+                )
             )
             self
         )
