@@ -40,11 +40,14 @@ procedure(_WaitJob(g_job g_timeout n_interval "ggx")  ; -> int | nil
 procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; -> t | nil
     ; 执行命令并等待任务完成，子进程输出实时打印到终端。
     ;
+    ; 非字符串参数按 %A 转换；过程字面量不要直接写在实参位置，SKILL 会先以
+    ; 0 个参数求值它；需要传递过程对象时先赋给变量。
+    ;
     ; **参数**
-    ;   g_arg     (any)     - 命令；非字符串按 %A 自动转换
+    ;   g_arg     (any)     - 命令；非字符串按 %A 转换
     ;   ?timeout  (int|nil) - 等待上限（秒）；默认 nil（不限），须为正整数
     ;   ?interval (int|nil) - 等待提示间隔（秒）；默认 nil（30），须为正整数
-    ;   l_args    (list)    - 命令的其余部分；非字符串同样自动转换
+    ;   l_args    (list)    - 命令的其余部分；非字符串同样按 %A 转换
     ;
     ; **返回**
     ;   (t|nil) - 正常结束（退出码 0）返回 t；退出码非零返回 nil；超时 error
@@ -87,11 +90,14 @@ procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; 
 procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; -> (returncode:int, stdout:str, stderr:str)
     ; 执行命令并等待完成，分别读取标准输出与标准错误，不向终端打印。
     ;
+    ; 非字符串参数按 %A 转换；过程字面量不要直接写在实参位置，SKILL 会先以
+    ; 0 个参数求值它；需要传递过程对象时先赋给变量。
+    ;
     ; **参数**
-    ;   g_arg     (any)     - 命令；非字符串按 %A 自动转换
+    ;   g_arg     (any)     - 命令；非字符串按 %A 转换
     ;   ?timeout  (int|nil) - 等待上限（秒）；默认 nil（不限），须为正整数
     ;   ?interval (int|nil) - 等待提示间隔（秒）；默认 nil（30），须为正整数
-    ;   l_args    (list)    - 命令的其余部分；非字符串同样自动转换
+    ;   l_args    (list)    - 命令的其余部分；非字符串同样按 %A 转换
     ;
     ; **返回**
     ;   (returncode:int, stdout:str, stderr:str) - 固定三元列表：退出码、标准输出、标准错误；超时 error
