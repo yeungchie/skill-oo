@@ -142,10 +142,12 @@ procedure(CreateJob(g_arg \@key userData verbose \@rest l_args "gggg")  ; -> Asy
     ; 给了后续参数时按参数列表拼接，每个参数单独加引号保护，空格与
     ; `;` `|` `&` `>` 等元字符不再被 shell 解释。
     ; 回调通过返回对象的 callback 属性设置：job->callback->stdout = lambda(...)。
+    ; 非字符串参数按 %A 转换；过程字面量不要直接写在实参位置，SKILL 会先以
+    ; 0 个参数求值它；需要传递过程对象时先赋给变量。
     ;
     ; **参数**
-    ;   g_arg      (any) - 命令；非字符串按 %A 自动转换
-    ;   l_args     (list) - 命令的其余部分；非字符串同样自动转换
+    ;   g_arg      (any) - 命令；非字符串按 %A 转换
+    ;   l_args     (list) - 命令的其余部分；非字符串同样按 %A 转换
     ;   ?userData  (any) - 随对象携带的任意数据；默认 nil
     ;   ?verbose   (t|nil) - 是否实时打印子进程输出；默认 nil
     ;
@@ -448,6 +450,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                     buf = strcat(if(s_stream == 'stdout outLineBuf errLineBuf) t_text)
                     while((cut = index(buf "\n"))
                         len = length(buf)
+                        ; index 返回从换行符起的子串，用长度差反推它前面的字符数。
                         pos = len - length(cut) + 1
                         line = substring(buf 1 pos)
                         buf = if(pos < len substring(buf pos + 1 len - pos) "")
