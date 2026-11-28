@@ -17,7 +17,7 @@ procedure(_AssertDumpEq(g_a g_b t_msg "ggt")  ; -> t | nil
     )
 )
 
-_TestRun("ycYaml" 231
+_TestRun("ycYaml" 232
     "test_decode.il"
     "test_encode.il"
 )

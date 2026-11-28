@@ -267,7 +267,19 @@ _AssertError(lambda(() ycYaml::Decode("a: 1\n b: 2\n"))  "error: inconsistent in
 _AssertErrorMsg(lambda(() ycYaml::Decode("a: [1, 2\n")) "column 4"  "error: flow value reports the bracket column")
 _AssertError(lambda(() ycYaml::Decode("a: {b: 1\n"))  "error: unterminated flow map")
 _AssertError(lambda(() ycYaml::Decode("a: \"x\n"))  "error: unterminated double quote")
-_AssertErrorMsg(lambda(() ycYaml::Decode("a: 1\nb: \"x\n")) "line 2"  "error: quoted scalar reports its line")
+_AssertErrorClassMsg(lambda(() ycYaml::Decode("a: 1\nb: \"x\n"))
+    'ycYaml::DecodeError "line 2"  "error: quoted scalar line is typed")
+let((e)
+    ycTry(
+        ycYaml::Decode("a: 1\nb: \"x\n")
+        ?except(err)
+            e = err
+    )
+    _Assert(e && classp(e 'ycYaml::DecodeError)
+        && e->details()["line"] == 2
+        && e->details()["column"] > 0
+        "decode: DecodeError details carry line and column")
+)
 _AssertErrorMsg(lambda(() ycYaml::Decode("a: 1\nb: \"x\n")) "column 4"  "error: quoted scalar reports the real column")
 _AssertErrorMsg(lambda(() ycYaml::Decode("a: !!str \"x\n")) "column 10"  "error: quoted scalar column counts tag prefix")
 _AssertErrorMsg(lambda(() ycYaml::Decode("\"a\\q\": 1\n")) "column 3"  "error: quoted key reports its column")

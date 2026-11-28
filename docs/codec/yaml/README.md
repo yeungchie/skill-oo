@@ -254,4 +254,22 @@ ycYaml::Encode(ycCodec::Missing)
 ; *Error* ycYaml::Encode: cannot dump the Missing marker
 ```
 
+## 错误类
+
+`ycYaml::DecodeError`（继承 `ycCodec::DecodeError`）覆盖带行列位置的解码错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+
+```lisp
+ycTry(
+    ycYaml::Decode("a: 1\nb: \"x\n")
+    ?except(e)
+        ycErrorCase(e
+            (ycYaml::DecodeError e->details()["line"])
+            (t "other")
+        )
+)
+; => 2
+```
+
+入参类型、`?maxDepth`、`?format` 等调用方式错误与编码错误保持原生；部分不带位置的结构错误仍以原生 `error()` 中断。
+
 [返回首页](../../../README.md)

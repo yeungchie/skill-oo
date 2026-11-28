@@ -3,6 +3,9 @@ unless(findNamespace("ycYaml")
 )
 addToNamespace("ycYaml"
     mapcar('symbolToString '(
+        ; error.il
+        DecodeError  ; proc, class
+
         ; decode.il
         Decode  ; proc
         _DecodeStream  ; proc

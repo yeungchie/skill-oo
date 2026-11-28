@@ -173,7 +173,13 @@ procedure(_ErrorLine(t_msg n_line n_col "txx")  ; -> never
     ;
     ; **返回**
     ;   (never) - 总是 error()
-    error("ycYaml::Decode: %s at line %d, column %d" t_msg n_line n_col)
+    let((d)
+        d = makeTable("ycYamlDecode")
+        d["line"] = n_line
+        d["column"] = n_col
+        ycYaml::DecodeError("ycYaml::Decode: %s at line %d, column %d"
+            t_msg n_line n_col ?details d)->raise(?context nil)
+    )
 )
 
 procedure(_Rtrim(t_s "t")  ; -> str
