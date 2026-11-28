@@ -3,20 +3,18 @@ let((db)
     db->execute("create table t(id integer primary key, name text unique);")
     db->execute("insert into t(name) values ('a');")
 
-    _AssertErrorMsg(lambda(() db->query("select * from missing;"))
+    _AssertErrorClassMsg(lambda(() db->query("select * from missing;"))
+        'ycSQLite::Error
         "no such table"
-        "errors: missing table query names the table")
-    _AssertErrorMsg(lambda(() db->query("select from;"))
+        "errors: missing table query is typed and names the table")
+    _AssertErrorClassMsg(lambda(() db->query("select from;"))
+        'ycSQLite::Error
         "syntax error"
-        "errors: syntax error message is reported")
-    let((res msg)
-        res = errset(db->execute("insert into t(name) values ('a');") nil)
-        when(!res
-            msg = car(car(cdr(cdr(cdr(cdr(errset.errset))))))
-        )
-        _Assert(!res && msg && index(lowerCase(msg) "unique")
-            "errors: constraint violation message reports the unique failure")
-    )
+        "errors: syntax error is typed and reported")
+    _AssertErrorClassMsg(lambda(() db->execute("insert into t(name) values ('a');"))
+        'ycSQLite::ConstraintError
+        "unique"
+        "errors: constraint violation is typed as ConstraintError")
     _AssertErrorMsg(lambda(() db->execute("select * from missing;"))
         "no such table"
         "errors: execute reports the SQL error reason")
@@ -91,6 +89,21 @@ let((db)
         "errors: parse error line is recognized")
     _Assert(ycSQLite::_SessionErrorLine("1|2|3") == nil
         "errors: ordinary output is not an error")
+
+    _Assert(ycSQLite::_ClassifyDbMessage("database is locked")
+        == 'ycSQLite::BusyError
+        "errors: busy message maps to BusyError")
+    _Assert(ycSQLite::_ClassifyDbMessage(
+        "Runtime error near line 15: UNIQUE constraint failed: t.a (19)")
+        == 'ycSQLite::ConstraintError
+        "errors: constraint message maps to ConstraintError")
+    _Assert(ycSQLite::_ClassifyDbMessage(
+        "Error: near line 3: column a is not unique")
+        == 'ycSQLite::ConstraintError
+        "errors: legacy unique message maps to ConstraintError")
+    _Assert(ycSQLite::_ClassifyDbMessage("no such table: missing")
+        == 'ycSQLite::Error
+        "errors: other runtime messages map to the base Error")
 )
 
 _TestChildDone = t

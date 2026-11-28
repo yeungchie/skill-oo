@@ -169,12 +169,12 @@ procedure(_RunCommand(l_cmd g_timeout "lg")  ; -> list
         )
         when(job->state() != 'dead
             job->kill()
-            error("ycSQLite::Client: command timed out after %ds: %s"
-                limit _CommandText(l_cmd))
+            ycSQLite::Error("ycSQLite::Client: command timed out after %ds: %s"
+                limit _CommandText(l_cmd))->raise(?context nil)
         )
         when(job->returncode() == nil
-            error("ycSQLite::Client: command finished without an exit status: %s"
-                _CommandText(l_cmd))
+            ycSQLite::Error("ycSQLite::Client: command finished without an exit status: %s"
+                _CommandText(l_cmd))->raise(?context nil)
         )
         list(job->returncode() job->stdout()->text() job->stderr()->text())
     )
@@ -241,12 +241,12 @@ procedure(_ValidateClient(g_data "g")  ; -> t
             g_data->timeout
         )
         unless(car(res) == 0
-            error("ycSQLite::Client->validate: --version exited with %d: %s"
-                car(res) caddr(res))
+            ycSQLite::Error("ycSQLite::Client->validate: --version exited with %d: %s"
+                car(res) caddr(res))->raise(?context nil)
         )
         versionLine = car(_SplitLines(cadr(res)))
         unless(versionLine
-            error("ycSQLite::Client->validate: --version returned no output")
+            ycSQLite::Error("ycSQLite::Client->validate: --version returned no output")->raise(?context nil)
         )
         parsed = _ParseVersion(versionLine "ycSQLite::Client->validate")
         g_data->version = car(parsed)
@@ -258,8 +258,8 @@ procedure(_ValidateClient(g_data "g")  ; -> t
         )
         testOut = cadr(res)
         unless(car(res) == 0 && index(testOut "1,integer")
-            error("ycSQLite::Client->validate: memory probe failed: %s"
-                if(blankstrp(caddr(res)) testOut caddr(res)))
+            ycSQLite::Error("ycSQLite::Client->validate: memory probe failed: %s"
+                if(blankstrp(caddr(res)) testOut caddr(res)))->raise(?context nil)
         )
         g_data->features = list('memory 'csv)
         when(_CommandExists("stdbuf")
@@ -518,8 +518,8 @@ procedure(Configure(\@key (client nil) (command nil) (executable nil) (unsetEnv 
     )
     _DefaultClient->validate()
     unless(_DefaultClient->isValid()
-        error("ycSQLite::Configure: client validation failed: %s"
-            _DefaultClient->diagnostics())
+        ycSQLite::Error("ycSQLite::Configure: client validation failed: %s"
+            _DefaultClient->diagnostics())->raise(?context nil)
     )
     _DefaultClient
 )

@@ -3,6 +3,13 @@ unless(findNamespace("ycSQLite")
 )
 addToNamespace("ycSQLite"
     mapcar('symbolToString '(
+        ; error.il
+        Error  ; proc, class
+        BusyError  ; proc, class
+        ConstraintError  ; proc, class
+        SessionError  ; proc, class
+        _ClassifyDbMessage  ; proc
+
         ; sql.il
         _HexValue  ; proc
         _HexDecode  ; proc

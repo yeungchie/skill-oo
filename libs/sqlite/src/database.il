@@ -67,19 +67,28 @@ defclass(Database () (
 ))
 
 
-procedure(_DbError(g_obj t_method t_format \@rest l_args "gttg")  ; -> never
+procedure(_DbError(g_obj t_method t_format \@key (errorClass 'ycSQLite::Error) \@rest l_args "gttgg")  ; -> never
     ; 按 Database 方法上下文报错。
     ;
     ; **参数**
     ;   g_obj     (Database) - 数据库对象
     ;   t_method  (str) - 方法名
     ;   t_format  (str) - 消息格式
+    ;   ?errorClass (sym|nil) - 错误类；nil 表示保持原生 error()，默认 ycSQLite::Error
     ;   l_args    (list) - 格式参数
     ;
     ; **返回**
-    ;   (never) - 总是 error() 中断
-    error("%A->%s: %s" className(g_obj) t_method
-        apply('lsprintf t_format l_args))
+    ;   (never) - 总是抛出错误；state 类错误由调用方用 ?errorClass nil 保持原生
+    let((msg)
+        msg = lsprintf("%A->%s: %s" className(g_obj) t_method
+            apply('lsprintf t_format l_args))
+        if(errorClass
+        then
+            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
+        else
+            error("%s" msg)
+        )
+    )
 )
 
 
@@ -94,7 +103,8 @@ procedure(_CheckDatabase(g_obj g_data t_method "ggt")  ; -> t
     ; **返回**
     ;   (t) - 打开时返回 t；已关闭时 error() 中断
     when(g_data->closed
-        _DbError(g_obj t_method "database is closed: %s" g_data->path)
+        _DbError(g_obj t_method "database is closed: %s" g_data->path
+            ?errorClass nil)
     )
     t
 )
@@ -178,7 +188,7 @@ procedure(_SessionSend(g_obj g_data t_text t_method "ggtt")  ; -> str
         unless(job && job->state() != 'dead
             g_data->closed = t
             _DbError(g_obj t_method "database session is not running: %s"
-                g_data->path)
+                g_data->path ?errorClass 'ycSQLite::SessionError)
         )
         g_data->counter = g_data->counter + 1
         marker = lsprintf("__YC_SQLITE_%A_%d__"
@@ -209,7 +219,7 @@ procedure(_SessionSend(g_obj g_data t_text t_method "ggtt")  ; -> str
             g_data->closed = t
             _DbError(g_obj t_method
                 "session timed out or terminated while running; output: %A"
-                body)
+                body ?errorClass 'ycSQLite::SessionError)
         )
         body = if(pos > 1 substring(text 1 pos - 1) "")
         ; 等待 stderr 屏障；标准 sqlite3 会立即出现，超时则按旧路径处理。
@@ -224,7 +234,8 @@ procedure(_SessionSend(g_obj g_data t_text t_method "ggtt")  ; -> str
         errText = _StripBarrier(job->stderr()->text(?clear t))
         errMsg = _SessionErrorLine(errText)
         when(errMsg
-            _DbError(g_obj t_method "%s" errMsg)
+            _DbError(g_obj t_method "%s" errMsg
+                ?errorClass _ClassifyDbMessage(errMsg))
         )
         body
     )
@@ -240,38 +251,32 @@ procedure(_StartSession(g_obj g_data "gg")  ; -> t
     ;
     ; **返回**
     ;   (t) - 启动成功；失败时清理进程并 error() 中断
-    let((res msg)
-        res = errset(
-            let((cmd job)
-                cmd = g_data->client->sessionCommand(g_data->path)
-                job = apply('ycSubProcess::CreateJob car(cmd) cdr(cmd))->start()
-                g_data->job = job
-                job->sleep(0.2)
-                _SessionSend(g_obj g_data ".bail off" "open")
-                _SessionSend(g_obj g_data ".headers off" "open")
-                _SessionSend(g_obj g_data ".mode list" "open")
-                _SessionSend(g_obj g_data ".separator |" "open")
+    ycTry(
+        let((cmd job)
+            cmd = g_data->client->sessionCommand(g_data->path)
+            job = apply('ycSubProcess::CreateJob car(cmd) cdr(cmd))->start()
+            g_data->job = job
+            job->sleep(0.2)
+            _SessionSend(g_obj g_data ".bail off" "open")
+            _SessionSend(g_obj g_data ".headers off" "open")
+            _SessionSend(g_obj g_data ".mode list" "open")
+            _SessionSend(g_obj g_data ".separator |" "open")
+            _SessionSend(g_obj g_data
+                lsprintf("pragma foreign_keys=%s;"
+                    if(g_data->foreignKeys "on" "off"))
+                "open")
+            _SessionSend(g_obj g_data "select 1;" "open")
+            when(g_data->busyTimeout
                 _SessionSend(g_obj g_data
-                    lsprintf("pragma foreign_keys=%s;"
-                        if(g_data->foreignKeys "on" "off"))
+                    lsprintf("pragma busy_timeout=%d;" g_data->busyTimeout)
                     "open")
-                _SessionSend(g_obj g_data "select 1;" "open")
-                when(g_data->busyTimeout
-                    _SessionSend(g_obj g_data
-                        lsprintf("pragma busy_timeout=%d;" g_data->busyTimeout)
-                        "open")
-                )
-                t
             )
-            nil
+            t
         )
-        unless(res
-            msg = _ErrText(errset.errset)
+        ?except(err)
             errset(_CloseDatabase(g_obj g_data) nil)
-            error("ycSQLite::Open: cannot start database session: %s"
-                msg)
-        )
-        car(res)
+            ycSQLite::SessionError("cannot start database session: %s"
+                err->message() ?cause err)->raise()
     )
 )
 
@@ -286,52 +291,45 @@ procedure(_Query(g_obj g_data t_sql "ggt")  ; -> Result
     ;
     ; **返回**
     ;   (Result) - 查询结果
-    let((res msg text header columns rows)
-        res = errset(
-            let((result)
-                _CheckQuery(t_sql)
-                _SessionSend(g_obj g_data
-                    "drop table if exists temp.__yc_sqlite_q;" "query")
-                _SessionSend(g_obj g_data
-                    lsprintf("create temp table __yc_sqlite_q as %s\n;" t_sql)
-                    "query")
-                _SessionSend(g_obj g_data ".mode csv" "query")
-                header = _SessionSend(g_obj g_data
-                    "pragma table_info(__yc_sqlite_q);" "query")
-                columns = _ParseTableInfo(header "ycSQLite::Database->query")
-                _SessionSend(g_obj g_data ".mode list" "query")
-                _SessionSend(g_obj g_data ".separator |" "query")
-                text = _SessionSend(g_obj g_data
-                    _EncodedSelect(columns) "query")
-                rows = _ParseRows(text columns "ycSQLite::Database->query")
-                Result(?columns columns ?rows rows)
-            )
-            nil
-        )
-        when(!res
-            msg = _ErrText(errset.errset)
-        )
-        errset(
-            _SessionSend(g_obj g_data ".headers off" "query")
-            nil
-        )
-        errset(
-            _SessionSend(g_obj g_data ".mode list" "query")
-            nil
-        )
-        errset(
-            _SessionSend(g_obj g_data ".separator |" "query")
-            nil
-        )
-        errset(
+    ycTry(
+        let((text header columns rows)
+            _CheckQuery(t_sql)
             _SessionSend(g_obj g_data
                 "drop table if exists temp.__yc_sqlite_q;" "query")
-            nil
+            _SessionSend(g_obj g_data
+                lsprintf("create temp table __yc_sqlite_q as %s\n;" t_sql)
+                "query")
+            _SessionSend(g_obj g_data ".mode csv" "query")
+            header = _SessionSend(g_obj g_data
+                "pragma table_info(__yc_sqlite_q);" "query")
+            columns = _ParseTableInfo(header "ycSQLite::Database->query")
+            _SessionSend(g_obj g_data ".mode list" "query")
+            _SessionSend(g_obj g_data ".separator |" "query")
+            text = _SessionSend(g_obj g_data
+                _EncodedSelect(columns) "query")
+            rows = _ParseRows(text columns "ycSQLite::Database->query")
+            Result(?columns columns ?rows rows)
         )
-        unless(res
-            error("%s" msg)
-        )
-        car(res)
+        ?except(err)
+            err->raise()
+        ?finally
+            errset(
+                _SessionSend(g_obj g_data ".headers off" "query")
+                nil
+            )
+            errset(
+                _SessionSend(g_obj g_data ".mode list" "query")
+                nil
+            )
+            errset(
+                _SessionSend(g_obj g_data ".separator |" "query")
+                nil
+            )
+            errset(
+                _SessionSend(g_obj g_data
+                    "drop table if exists temp.__yc_sqlite_q;" "query")
+                nil
+            )
     )
 )
 
@@ -346,53 +344,46 @@ procedure(_Pragma(g_obj g_data t_sql "ggt")  ; -> Result
     ;
     ; **返回**
     ;   (Result) - 结果集
-    let((res msg text table rawRows header rows columns)
-        res = errset(
-            let((result)
-                _SessionSend(g_obj g_data ".headers on" "columns")
-                _SessionSend(g_obj g_data ".mode csv" "columns")
-                text = _SessionSend(g_obj g_data t_sql "columns")
-                _SessionSend(g_obj g_data ".headers off" "columns")
-                _SessionSend(g_obj g_data ".mode list" "columns")
-                _SessionSend(g_obj g_data ".separator |" "columns")
-                table = ycCsv:::Decode(text ?header nil)
-                rawRows = table->rows()
-                unless(rawRows
-                    _DbError(g_obj "columns" "PRAGMA returned no rows: %s" t_sql)
-                )
-                header = car(rawRows)
-                columns = list()
-                foreach(name header
-                    columns = tconc(columns name)
-                )
-                columns = car(columns)
-                rows = nil
-                foreach(raw cdr(rawRows)
-                    rows = tconc(rows Row(raw columns))
-                )
-                Result(?columns columns ?rows car(rows))
-            )
-            nil
-        )
-        when(!res
-            msg = _ErrText(errset.errset)
-        )
-        errset(
+    ycTry(
+        let((text table rawRows header rows columns)
+            _SessionSend(g_obj g_data ".headers on" "columns")
+            _SessionSend(g_obj g_data ".mode csv" "columns")
+            text = _SessionSend(g_obj g_data t_sql "columns")
             _SessionSend(g_obj g_data ".headers off" "columns")
-            nil
-        )
-        errset(
             _SessionSend(g_obj g_data ".mode list" "columns")
-            nil
-        )
-        errset(
             _SessionSend(g_obj g_data ".separator |" "columns")
-            nil
+            table = ycCsv:::Decode(text ?header nil)
+            rawRows = table->rows()
+            unless(rawRows
+                _DbError(g_obj "columns" "PRAGMA returned no rows: %s" t_sql)
+            )
+            header = car(rawRows)
+            columns = list()
+            foreach(name header
+                columns = tconc(columns name)
+            )
+            columns = car(columns)
+            rows = nil
+            foreach(raw cdr(rawRows)
+                rows = tconc(rows Row(raw columns))
+            )
+            Result(?columns columns ?rows car(rows))
         )
-        unless(res
-            error("%s" msg)
-        )
-        car(res)
+        ?except(err)
+            err->raise()
+        ?finally
+            errset(
+                _SessionSend(g_obj g_data ".headers off" "columns")
+                nil
+            )
+            errset(
+                _SessionSend(g_obj g_data ".mode list" "columns")
+                nil
+            )
+            errset(
+                _SessionSend(g_obj g_data ".separator |" "columns")
+                nil
+            )
     )
 )
 
@@ -423,17 +414,17 @@ procedure(_CloseDatabase(g_obj g_data "gg")  ; -> t
 )
 
 
-procedure(_Transaction(g_obj g_data g_body "ggg")  ; -> any
+procedure(_Transaction(g_obj g_data g_callback "ggg")  ; -> any
     ; 在长驻会话中执行事务回调，支持嵌套保存点。
     ;
     ; **参数**
     ;   g_obj   (Database) - 数据库对象
     ;   g_data  (_DatabaseData) - 数据桶
-    ;   g_body  (function) - 回调，接收 Database 对象
+    ;   g_callback  (function) - 回调，接收 Database 对象
     ;
     ; **返回**
     ;   (any) - 回调返回值；回调失败时回滚并重新抛出错误
-    let((depth sp res msg)
+    let((depth sp)
         depth = g_data->txDepth + 1
         sp = lsprintf("yc_sqlite_sp_%d" depth)
         if(depth == 1
@@ -444,34 +435,34 @@ procedure(_Transaction(g_obj g_data g_body "ggg")  ; -> any
                 lsprintf("savepoint %s;" sp) "transaction")
         )
         g_data->txDepth = depth
-        res = errset(funcall(g_body g_obj) nil)
-        if(res
-        then
-            if(depth == 1
-            then
-                _SessionSend(g_obj g_data "commit;" "transaction")
-            else
-                _SessionSend(g_obj g_data
-                    lsprintf("release savepoint %s;" sp) "transaction")
-            )
-            g_data->txDepth = depth - 1
-            car(res)
-        else
-            msg = _ErrText(errset.errset)
-            errset(
+        ycTry(
+            let((result)
+                result = funcall(g_callback g_obj)
                 if(depth == 1
                 then
-                    _SessionSend(g_obj g_data "rollback;" "transaction")
+                    _SessionSend(g_obj g_data "commit;" "transaction")
                 else
                     _SessionSend(g_obj g_data
-                        lsprintf("rollback to savepoint %s; release savepoint %s;"
-                            sp sp)
-                        "transaction")
+                        lsprintf("release savepoint %s;" sp) "transaction")
                 )
-                nil
+                result
             )
-            g_data->txDepth = depth - 1
-            error("ycSQLite::Database->transaction: %s" msg)
+            ?except(err)
+                errset(
+                    if(depth == 1
+                    then
+                        _SessionSend(g_obj g_data "rollback;" "transaction")
+                    else
+                        _SessionSend(g_obj g_data
+                            lsprintf("rollback to savepoint %s; release savepoint %s;"
+                                sp sp)
+                            "transaction")
+                    )
+                    nil
+                )
+                err->raise()
+            ?finally
+                g_data->txDepth = depth - 1
         )
     )
 )
@@ -744,12 +735,12 @@ procedure(Open(t_path \@key (timeout nil) (busyTimeout nil) (foreignKeys 'ycLang
         client2 = DefaultClient()
         client2->validate()
         unless(client2->isValid()
-            error("ycSQLite::Open: client validation failed: %s"
-                client2->diagnostics())
+            ycSQLite::Error("ycSQLite::Open: client validation failed: %s"
+                client2->diagnostics())->raise(?context nil)
         )
         unless(client2->supports('session)
-            error("ycSQLite::Open: client has no persistent session capability: %s"
-                buildString(client2->command() " "))
+            ycSQLite::Error("ycSQLite::Open: client has no persistent session capability: %s"
+                buildString(client2->command() " "))->raise(?context nil)
         )
         limit = if(timeout timeout if(client2->timeout() client2->timeout() 10))
         makeInstance('Database ?_data makeInstance('_DatabaseData

@@ -219,6 +219,72 @@ procedure(_AssertErrorMsg(g_kitThunk t_kitSub t_kitName "gtt")  ; -> t | nil
     )
 )
 
+procedure(_AssertErrorClass(g_kitThunk s_kitClass t_kitName "gst")  ; -> t | nil
+    ; 断言调用抛出指定 ycException 错误类，并计时。
+    ;
+    ; **参数**
+    ;   g_kitThunk  (any) - 零参 lambda
+    ;   s_kitClass  (sym) - 期望的错误类
+    ;   t_kitName   (str) - 用例名
+    ;
+    ; **返回**
+    ;   (t|nil) - 错误对象属于该类时为 t
+    let(((kitErr nil) (kitOk nil) (kitPerf nil))
+        kitPerf = measureTime(ycTry(
+            funcall(g_kitThunk)
+            ?except(err)
+                kitErr = err
+        ))
+        kitOk = kitErr && classp(kitErr s_kitClass)
+        _TestReport(kitOk t_kitName caddr(kitPerf))
+        unless(kitOk
+            _TestPrint("  expected error class: %s\n"
+                symbolToString(s_kitClass))
+            _TestPrint("  actual: %s\n"
+                if(kitErr symbolToString(className(kitErr)) "no ycException error"))
+        )
+        kitOk
+    )
+)
+
+procedure(_AssertErrorClassMsg(g_kitThunk s_kitClass t_kitSub t_kitName "gstt")  ; -> t | nil
+    ; 断言调用抛出指定错误类且消息包含指定片段，并计时。
+    ;
+    ; **参数**
+    ;   g_kitThunk  (any) - 零参 lambda
+    ;   s_kitClass  (sym) - 期望的错误类
+    ;   t_kitSub    (str) - 期望的消息片段
+    ;   t_kitName   (str) - 用例名
+    ;
+    ; **返回**
+    ;   (t|nil) - 类别与消息片段都满足时为 t
+    let(((kitErr nil) (kitOk nil) (kitPerf nil))
+        kitPerf = measureTime(ycTry(
+            funcall(g_kitThunk)
+            ?except(err)
+                kitErr = err
+        ))
+        kitOk = kitErr
+            && classp(kitErr s_kitClass)
+            && index(kitErr->message() t_kitSub)
+        _TestReport(kitOk t_kitName caddr(kitPerf))
+        unless(kitOk
+            _TestPrint("  expected error class: %s\n"
+                symbolToString(s_kitClass))
+            _TestPrint("  expected message containing: %A\n" t_kitSub)
+            when(kitErr
+                _TestPrint("  actual class: %s\n"
+                    symbolToString(className(kitErr)))
+                _TestPrint("  actual message: %A\n" kitErr->message())
+            )
+            unless(kitErr
+                _TestPrint("  actual: no ycException error\n")
+            )
+        )
+        kitOk
+    )
+)
+
 procedure(_TestSeqEq(l_actual l_expected "ll")  ; -> t | nil
     ; 按顺序比较两个列表。
     ;

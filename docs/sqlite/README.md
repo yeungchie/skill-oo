@@ -296,7 +296,7 @@ db->transaction(g_body)
 => any
 ```
 
-在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛错时回滚并重新抛出错误；嵌套调用使用保存点。
+在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛错时回滚并重新抛出错误：`ycSQLite::Error` 子类保留原类别与消息，原生 `error()` 包装为 `ycException::NativeError`；嵌套调用使用保存点。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -982,6 +982,36 @@ info->isValid()
 ; => t
 info->version()
 ; => "3.x.y"
+```
+
+## 错误类
+
+运行时错误按可处理类别抛出：
+
+| 类 | 典型场景 |
+| --- | --- |
+| `ycSQLite::BusyError` | 数据库或表被锁，可等待后重试 |
+| `ycSQLite::ConstraintError` | UNIQUE / NOT NULL / CHECK / FOREIGN KEY 约束失败 |
+| `ycSQLite::SessionError` | 长驻会话启动失败、提前结束或等待超时 |
+| `ycSQLite::Error` | 其他 SQL 运行时错误 |
+
+参数类型、空路径、已关闭会话、点命令与内部输出格式等调用方式或状态错误仍以原生 `error()` 中断，不归入上述类别。
+
+```lisp
+db = ycSQLite::Open(":memory:")
+db->execute("create table t(name text unique);")
+db->execute("insert into t(name) values ('a');")
+ycTry(
+    db->execute("insert into t(name) values ('a');")
+    ?except(e)
+        ycErrorCase(e
+            (ycSQLite::ConstraintError "duplicate")
+            (ycSQLite::BusyError "busy")
+            (ycSQLite::Error "other")
+        )
+)
+; => "duplicate"
+db->close()
 ```
 
 ## 数据库概念

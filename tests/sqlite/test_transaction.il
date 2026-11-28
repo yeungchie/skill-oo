@@ -20,6 +20,23 @@ let((db n rollback nested)
     _Assert(car(db->query("select count(*) from t;")->rows())->get(0) == 1
         "transaction: failed transaction rolls back")
 
+    _AssertErrorClass(lambda(() db->transaction(lambda((d)
+        d->execute("insert into t(name) values ('typed rollback');")
+        ycSQLite::ConstraintError("forced typed rollback")->raise()
+    )))
+        'ycSQLite::ConstraintError
+        "transaction: typed callback error keeps its class")
+    _Assert(car(db->query("select count(*) from t;")->rows())->get(0) == 1
+        "transaction: typed failure rolls back")
+
+    _AssertErrorClass(lambda(() db->transaction(lambda((d)
+        error("forced native rollback")
+    )))
+        'ycException::NativeError
+        "transaction: native callback error is wrapped as NativeError")
+    _Assert(car(db->query("select count(*) from t;")->rows())->get(0) == 1
+        "transaction: native failure rolls back")
+
     nested = db->transaction(lambda((d)
         d->execute("insert into t(name) values ('outer');")
         errset(d->transaction(lambda((d2)
