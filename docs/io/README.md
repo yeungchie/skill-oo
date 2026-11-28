@@ -67,7 +67,7 @@ ycIO::Open(
 
 **描述**
 
-打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法、文件无法打开时以 `error()` 中断；`"r"` 模式要求目标是已存在的文件，目录、空路径或文件缺失同样以 `error()` 中断。
+打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径以 `error()` 中断；目标无法打开（含目录、缺失文件）时以 `ycIO::Error` 抛出。
 
 **参数**
 
@@ -88,7 +88,7 @@ ycIO::Open(
 
 **返回值**
 
-`ycIO::Port` — 新的端口包装；打开失败时以 `error()` 中断。
+`ycIO::Port` — 新的端口包装；参数或状态错误以 `error()` 中断，IO 失败以 `ycIO::Error` 抛出。
 
 **例程**
 
@@ -817,6 +817,29 @@ w = ycIO::ToString()
 outportp(w->port())
 ; => t
 w->close()
+```
+
+## 错误类
+
+`ycIO::Error` 继承 `ycException::IOError`，覆盖文件打开与真实的读写/定位失败：
+
+- `Open`：目标无法打开（含目录、缺失文件）。
+- `fscanf`：格式读取失败。
+- `seek` / `tell`：原生定位失败。
+- `readLine` / `readAll` / `write` / `flush`：底层读写失败。
+
+参数类型、空路径、非法模式、非法 `?whence`、已关闭端口、非读/写端口等调用方式或状态错误仍以原生 `error()` 中断。
+
+```lisp
+ycTry(
+    ycIO::Open("./missing.txt")
+    ?except(e)
+        ycErrorCase(e
+            (ycIO::Error "io error")
+            (t "other error")
+        )
+)
+; => "io error"
 ```
 
 [返回首页](../../README.md)

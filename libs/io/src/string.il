@@ -117,7 +117,7 @@ procedure(_MakeStringInputPort(t_text "t")  ; -> Port
     let((port2)
         port2 = instring(t_text)
         unless(port2
-            error("ycIO::StringPort: cannot open string input port")
+            ycIO::Error("ycIO::StringPort: cannot open string input port")->raise(?context nil)
         )
         makeInstance('Port ?_data makeInstance('_PortData
             ?port port2
@@ -136,7 +136,7 @@ procedure(_MakeStringOutputPort()  ; -> Port
     let((port2)
         port2 = outstring()
         unless(port2
-            error("ycIO::StringPort: cannot open string output port")
+            ycIO::Error("ycIO::StringPort: cannot open string output port")->raise(?context nil)
         )
         makeInstance('Port ?_data makeInstance('_PortData
             ?port port2

@@ -145,8 +145,9 @@ let((p2 a b c)
         "fscanf: variables must be a list")
     _AssertError(lambda(() p2->fscanf("%d" list("a")))
         "fscanf: variables must be symbols")
-    _AssertError(lambda(() p2->fscanf("%q" list('a)))
-        "fscanf: invalid format errors")
+    _AssertErrorClass(lambda(() p2->fscanf("%q" list('a)))
+        'ycIO::Error
+        "fscanf: invalid format is typed as IO error")
     p2->close()
 
     p2 = ycIO::Open(_IOTmp("seek.txt") ?mode "w")
@@ -178,10 +179,10 @@ let((p2 a b c)
 ; --- errors ---
 _AssertErrorMsg(lambda(() ycIO::Open(_IOTmp("x.txt") ?mode "b"))  "invalid mode"
     "open: invalid mode errors")
-_AssertErrorMsg(lambda(() ycIO::Open(_IOTmp("missing.txt")))  "cannot open"
-    "open: missing file errors")
-_AssertErrorMsg(lambda(() ycIO::Open(_IOTmp("")))  "is a directory"
-    "open: directory rejected")
+_AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("missing.txt")))  'ycIO::Error "cannot open"
+    "open: missing file is typed as IO error")
+_AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("")))  'ycIO::Error "is a directory"
+    "open: directory is typed as IO error")
 _AssertErrorMsg(lambda(() ycIO::Open(""))  "empty path"
     "open: empty path rejected")
 _AssertErrorMsg(lambda(() ycIO::Open(42))  "should be a string"

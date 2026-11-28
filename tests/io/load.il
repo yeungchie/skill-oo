@@ -31,6 +31,10 @@ let((res path dir)
     _TestIODir = dir
 )
 
+ycNamespace:::Require("ycException")
+unless(fboundp('ycException:::New)
+    loadi(strcat(_TestIODir "../../libs/exception/load.il"))
+)
 ycNamespace:::Require("ycIO")
 unless(fboundp('ycIO:::Open)
     loadi(strcat(_TestIODir "../../libs/io/load.il"))

@@ -108,19 +108,28 @@ procedure(_ErrText(g_err "g")  ; -> str
 )
 
 
-procedure(_PortError(g_obj t_method t_format \@rest l_args "gttg")  ; -> never
+procedure(_PortError(g_obj t_method t_format \@key (errorClass nil) \@rest l_args "gttgg")  ; -> never
     ; 按 Port/StringPort 方法上下文报错。
     ;
     ; **参数**
     ;   g_obj     (Port|StringPort) - 端口对象
     ;   t_method  (str) - 方法名
     ;   t_format  (str) - 消息格式
+    ;   ?errorClass (sym|nil) - 错误类；nil 表示保持原生 error()，默认 nil
     ;   l_args    (list) - 格式参数
     ;
     ; **返回**
-    ;   (never) - 总是 error() 中断
-    error("%A->%s: %s" className(g_obj) t_method
-        apply('lsprintf t_format l_args))
+    ;   (never) - 总是抛出错误；IO 失败由调用方指定 ycIO::Error
+    let((msg)
+        msg = lsprintf("%A->%s: %s" className(g_obj) t_method
+            apply('lsprintf t_format l_args))
+        if(errorClass
+        then
+            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
+        else
+            error("%s" msg)
+        )
+    )
 )
 
 
@@ -155,7 +164,8 @@ procedure(_Fscanf(g_obj g_port t_format l_vars "ggtl")  ; -> int | nil
             nil
         )
         unless(res
-            _PortError(g_obj "fscanf" "%s" _ErrText(errset.errset))
+            _PortError(g_obj "fscanf" "%s" _ErrText(errset.errset)
+                ?errorClass 'ycIO::Error)
         )
         car(res)
     )
@@ -182,7 +192,8 @@ procedure(_Seek(g_obj g_port x_offset x_whence "ggxx")  ; -> t | nil
     let((res)
         res = errset(fileSeek(g_port x_offset x_whence) nil)
         unless(res
-            _PortError(g_obj "seek" "%s" _ErrText(errset.errset))
+            _PortError(g_obj "seek" "%s" _ErrText(errset.errset)
+                ?errorClass 'ycIO::Error)
         )
         car(res)
     )
@@ -204,7 +215,8 @@ procedure(_Tell(g_obj g_port "gg")  ; -> int
     let((res)
         res = errset(fileTell(g_port) nil)
         unless(res
-            _PortError(g_obj "tell" "%s" _ErrText(errset.errset))
+            _PortError(g_obj "tell" "%s" _ErrText(errset.errset)
+                ?errorClass 'ycIO::Error)
         )
         car(res)
     )
@@ -233,8 +245,12 @@ procedure(_InstallPort(self "g")  ; -> t
             error("%A->readLine: port is not readable: %s"
                 className(self) self->_data->path)
         )
-        let((line)
-            gets(line self->_data->port)
+        let((line ok)
+            ok = errset(gets(line self->_data->port) nil)
+            unless(ok
+                _PortError(self "readLine" "%s" _ErrText(errset.errset)
+                    ?errorClass 'ycIO::Error)
+            )
             line
         )
     )
@@ -252,12 +268,19 @@ procedure(_InstallPort(self "g")  ; -> t
             error("%A->readAll: port is not readable: %s"
                 className(self) self->_data->path)
         )
-        let((line res)
-            while(gets(line self->_data->port)
-                res = tconc(res line)
+        let((line lines ok)
+            ok = errset(
+                while(gets(line self->_data->port)
+                    lines = tconc(lines line)
+                )
+                t
             )
-            if(res
-                buildString(car(res) "")
+            unless(ok
+                _PortError(self "readAll" "%s" _ErrText(errset.errset)
+                    ?errorClass 'ycIO::Error)
+            )
+            if(lines
+                buildString(car(lines) "")
                 ""
             )
         )
@@ -279,7 +302,10 @@ procedure(_InstallPort(self "g")  ; -> t
             error("%A->write: port is not writable: %s"
                 className(self) self->_data->path)
         )
-        fprintf(self->_data->port "%s" t_text)
+        unless(errset(fprintf(self->_data->port "%s" t_text) nil)
+            _PortError(self "write" "%s" _ErrText(errset.errset)
+                ?errorClass 'ycIO::Error)
+        )
         self
     )
 
@@ -312,7 +338,10 @@ procedure(_InstallPort(self "g")  ; -> t
             error("%A->flush: port is closed: %s" className(self) self->_data->path)
         )
         when(self->_data->mode != "r" && self->_data->port
-            drain(self->_data->port)
+            unless(errset(drain(self->_data->port) nil)
+                _PortError(self "flush" "%s" _ErrText(errset.errset)
+                    ?errorClass 'ycIO::Error)
+            )
         )
         self
     )
@@ -427,7 +456,7 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
         name = _PortName(t_path)
         when(mode == "r"
             when(isDir(name)
-                error("ycIO::Open: is a directory: %s" t_path)
+                ycIO::Error("ycIO::Open: is a directory: %s" t_path)->raise(?context nil)
             )
         )
         port2 = if(mode == "r"
@@ -435,7 +464,7 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
             outfile(name mode)
         )
         unless(port2
-            error("ycIO::Open: cannot open: %s" t_path)
+            ycIO::Error("ycIO::Open: cannot open: %s" t_path)->raise(?context nil)
         )
         makeInstance('Port ?_data makeInstance('_PortData
             ?port   port2
