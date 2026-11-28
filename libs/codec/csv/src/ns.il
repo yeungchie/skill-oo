@@ -3,6 +3,9 @@ unless(findNamespace("ycCsv")
 )
 addToNamespace("ycCsv"
     mapcar('symbolToString '(
+        ; error.il
+        DecodeError  ; proc, class
+
         ; table.il
         Table  ; proc, class
         _TableData  ; class

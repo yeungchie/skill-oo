@@ -82,11 +82,24 @@ _AssertError(lambda(() ycCsv::Decode("\"a\" ,b\n"))  "decode: space after closin
 _AssertError(lambda(() ycCsv::Decode("a\"b\n"))  "decode: quote in unquoted field errors")
 
 ; --- 引号错误 ---
-_AssertErrorMsg(lambda(() ycCsv::Decode("\"a\"x\n")) "line 1"  "decode: text after closing quote errors")
+_AssertErrorClassMsg(lambda(() ycCsv::Decode("\"a\"x\n")) 'ycCsv::DecodeError
+    "line 1"  "decode: text after closing quote is typed")
 _AssertError(lambda(() ycCsv::Decode("\"a" ))  "decode: unterminated quote errors")
 _AssertError(lambda(() ycCsv::Decode("\"a\n"))  "decode: unterminated quote across line errors")
 _AssertError(lambda(() ycCsv::Decode("\"\"\""))  "decode: odd quote run errors")
-_AssertErrorMsg(lambda(() ycCsv::Decode("a,b\n\"c\n")) "line 2"  "decode: unterminated quote line number")
+_AssertErrorClassMsg(lambda(() ycCsv::Decode("a,b\n\"c\n")) 'ycCsv::DecodeError
+    "line 2"  "decode: unterminated quote is typed with line number")
+let((e)
+    ycTry(
+        ycCsv::Decode("a,b\n\"c\n")
+        ?except(err)
+            e = err
+    )
+    _Assert(e && classp(e 'ycCsv::DecodeError)
+        && e->details()["line"] == 2
+        && e->details()["column"] > 0
+        "decode: DecodeError details carry line and column")
+)
 
 ; --- BOM ---
 let((bom tab)

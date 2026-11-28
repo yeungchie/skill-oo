@@ -566,6 +566,24 @@ ycCsv::Encode(ycCsv::Table(list(list("a"))) ?eol "\r")
 + 有表头时，记录字段数超过列名数会以 `error()` 中断；短行合法，`cell()` / `columnAt()` / `value()` 返回 `ycCodec::Missing`。
 + 无表头时行宽可不等，`columnCount()` 取最长行宽；`value()` 因无列名而以 `error()` 中断。
 
+## 错误类
+
+`ycCsv::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 CSV/TSV 解码的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+
+```lisp
+ycTry(
+    ycCsv::Decode("a,b\n\"c\n")
+    ?except(e)
+        ycErrorCase(e
+            (ycCsv::DecodeError e->details()["line"])
+            (t "other")
+        )
+)
+; => 2
+```
+
+入参类型、`?format`、`?delimiter`、`?header` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+
 ## 边界与限制
 
 + 分隔符必须是单字节；引号固定为 `"`，不支持反斜杠转义或多字符分隔符。

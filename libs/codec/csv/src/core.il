@@ -63,9 +63,13 @@ procedure(_Error(t_s n_i t_msg "txt")  ; -> never
     ;
     ; **返回**
     ;   (never) - 总是调用 error()，不返回
-    let((pos)
+    let((pos d)
         pos = _LineCol(t_s n_i)
-        error("ycCsv::Decode: %s at line %d, column %d" t_msg car(pos) cadr(pos))
+        d = makeTable("ycCsvDecode")
+        d["line"] = car(pos)
+        d["column"] = cadr(pos)
+        ycCsv::DecodeError("ycCsv::Decode: %s at line %d, column %d"
+            t_msg car(pos) cadr(pos) ?details d)->raise(?context nil)
     )
 )
 
