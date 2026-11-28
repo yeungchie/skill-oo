@@ -190,7 +190,19 @@ let((v arr a b)
     _Assert(ycToml::Decode("a.b = 1" ?maxDepth 2)["a"]["b"] == 1  "decode: dotted key within depth")
 
     _AssertErrorMsg(lambda(() ycToml::Decode("a = 1\na = 2\n")) "duplicate key"  "decode: duplicate key message")
-    _AssertErrorMsg(lambda(() ycToml::Decode("a = 1\ntrailing\n")) "line 2"  "decode: error line number")
+    _AssertErrorClassMsg(lambda(() ycToml::Decode("a = 1\ntrailing\n"))
+        'ycToml::DecodeError "line 2"  "decode: error line number is typed")
+    let((e)
+        ycTry(
+            ycToml::Decode("a = 1\ntrailing\n")
+            ?except(err)
+                e = err
+        )
+        _Assert(e && classp(e 'ycToml::DecodeError)
+            && e->details()["line"] == 2
+            && e->details()["column"] > 0
+            "decode: DecodeError details carry line and column")
+    )
 )
 _TestChildDone = t
 

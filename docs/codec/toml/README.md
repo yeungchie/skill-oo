@@ -244,6 +244,24 @@ ycToml::Encode(list(1 2))
 | boolean | `ycCodec::True` / `ycCodec::False` | `t`、`ycCodec::True`、`ycCodec::False` |
 | date / time / datetime | str（原文） | str（按普通字符串输出） |
 
+## 错误类
+
+`ycToml::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 TOML 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+
+```lisp
+ycTry(
+    ycToml::Decode("a = 1\ntrailing\n")
+    ?except(e)
+        ycErrorCase(e
+            (ycToml::DecodeError e->details()["line"])
+            (t "other")
+        )
+)
+; => 2
+```
+
+入参类型、`?maxDepth`、`?format` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+
 ## 边界说明
 
 + 整数超出 32 位 fixnum 范围时以 `error()` 中断，不截断、不回绕。
