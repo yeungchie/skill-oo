@@ -16,7 +16,8 @@ _Assert(p_base->isDir()  "mkdir: existOk silent")
 
 let((p_deep)
     p_deep = p_base->join("a")->join("b")->join("c")
-    _AssertError(lambda(() p_deep->mkdir() t)  "mkdir: missing parent errors")
+    _AssertErrorClass(lambda(() p_deep->mkdir() t) 'ycPathLib::IOError
+        "mkdir: missing parent is typed as IO error")
     p_deep->mkdir(?parents t)
     _Assert(p_deep->isDir()  "mkdir: parents recursive")
     _Assert(p_base->join("a")->isDir()  "mkdir: parents creates intermediate")
@@ -32,7 +33,8 @@ let((p_f)
     _Assert(p_f->readText() == "Hello ycPathLib\nline2\n"  "readText: roundtrip keeps newlines")
     p_f->writeText("x")
     _Assert(p_f->readText() == "x"  "writeText: truncates existing")
-    _AssertError(lambda(() p_base->join("missing.txt")->readText() t)  "readText: missing file errors")
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->readText() t) 'ycPathLib::IOError
+        "readText: missing file is typed as IO error")
     _AssertError(lambda(() p_base->join("nope")->join("x.txt")->writeText("y") t)  "writeText: missing parent errors")
 )
 
@@ -42,7 +44,8 @@ let((p_f)
     _Assert(p_f->size() == 1  "size: file size")
     _Assert(numberp(p_f->mtime()) && p_f->mtime() > 0  "mtime: file mtime positive")
     _Assert(numberp(p_base->mtime())  "mtime: dir mtime number")
-    _AssertError(lambda(() p_base->join("missing.txt")->size() t)  "size: missing file errors")
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->size() t) 'ycPathLib::IOError
+        "size: missing file is typed as IO error")
     _AssertError(lambda(() p_base->join("missing.txt")->mtime() t)  "mtime: missing file errors")
 )
 
@@ -50,7 +53,8 @@ let((p_f)
 let((p_sub names)
     p_sub = p_base->join("sub")
     p_sub->mkdir()
-    _AssertError(lambda(() p_base->join("hello.txt")->iterdir() t)  "iterdir: non-directory errors")
+    _AssertErrorClass(lambda(() p_base->join("hello.txt")->iterdir() t) 'ycPathLib::IOError
+        "iterdir: non-directory is typed as IO error")
     names = _Sl(p_base->iterdir())
     _Assert(length(names) == 3  "iterdir: three entries")
     _Assert(_HasStr(names p_base->join("hello.txt")->str())  "iterdir: includes file")
@@ -299,8 +303,10 @@ let((p_ok p_miss)
 
     _AssertError(lambda(() p_ok->load(42) t)  "load: non-string password errors")
     _AssertError(lambda(() p_ok->loadi(42) t)  "loadi: non-string password errors")
-    _AssertError(lambda(() p_miss->load() t)  "load: missing file errors")
-    _AssertError(lambda(() p_miss->loadi() t)  "loadi: missing file errors")
+    _AssertErrorClass(lambda(() p_miss->load() t) 'ycPathLib::IOError
+        "load: missing file is typed as IO error")
+    _AssertErrorClass(lambda(() p_miss->loadi() t) 'ycPathLib::IOError
+        "loadi: missing file is typed as IO error")
     _AssertError(lambda(() p_base->load() t)  "load: directory errors")
     _AssertError(lambda(() p_base->loadi() t)  "loadi: directory errors")
 
@@ -376,7 +382,8 @@ let((port)
         port->close()
     )
     _AssertError(lambda(() p_base->join("hello.txt")->open(?mode "b") t)  "open: invalid mode errors")
-    _AssertError(lambda(() p_base->join("missing.txt")->open(?mode "r") t)  "open: missing file errors")
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->open(?mode "r") t) 'ycPathLib::IOError
+        "open: missing file is typed as IO error")
     _AssertErrorMsg(lambda(() _P("/proc/version")->open(?mode "w"))
         "ycPathLib::Path->open:"  "open: io failure uses pathlib prefix")
 )
@@ -404,7 +411,8 @@ let((p_t)
 ; --- rmdir ---
 let((p_bc)
     p_bc = p_base->join("a")->join("b")
-    _AssertError(lambda(() p_bc->rmdir() t)  "rmdir: non-empty errors")
+    _AssertErrorClass(lambda(() p_bc->rmdir() t) 'ycPathLib::IOError
+        "rmdir: non-empty is typed as IO error")
     p_bc->join("c")->rmdir()
     _Assert(!p_bc->join("c")->exists()  "rmdir: removes empty dir")
     _AssertError(lambda(() p_bc->join("c")->rmdir() t)  "rmdir: missing dir errors")

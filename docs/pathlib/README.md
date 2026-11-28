@@ -1686,4 +1686,23 @@ ycPathLib::ShellQuote("")            ; => "''"
 ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 ```
 
+## 错误类
+
+`ycPathLib::IOError`（继承 `ycException::IOError`）覆盖真实文件系统失败：
+
+- `size` / `mtime` / `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标缺失、类型不符、父目录缺失、权限不足或底层操作失败。
+- `open` / `readText` / `writeText` / `load` / `loadi`：打开、读取、写入或载入失败。
+- `iterdir`：目标不是目录；`glob` / `rglob`：遍历目录失败。
+
+纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误仍以原生 `error()` 中断。
+
+```lisp
+ycTry(
+    ycPathLib::Path("./missing.txt")->size()
+    ?except(e)
+        classp(e 'ycPathLib::IOError)
+)
+; => t
+```
+
 [返回首页](../../README.md)
