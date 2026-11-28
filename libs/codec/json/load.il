@@ -8,7 +8,7 @@
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()
     dir->parent()->join("core" "load.il")->load()
-    foreach(file '("ns.il" "core.il" "scalar.il" "decode.il" "encode.il" "jsonl.il")
+    foreach(file '("ns.il" "error.il" "core.il" "scalar.il" "decode.il" "encode.il" "jsonl.il")
         dir->join("src" file)->load()
     )
 )

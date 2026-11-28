@@ -19,6 +19,12 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     unless(and(
+            findNamespace("ycException")
+            fboundp(findSymbol("New" ?namespace "ycException"))
+        )
+        loadi(strcat(dir "../../../libs/exception/load.il"))
+    )
+    unless(and(
             findNamespace("ycCodec")
             findSymbol("Type" ?namespace "ycCodec")
             fboundp(findSymbol("Type" ?namespace "ycCodec"))

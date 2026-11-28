@@ -11,6 +11,21 @@ _AssertError(lambda(() ycJson::Decode("TRUE"))  "decode: uppercase TRUE errors")
 _AssertError(lambda(() ycJson::Decode("False"))  "decode: capitalized False errors")
 _AssertError(lambda(() ycJson::Decode("nullx"))  "decode: nullx errors")
 _AssertErrorMsg(lambda(() ycJson::Decode("true x")) "unexpected trailing characters"  "decode: trailing chars message")
+_AssertErrorClassMsg(lambda(() ycJson::Decode("tru"))
+    'ycJson::DecodeError
+    "line 1"
+    "decode: syntax error is typed as DecodeError")
+let((e)
+    ycTry(
+        ycJson::Decode("{\n  \"a\": }")
+        ?except(err)
+            e = err
+    )
+    _Assert(e && classp(e 'ycJson::DecodeError)
+        && e->details()["line"] == 2
+        && e->details()["column"] > 0
+        "decode: DecodeError details carry line and column")
+)
 
 ; --- 数字 ---
 _Assert(ycJson::Decode("42") == 42  "decode: 42")

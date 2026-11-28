@@ -3,6 +3,9 @@ unless(findNamespace("ycJson")
 )
 addToNamespace("ycJson"
     mapcar('symbolToString '(
+        ; error.il
+        DecodeError  ; proc, class
+
         ; decode.il
         Decode  ; proc
         _MaxDecodeDepth  ; var
