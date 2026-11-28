@@ -64,13 +64,15 @@ let((res)
 _Assert(car(ycSubProcess::RunWithRead("sleep" 0 ?timeout 5 ?interval 1)) == 0
     "?interval without a short ?timeout is accepted")
 
-_Assert(errset(ycSubProcess::Run("sleep" 3 ?timeout 1) nil) == nil
-    && pcreMatchp("timed out" sprintf(nil "%A" errset.errset))
-    "Run raises a timeout error")
+_AssertErrorClassMsg(lambda(() ycSubProcess::Run("sleep" 3 ?timeout 1))
+    'ycSubProcess::TimeoutError
+    "timed out"
+    "Run raises a typed timeout error")
 
-_Assert(errset(ycSubProcess::RunWithRead("sleep" 3 ?timeout 1) nil) == nil
-    && pcreMatchp("timed out" sprintf(nil "%A" errset.errset))
-    "RunWithRead raises a timeout error instead of returning partial output")
+_AssertErrorClassMsg(lambda(() ycSubProcess::RunWithRead("sleep" 3 ?timeout 1))
+    'ycSubProcess::TimeoutError
+    "timed out"
+    "RunWithRead raises a typed timeout without partial output")
 
 _Assert(errset(ycSubProcess::Run("true" ?timeout 0) nil) == nil
     "Run rejects a zero ?timeout")

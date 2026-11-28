@@ -7,7 +7,7 @@
 ; only needs CurrentFile() and Path::load to reach every source below.
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()
-    foreach(file '("ns.il" "stream.il" "time.il" "job.il")
+    foreach(file '("ns.il" "error.il" "stream.il" "time.il" "job.il")
         dir->join("src" file)->load()
     )
 )

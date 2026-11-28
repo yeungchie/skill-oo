@@ -18,7 +18,10 @@ let((aj)
 
 let((aj)
     aj = ycSubProcess::CreateJob("test -w /")
-    _Assert(errset(aj->await(?check t) nil) == nil "await with ?check raises on a non-zero exit")
+    _AssertErrorClassMsg(lambda(() aj->await(?check t))
+        'ycSubProcess::ProcessError
+        "returncode"
+        "await with ?check raises a typed ProcessError")
 )
 
 let((aj)

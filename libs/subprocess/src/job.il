@@ -73,14 +73,14 @@ procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; 
                 code = _WaitJob(job 5 wait_interval)
                 ; 超时，或退出码始终没有落地：一律报错，绝不返回 nil 或半截结果。
                 when(alive || code == nil
-                    error("ycSubProcess::Run: command timed out after %ds: %s"
-                        timeout job->command())
+                    ycSubProcess::TimeoutError("ycSubProcess::Run: command timed out after %ds: %s"
+                        timeout job->command())->raise(?context nil)
                 )
             )
         )
         when(code == nil
-            error("ycSubProcess::Run: exit status is not available after the command finished: %s"
-                job->command())
+            ycSubProcess::ProcessError("ycSubProcess::Run: exit status is not available after the command finished: %s"
+                job->command())->raise(?context nil)
         )
         code == 0
     )
@@ -123,14 +123,14 @@ procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gg
                 code = _WaitJob(job 5 wait_interval)
                 ; 超时，或退出码始终没有落地：一律报错，绝不返回半截三元结果。
                 when(alive || code == nil
-                    error("ycSubProcess::RunWithRead: command timed out after %ds: %s"
-                        timeout job->command())
+                    ycSubProcess::TimeoutError("ycSubProcess::RunWithRead: command timed out after %ds: %s"
+                        timeout job->command())->raise(?context nil)
                 )
             )
         )
         when(code == nil
-            error("ycSubProcess::RunWithRead: exit status is not available after the command finished: %s"
-                job->command())
+            ycSubProcess::ProcessError("ycSubProcess::RunWithRead: exit status is not available after the command finished: %s"
+                job->command())->raise(?context nil)
         )
         list(
             code
@@ -366,17 +366,27 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ;   (Stream) - 标准错误输出流
             data->stderr
         )
-        procedure(_error(t_method t_formatString \@rest l_args "ttg")  ; -> never
+        procedure(_error(t_method t_formatString \@key (errorClass nil) \@rest l_args "ttgg")  ; -> never
             ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
             ;
             ; **参数**
             ;   t_method        (str) - 出错的方法名
             ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
+            ;   ?errorClass     (sym|nil) - 错误类；nil 表示保持原生 error()，默认 nil
             ;   l_args          (list) - 变参：格式串实参
             ;
             ; **返回**
-            ;   (never) - 总是调用 error()，不返回
-            error("%A->%s: %s" className(self) t_method apply('lsprintf t_formatString l_args))
+            ;   (never) - 总是抛出错误；运行时失败由调用方指定错误类
+            let((msg)
+                msg = lsprintf("%A->%s: %s" className(self) t_method
+                    apply('lsprintf t_formatString l_args))
+                if(errorClass
+                then
+                    ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
+                else
+                    error("%s" msg)
+                )
+            )
         )
         procedure(_checkStarted(t_method "t")
             ; 前置校验：任务未启动（ipcId 为 nil）时以 _error 中断。
@@ -582,7 +592,8 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                         fprintf(inSkill(IL::stderr) "%s" info)
                     )
                 )
-                _error("await" "job failed, returncode is %d" data->returncode)
+                _error("await" "job failed, returncode is %d" data->returncode
+                    ?errorClass 'ycSubProcess::ProcessError)
             )
             data->stdout->text()
         )

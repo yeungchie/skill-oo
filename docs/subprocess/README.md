@@ -53,7 +53,7 @@ ycSubProcess::Run(
 
 **描述**
 
-执行给定命令并等待任务完成，子进程输出内容将实时打印。`?timeout` 指定等待上限：超时后终止子进程、回收句柄并以 `error()` 中断，不会返回 `nil`，也不会把超时与退出码非零混为一谈。超时错误不附带已捕获的部分输出；需要读取部分输出或自行收尾时改用 `CreateJob` 与 `wait`。
+执行给定命令并等待任务完成，子进程输出内容将实时打印。`?timeout` 指定等待上限：超时后终止子进程、回收句柄并以 `ycSubProcess::TimeoutError` 抛出，不会返回 `nil`，也不会把超时与退出码非零混为一谈。超时错误不附带已捕获的部分输出；需要读取部分输出或自行收尾时改用 `CreateJob` 与 `wait`。
 
 只终止直接子进程。经 shell 启动的命令如需连同孙进程一起结束，写成 `sh -c 'exec ...'`，让 shell 自己被执行目标替换。
 
@@ -74,7 +74,7 @@ ycSubProcess::Run(
 
 **返回值**
 
-`t | nil` — `t` 表示任务进程正常结束；`nil` 表示执行失败，即进程返回状态码非零；超时以 `error()` 中断。
+`t | nil` — `t` 表示任务进程正常结束；`nil` 表示执行失败，即进程返回状态码非零；超时以 `ycSubProcess::TimeoutError` 抛出。
 
 **例程**
 
@@ -115,7 +115,7 @@ ycSubProcess::RunWithRead(
 
 **描述**
 
-执行给定命令并等待完成，分别读取标准输出与标准错误；输出不实时打印到终端。返回码非零不触发错误，由调用方检查。`?timeout` 超时后终止、回收并以 `error()` 中断，不返回部分输出；子进程清理规则同 `Run`。
+执行给定命令并等待完成，分别读取标准输出与标准错误；输出不实时打印到终端。返回码非零不触发错误，由调用方检查。`?timeout` 超时后终止、回收并以 `ycSubProcess::TimeoutError` 抛出，不返回部分输出；子进程清理规则同 `Run`。
 
 **参数**
 
@@ -134,7 +134,7 @@ ycSubProcess::RunWithRead(
 
 **返回值**
 
-`(returncode:int, stdout:str, stderr:str)` — 固定长度 3 的列表，依次为退出码、标准输出与标准错误；两路输出分别完整收集，不保证交错顺序；超时以 `error()` 中断。
+`(returncode:int, stdout:str, stderr:str)` — 固定长度 3 的列表，依次为退出码、标准输出与标准错误；两路输出分别完整收集，不保证交错顺序；超时以 `ycSubProcess::TimeoutError` 抛出。
 
 **例程**
 
@@ -454,14 +454,14 @@ aj->await(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?check g_enable | t / nil | nil | t 时检查返回码，非零以 `error()` 中断；nil 不检查 |
+| ?check g_enable | t / nil | nil | t 时检查返回码，非零以 `ycSubProcess::ProcessError` 抛出；nil 不检查 |
 
 ```lisp
 ycSubProcess::CreateJob("whoami")->await()
 ; => "yeung\n"
 ```
 
-设置 `?check t` 时，进程返回码非零会以 `error()` 中断。
+设置 `?check t` 时，进程返回码非零会以 `ycSubProcess::ProcessError` 抛出。
 
 ```lisp
 ycSubProcess::CreateJob("whoamii")->await(?check t)
@@ -1004,6 +1004,27 @@ aj->elapsed()->humanReadable()
 ```lisp
 aj->elapsed()->humanReadable()
 ; => "1s"（示例值）
+```
+
+## 错误类
+
+- `ycSubProcess::TimeoutError`：`Run` / `RunWithRead` 在 `?timeout` 内未等到进程结束。
+- `ycSubProcess::ProcessError`：`await(?check t)` 遇到非零退出码，或进程结束但退出码不可用。
+- `ycSubProcess::Error`：上述两类之外的子进程运行时错误基类。
+
+任务未启动、重复启动、已暂停、已过期等调用方式或状态错误仍以原生 `error()` 中断；回调抛出的错误只打印，不改变任务结果。
+
+```lisp
+ycTry(
+    ycSubProcess::Run("sleep" 2 ?timeout 1)
+    ?except(e)
+        ycErrorCase(e
+            (ycSubProcess::TimeoutError "timeout")
+            (ycSubProcess::ProcessError "process")
+            (t "other")
+        )
+)
+; => "timeout"
 ```
 
 [返回首页](../../README.md)

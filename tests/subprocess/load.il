@@ -33,6 +33,12 @@ let((res path dir queueReady stringReady)
             findSymbol("CreateJob" ?namespace "ycSubProcess")
             fboundp(findSymbol("CreateJob" ?namespace "ycSubProcess"))
         )
+        unless(and(
+                findNamespace("ycException")
+                fboundp(findSymbol("New" ?namespace "ycException"))
+            )
+            loadi(strcat(dir "../../libs/exception/load.il"))
+        )
         loadi(strcat(dir "../../libs/subprocess/load.il"))
     )
     queueReady = and(
