@@ -46,6 +46,7 @@ addToNamespace("ycYaml"
         _ChompCr  ; proc
         _Code  ; proc
         _ErrorLine  ; proc
+        _Fail  ; proc
         _JoinBuild  ; proc
         _LineCol  ; proc
         _LineIndent  ; proc

@@ -33,7 +33,7 @@ procedure(_InnerMessage(l_err "l")  ; -> str
             msg = car(msg)
         )
         unless(stringp(msg)
-            error("ycYaml::Decode: unterminated or invalid flow value")
+            _Fail("ycYaml::Decode: unterminated or invalid flow value")
         )
         when(pcreMatchp("^\\*Error\\* " msg)
             msg = substring(msg 9 length(msg) - 8)
@@ -95,7 +95,7 @@ procedure(_MergeInto(g_map g_src "gg")  ; -> t
     ;   (t) - 合并完成
     foreach(item if(listp(g_src) g_src list(g_src))
         unless(tablep(item)
-            error("ycYaml::Decode: merge value must be a mapping or a sequence of mappings")
+            _Fail("ycYaml::Decode: merge value must be a mapping or a sequence of mappings")
         )
         foreach(key item
             when(g_map[key] == ycCodec:::Missing
@@ -358,7 +358,7 @@ procedure(_ParseSeqNested(l_lines n_pos n_indent n_max t_first n_line n_col "lxn
     ;   (list) - (列表 下一行号)
     let((res v len line ind content stop)
         when(n_max < 0
-            error("ycYaml::Decode: nesting too deep")
+            _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(l_lines)
         stop = nil
@@ -480,7 +480,7 @@ procedure(_ParseBlock(l_lines n_pos n_indent n_max "lxnn")  ; -> list
     ;   (list) - (值 下一行号)
     prog((len line ind content)
         when(n_max < 0
-            error("ycYaml::Decode: nesting too deep")
+            _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(l_lines)
         n_pos = _SkipIgnorable(l_lines n_pos)

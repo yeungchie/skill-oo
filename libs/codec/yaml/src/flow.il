@@ -62,10 +62,10 @@ procedure(_AliasValue(t_name "t")  ; -> any
     ; **返回**
     ;   (any) - 锚点已解析的值
     when(_ActiveAnchors[t_name]
-        error("ycYaml::Decode: recursive alias %A" t_name)
+        _Fail("ycYaml::Decode: recursive alias %A" t_name)
     )
     unless(_DefinedAnchors[t_name]
-        error("ycYaml::Decode: unknown alias %A" t_name)
+        _Fail("ycYaml::Decode: unknown alias %A" t_name)
     )
     _Anchors[t_name]
 )
@@ -92,7 +92,7 @@ procedure(_FlowPrefix(t_s n_i l_state "txl")  ; -> list
                 (c == 38
                     end = _FlowTokenEnd(t_s n_i + 1)
                     anchor = substring(t_s n_i + 1 end - n_i - 1)
-                    when(anchor == "" error("ycYaml::Decode: empty anchor name"))
+                    when(anchor == "" _Fail("ycYaml::Decode: empty anchor name"))
                     n_i = _FlowSkip(t_s end)
                 )
                 (c == 33
@@ -121,12 +121,12 @@ procedure(_FlowValue(t_s n_i n_max "txn")  ; -> list
     ;   (list) - (值 下一位置)
     prog((len c end p v tag anchor val q stop)
         when(n_max < 0
-            error("ycYaml::Decode: nesting too deep")
+            _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(t_s)
         n_i = _FlowSkip(t_s n_i)
         when(n_i > len
-            error("ycYaml::Decode: unexpected end of flow value")
+            _Fail("ycYaml::Decode: unexpected end of flow value")
         )
         c = _Code(t_s n_i)
         when(c == 42
@@ -139,12 +139,12 @@ procedure(_FlowValue(t_s n_i n_max "txn")  ; -> list
         anchor = cadr(p)
         n_i = caddr(p)
         when(n_i > len
-            error("ycYaml::Decode: missing value after tag or anchor")
+            _Fail("ycYaml::Decode: missing value after tag or anchor")
         )
         c = _Code(t_s n_i)
         when(anchor
             when(_ActiveAnchors[anchor]
-                error("ycYaml::Decode: recursive anchor %A" anchor)
+                _Fail("ycYaml::Decode: recursive anchor %A" anchor)
             )
             _ActiveAnchors[anchor] = t
         )
@@ -203,7 +203,7 @@ procedure(_FlowSeq(t_s n_i n_max "txn")  ; -> list
     ;   (list) - (列表或 nil 下一位置)
     prog((len res v c done)
         when(n_max < 0
-            error("ycYaml::Decode: nesting too deep")
+            _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(t_s)
         done = nil
@@ -216,7 +216,7 @@ procedure(_FlowSeq(t_s n_i n_max "txn")  ; -> list
             res = tconc(res car(v))
             n_i = _FlowSkip(t_s cadr(v))
             when(n_i > len
-                error("ycYaml::Decode: unterminated flow sequence")
+                _Fail("ycYaml::Decode: unterminated flow sequence")
             )
             c = _Code(t_s n_i)
             case(c
@@ -232,7 +232,7 @@ procedure(_FlowSeq(t_s n_i n_max "txn")  ; -> list
                     n_i++
                 )
                 (t
-                    error("ycYaml::Decode: expected ',' or ']' in flow sequence")
+                    _Fail("ycYaml::Decode: expected ',' or ']' in flow sequence")
                 )
             )
         )
@@ -311,12 +311,12 @@ procedure(_FlowKey(t_s n_i "tx")  ; -> list
                     return(list(_ParseKeyText(substring(t_s start k - start) 1 start) k))
                 )
                 (c == 44 || c == 93 || c == 125
-                    error("ycYaml::Decode: expected ':' in flow mapping")
+                    _Fail("ycYaml::Decode: expected ':' in flow mapping")
                 )
             )
             k++
         )
-        error("ycYaml::Decode: expected ':' in flow mapping")
+        _Fail("ycYaml::Decode: expected ':' in flow mapping")
     )
 )
 
@@ -332,7 +332,7 @@ procedure(_FlowMap(t_s n_i n_max "txn")  ; -> list
     ;   (list) - (table 下一位置)
     prog((len map k v c done key)
         when(n_max < 0
-            error("ycYaml::Decode: nesting too deep")
+            _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(t_s)
         map = makeTable("ycYaml" ycCodec:::Missing)
@@ -361,7 +361,7 @@ procedure(_FlowMap(t_s n_i n_max "txn")  ; -> list
             )
             n_i = _FlowSkip(t_s cadr(v))
             when(n_i > len
-                error("ycYaml::Decode: unterminated flow mapping")
+                _Fail("ycYaml::Decode: unterminated flow mapping")
             )
             c = _Code(t_s n_i)
             case(c
@@ -377,7 +377,7 @@ procedure(_FlowMap(t_s n_i n_max "txn")  ; -> list
                     n_i++
                 )
                 (t
-                    error("ycYaml::Decode: expected ',' or '}' in flow mapping")
+                    _Fail("ycYaml::Decode: expected ',' or '}' in flow mapping")
                 )
             )
         )

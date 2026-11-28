@@ -301,7 +301,7 @@ procedure(_ScalarText(g_val "g")  ; -> str
         (g_val == ycCodec:::False "false")
         (g_val == ycCodec:::Null "null")
         (t
-            error("ycYaml::Decode: cannot convert value to string")
+            _Fail("ycYaml::Decode: cannot convert value to string")
         )
     )
 )
@@ -329,7 +329,7 @@ procedure(_TagValue(g_val t_tag "gt")  ; -> any
                 else
                     item = _ScalarText(g_val)
                     unless(pcreMatchp("^[+-]?(0[xX][0-9a-fA-F_]+|0[oO][0-7_]+|0[bB][01_]+|[0-9_]+)\\z" item)
-                        error("ycYaml::Decode: !!int value is not an integer")
+                        _Fail("ycYaml::Decode: !!int value is not an integer")
                     )
                     _ParseIntText(item)
                 )
@@ -341,7 +341,7 @@ procedure(_TagValue(g_val t_tag "gt")  ; -> any
                 else
                     item = _ScalarText(g_val)
                     unless(pcreMatchp("^[+-]?([0-9_]+(\\.[0-9_]*)?|\\.[0-9_]+)([eE][+-]?[0-9]+)?\\z" item)
-                        error("ycYaml::Decode: !!float value is not a number")
+                        _Fail("ycYaml::Decode: !!float value is not a number")
                     )
                     atof(pcreReplace(pcreCompile("_") item "" 0))
                 )
@@ -352,7 +352,7 @@ procedure(_TagValue(g_val t_tag "gt")  ; -> any
                     case(pcreReplace(pcreCompile("(?i)^\\s+|\\s+\\z") _ScalarText(g_val) "" 0)
                         (("yes" "on" "true") ycCodec:::True)
                         (("no" "off" "false") ycCodec:::False)
-                        (t error("ycYaml::Decode: !!bool value is not a boolean"))
+                        (t _Fail("ycYaml::Decode: !!bool value is not a boolean"))
                     )
                 )
             )
@@ -360,17 +360,17 @@ procedure(_TagValue(g_val t_tag "gt")  ; -> any
             ("!!seq"
                 if(listp(g_val) || g_val == nil
                     g_val
-                    error("ycYaml::Decode: !!seq value is not a sequence")
+                    _Fail("ycYaml::Decode: !!seq value is not a sequence")
                 )
             )
             ("!!map"
                 if(tablep(g_val)
                     g_val
-                    error("ycYaml::Decode: !!map value is not a mapping")
+                    _Fail("ycYaml::Decode: !!map value is not a mapping")
                 )
             )
             (t
-                error("ycYaml::Decode: unsupported tag %A" t_tag)
+                _Fail("ycYaml::Decode: unsupported tag %A" t_tag)
             )
         )
     )

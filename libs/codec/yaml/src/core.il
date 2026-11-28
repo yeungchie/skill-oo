@@ -182,6 +182,18 @@ procedure(_ErrorLine(t_msg n_line n_col "txx")  ; -> never
     )
 )
 
+procedure(_Fail(t_format \@rest l_args "tg")  ; -> never
+    ; 抛出不带行列位置的 YAML 解码错误。
+    ;
+    ; **参数**
+    ;   t_format  (str) - 消息或格式串
+    ;   l_args    (list) - 格式参数
+    ;
+    ; **返回**
+    ;   (never) - 总是抛出 ycYaml::DecodeError
+    ycYaml::DecodeError(if(l_args apply('lsprintf t_format l_args) t_format))->raise(?context nil)
+)
+
 procedure(_Rtrim(t_s "t")  ; -> str
     ; 删除行尾空格与制表符。
     ;
