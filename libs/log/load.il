@@ -5,7 +5,7 @@
 
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()
-    foreach(file '("ns.il" "logger.il")
+    foreach(file '("ns.il" "error.il" "logger.il")
         dir->join("src" file)->load()
     )
 )

@@ -22,6 +22,12 @@ let((res path dir dtReady)
         loadi(strcat(dir "../../libs/registry.il"))
     )
     unless(and(
+            findNamespace("ycException")
+            fboundp(findSymbol("New" ?namespace "ycException"))
+        )
+        loadi(strcat(dir "../../libs/exception/load.il"))
+    )
+    unless(and(
             findNamespace("ycPathLib")
             findSymbol("Path" ?namespace "ycPathLib")
             fboundp(findSymbol("Path" ?namespace "ycPathLib"))

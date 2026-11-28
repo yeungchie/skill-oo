@@ -306,4 +306,22 @@ lg->close()
 lg->info("console only")
 ```
 
+## 错误类
+
+`ycLog::IOError`（继承 `ycException::IOError`）覆盖日志文件打开、追加写入与刷新失败。
+
+```lisp
+ycTry(
+    ycLog::Logger("x" ?file "./no/such/x.log")
+    ?except(e)
+        ycErrorCase(e
+            (ycLog::IOError "io error")
+            (t "other")
+        )
+)
+; => "io error"
+```
+
+级别、`?timeFormat`、`?file` 类型等调用方式错误仍以原生 `error()` 中断。
+
 [返回首页](../../README.md)

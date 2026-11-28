@@ -211,9 +211,15 @@ procedure(_emit(t_method s_level t_fmt l_args)  ; -> Logger
                 printf("%s\n" line)
             )
             when(self->_data->port
-                fprintf(self->_data->port "%s\n" line)
+                unless(errset(fprintf(self->_data->port "%s\n" line) nil)
+                    ycLog::IOError("ycLog::Logger->%s: cannot write log file %A"
+                        t_method self->_data->file)->raise(?context nil)
+                )
                 when(self->_data->flush
-                    drain(self->_data->port)
+                    unless(errset(drain(self->_data->port) nil)
+                        ycLog::IOError("ycLog::Logger->%s: cannot flush log file %A"
+                            t_method self->_data->file)->raise(?context nil)
+                    )
                 )
             )
         )
@@ -387,7 +393,8 @@ procedure(Logger(t_name \@key (level 'info) (file nil) (console t) (append t) (f
         when(file
             port = outfile(file if(append "a" "w"))
             unless(port
-                error("ycLog::Logger: cannot open log file %A" file)
+                ycLog::IOError("ycLog::Logger: cannot open log file %A"
+                    file)->raise(?context nil)
             )
         )
         makeInstance('Logger ?_data makeInstance('_LoggerData
