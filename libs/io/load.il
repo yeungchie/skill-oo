@@ -15,6 +15,14 @@ let((res path dir)
         path = strcat("./" path)
     )
     dir = simplifyFilename(pcreReplace(pcreCompile("(?<=/)[^/]+/*$") path "" 0) t)
+    ; src/error.il defines exception classes at load time; standalone loading
+    ; bootstraps ycException the same way the umbrella entry does.
+    unless(and(
+            findNamespace("ycException")
+            fboundp(findSymbol("New" ?namespace "ycException"))
+        )
+        loadi(lsprintf("%s../exception/load.il" dir))
+    )
     foreach(file '("ns.il" "error.il" "port.il" "string.il")
         let((path2)
             path2 = lsprintf("%s/src/%s" dir file)
