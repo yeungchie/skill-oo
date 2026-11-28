@@ -113,4 +113,33 @@ ycCodec::Null->toSkill()                       ; => 'unbound
 
 容器缺键的缺省标记（`Type` 唯一实例）：解码出的 table 以它为缺省值；编码时作为值出现即以 `error()` 中断。
 
+### ycCodec::DecodeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycCodec::DecodeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycCodec::DecodeError
+```
+
+各格式解码错误的统一基类（继承 `ycException::ValueError`）：`ycJson::DecodeError`、`ycYaml::DecodeError`、`ycCsv::DecodeError`、`ycToml::DecodeError`、`ycIni::DecodeError` 均直接继承本类，可按本类统一捕获；需要区分格式时再用 `className` 分支。构造参数与 `ValueError` 相同。
+
+**例程**
+
+```lisp
+ycTry(
+    ycYaml::Decode("a: [1, 2\n")
+    ?except(e)
+        ycErrorCase(e
+            (ycCodec::DecodeError symbolToString(className(e)))
+            (t "other")
+        )
+)
+; => "ycYaml::DecodeError"
+```
+
 [返回首页](../../../README.md)

@@ -256,7 +256,7 @@ ycYaml::Encode(ycCodec::Missing)
 
 ## 错误类
 
-`ycYaml::DecodeError`（继承 `ycCodec::DecodeError`）覆盖带行列位置的解码错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+`ycYaml::DecodeError`（继承 `ycCodec::DecodeError`）覆盖解码错误；可定位时 `details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 
 ```lisp
 ycTry(
@@ -270,6 +270,6 @@ ycTry(
 ; => 2
 ```
 
-入参类型、`?maxDepth`、`?format` 等调用方式错误与编码错误保持原生；部分不带位置的结构错误仍以原生 `error()` 中断。
+入参类型、`?maxDepth`、`?format` 等调用方式错误与编码错误保持原生。
 
 [返回首页](../../../README.md)
