@@ -55,7 +55,7 @@ procedure(_LineCol(t_s n_i "tx")  ; -> list
 )
 
 procedure(_Error(t_s n_i t_msg "txt")  ; -> never
-    ; 按统一格式 error() 中断：ycJson::Decode: <说明> at line <行>, column <列>。
+    ; 抛出 ycJson::DecodeError，消息格式：ycJson::Decode: <说明> at line <行>, column <列>。
     ;
     ; **参数**
     ;   t_s    (str) - 输入串
@@ -63,7 +63,7 @@ procedure(_Error(t_s n_i t_msg "txt")  ; -> never
     ;   t_msg  (str) - 错误说明（英文短语）
     ;
     ; **返回**
-    ;   (never) - 总是调用 error()，不返回
+    ;   (never) - 总是抛出 ycJson::DecodeError，不返回
     let((pos d)
         pos = _LineCol(t_s n_i)
         d = makeTable("ycJsonDecode")

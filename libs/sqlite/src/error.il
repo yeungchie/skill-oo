@@ -1,7 +1,7 @@
 useNamespace("ycSQLite")
 
 
-ycExceptionDef(Error ycException::Error ?source "ycSQLite::Error")
+ycExceptionDef(Error ycException:::Error ?source "ycSQLite::Error")
     ; Error：SQLite 模块的运行时错误基类。
     ;
     ; **返回**

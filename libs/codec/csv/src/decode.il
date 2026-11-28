@@ -159,7 +159,7 @@ procedure(_CheckWidths(l_rows l_starts n_width t_s "llnt")  ; -> t
     ;   t_s       (str) - 原始文本（用于行列定位）
     ;
     ; **返回**
-    ;   (t) - 全部合法时返回 t；超宽行以 error() 中断
+    ;   (t) - 全部合法时返回 t；超宽行抛出 ycCsv::DecodeError
     for(i 1 length(l_rows)
         when(n_width < length(nth(i - 1 l_rows))
             _Error(t_s nth(i - 1 l_starts)

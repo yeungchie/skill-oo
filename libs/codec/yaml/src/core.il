@@ -172,7 +172,7 @@ procedure(_ErrorLine(t_msg n_line n_col "txx")  ; -> never
     ;   n_col   (int) - 列号
     ;
     ; **返回**
-    ;   (never) - 总是 error()
+    ;   (never) - 总是抛出 ycYaml::DecodeError
     let((d)
         d = makeTable("ycYamlDecode")
         d["line"] = n_line

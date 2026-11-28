@@ -253,7 +253,7 @@ procedure(_Policy(g_dup t_ctx "gt")  ; -> str
 )
 
 procedure(_Error(n_line n_col t_msg "xxt")  ; -> never
-    ; 按统一格式 error() 中断：ycIni::Decode: <说明> at line <行>, column <列>。
+    ; 抛出 ycIni::DecodeError，消息格式：ycIni::Decode: <说明> at line <行>, column <列>。
     ;
     ; **参数**
     ;   n_line  (int) - 行号（1-based）
@@ -261,7 +261,7 @@ procedure(_Error(n_line n_col t_msg "xxt")  ; -> never
     ;   t_msg   (str) - 错误说明（英文短语）
     ;
     ; **返回**
-    ;   (never) - 总是调用 error()，不返回
+    ;   (never) - 总是抛出 ycIni::DecodeError，不返回
     let((d)
         d = makeTable("ycIniDecode")
         d["line"] = n_line

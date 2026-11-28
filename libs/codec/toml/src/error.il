@@ -1,7 +1,7 @@
 useNamespace("ycToml")
 
 
-ycExceptionDef(DecodeError ycCodec::DecodeError ?source "ycToml::DecodeError")
+ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycToml::DecodeError")
     ; DecodeError：TOML 解码失败，details 携带 line 与 column。
     ;
     ; **返回**

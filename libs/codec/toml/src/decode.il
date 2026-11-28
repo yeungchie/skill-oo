@@ -274,12 +274,12 @@ procedure(Decode(t_str \@key (maxDepth nil) "tg")  ; -> table
     ;   ?maxDepth (int) - 最大嵌套深度；默认 800
     ;
     ; **返回**
-    ;   (table) - 文档根表；语法或语义错误以 error() 中断
+    ;   (table) - 文档根表；语法或语义错误抛出 ycToml::DecodeError，参数错误以 error() 中断
     unless(stringp(t_str)
         error("ycToml::Decode: expects a string")
     )
     unless(_ValidUtf8(t_str)
-        error("ycToml::Decode: invalid UTF-8")
+        ycToml::DecodeError("ycToml::Decode: invalid UTF-8")->raise(?context nil)
     )
     when(maxDepth == nil
         maxDepth = _MaxDecodeDepth

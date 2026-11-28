@@ -1,7 +1,7 @@
 useNamespace("ycSubProcess")
 
 
-ycExceptionDef(Error ycException::Error ?source "ycSubProcess::Error")
+ycExceptionDef(Error ycException:::Error ?source "ycSubProcess::Error")
     ; Error：子进程模块的运行时错误基类。
     ;
     ; **返回**

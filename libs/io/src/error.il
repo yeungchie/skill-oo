@@ -1,7 +1,7 @@
 useNamespace("ycIO")
 
 
-ycExceptionDef(Error ycException::IOError ?source "ycIO::Error")
+ycExceptionDef(Error ycException:::IOError ?source "ycIO::Error")
     ; Error：ycIO 的文件打开、读写与定位失败。
     ;
     ; **返回**

@@ -149,7 +149,7 @@ procedure(Decode(t_str \@key (delimiter nil) (duplicates nil) "tgg")  ; -> table
     ;   ?duplicates  (str) - "error"（默认）/ "first" / "last"
     ;
     ; **返回**
-    ;   (table) - 根表；语法、重复项或选项非法时以 error() 中断
+    ;   (table) - 根表；语法与重复项错误抛出 ycIni::DecodeError，选项非法以 error() 中断
     unless(stringp(t_str)
         error("ycIni::Decode: expects a string")
     )

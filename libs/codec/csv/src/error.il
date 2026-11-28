@@ -1,7 +1,7 @@
 useNamespace("ycCsv")
 
 
-ycExceptionDef(DecodeError ycCodec::DecodeError ?source "ycCsv::DecodeError")
+ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycCsv::DecodeError")
     ; DecodeError：CSV/TSV 解码失败，details 携带 line 与 column。
     ;
     ; **返回**

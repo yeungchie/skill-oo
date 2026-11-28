@@ -1,7 +1,7 @@
 useNamespace("ycJson")
 
 
-ycExceptionDef(DecodeError ycCodec::DecodeError ?source "ycJson::DecodeError")
+ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycJson::DecodeError")
     ; DecodeError：JSON/JSONL 解码失败，details 携带 line 与 column。
     ;
     ; **返回**

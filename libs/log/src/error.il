@@ -1,7 +1,7 @@
 useNamespace("ycLog")
 
 
-ycExceptionDef(IOError ycException::IOError ?source "ycLog::IOError")
+ycExceptionDef(IOError ycException:::IOError ?source "ycLog::IOError")
     ; IOError：日志文件打开、追加或刷新失败。
     ;
     ; **返回**

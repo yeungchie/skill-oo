@@ -164,7 +164,8 @@ let((v arr a b)
     _AssertError(lambda(() ycToml::Decode(strcat("a = '" intToChar(127) "'\n")))  "decode: unescaped DEL literal errors")
     _AssertError(lambda(() ycToml::Decode(strcat("# " intToChar(1) "\na = 1\n")))  "decode: control in comment errors")
     _AssertError(lambda(() ycToml::Decode(strcat("a = 1 # " intToChar(127) "\n")))  "decode: DEL in comment errors")
-    _AssertError(lambda(() ycToml::Decode(strcat("a = \"" intToChar(255) "\"\n")))  "decode: invalid UTF-8 lead errors")
+    _AssertErrorClassMsg(lambda(() ycToml::Decode(strcat("a = \"" intToChar(255) "\"\n")))
+        'ycToml::DecodeError "invalid UTF-8"  "decode: invalid UTF-8 lead errors")
     _AssertError(lambda(() ycToml::Decode(strcat("a = \"" intToChar(192) intToChar(128) "\"\n")))  "decode: overlong UTF-8 errors")
     _AssertError(lambda(() ycToml::Decode(strcat("a = \"" intToChar(237) intToChar(160) intToChar(128) "\"\n")))  "decode: surrogate UTF-8 errors")
     _AssertError(lambda(() ycToml::Decode(strcat("a = \"" intToChar(244) intToChar(144) intToChar(128) intToChar(128) "\"\n")))  "decode: out-of-range UTF-8 errors")
@@ -203,6 +204,7 @@ let((v arr a b)
             && e->details()["column"] > 0
             "decode: DecodeError details carry line and column")
     )
+    _AssertErrorClass(lambda(() ycToml::Decode("a = 1\ntrailing\n")) 'ycCodec::DecodeError  "decode: DecodeError inherits ycCodec::DecodeError")
 )
 _TestChildDone = t
 
