@@ -194,4 +194,22 @@ ycIni::Encode("not a table")
 ; *Error* ycIni::Encode: root value must be a table
 ```
 
+## 错误类
+
+`ycIni::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 INI 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+
+```lisp
+ycTry(
+    ycIni::Decode("a = 1\nbad\n")
+    ?except(e)
+        ycErrorCase(e
+            (ycIni::DecodeError e->details()["line"])
+            (t "other")
+        )
+)
+; => 2
+```
+
+入参类型、`?delimiter`、`?duplicates` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+
 [返回首页](../../../README.md)

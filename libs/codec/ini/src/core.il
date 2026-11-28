@@ -262,7 +262,13 @@ procedure(_Error(n_line n_col t_msg "xxt")  ; -> never
     ;
     ; **返回**
     ;   (never) - 总是调用 error()，不返回
-    error("ycIni::Decode: %s at line %d, column %d" t_msg n_line n_col)
+    let((d)
+        d = makeTable("ycIniDecode")
+        d["line"] = n_line
+        d["column"] = n_col
+        ycIni::DecodeError("ycIni::Decode: %s at line %d, column %d"
+            t_msg n_line n_col ?details d)->raise(?context nil)
+    )
 )
 
 procedure(_NewTable()  ; -> table

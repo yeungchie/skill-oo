@@ -135,7 +135,19 @@ let((v item)
     _AssertError(lambda(() ycIni::Decode("a = 1" ?duplicates "bogus"))  "decode: invalid duplicate policy errors")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?duplicates 1))  "decode: non-string duplicate policy errors")
 
-    _AssertErrorMsg(lambda(() ycIni::Decode("a = 1\nbad\n")) "line 2"  "decode: error line number")
+    _AssertErrorClassMsg(lambda(() ycIni::Decode("a = 1\nbad\n"))
+        'ycIni::DecodeError "line 2"  "decode: error line number is typed")
+    let((e)
+        ycTry(
+            ycIni::Decode("a = 1\nbad\n")
+            ?except(err)
+                e = err
+        )
+        _Assert(e && classp(e 'ycIni::DecodeError)
+            && e->details()["line"] == 2
+            && e->details()["column"] > 0
+            "decode: DecodeError details carry line and column")
+    )
     _AssertErrorMsg(lambda(() ycIni::Decode("a = 1\nbad\n")) "ycIni::Decode:"  "decode: error context")
     _AssertErrorMsg(lambda(() ycIni::Decode("a = 1" ?delimiter "::")) "delimiter"  "decode: delimiter error message")
 )

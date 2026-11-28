@@ -3,6 +3,9 @@ unless(findNamespace("ycIni")
 )
 addToNamespace("ycIni"
     mapcar('symbolToString '(
+        ; error.il
+        DecodeError  ; proc, class
+
         ; decode.il
         Decode  ; proc
         _DecodeText  ; proc
