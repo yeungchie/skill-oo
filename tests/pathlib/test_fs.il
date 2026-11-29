@@ -16,7 +16,7 @@ _Assert(p_base->isDir()  "mkdir: existOk silent")
 
 let((p_deep)
     p_deep = p_base->join("a")->join("b")->join("c")
-    _AssertErrorClass(lambda(() p_deep->mkdir() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_deep->mkdir() t) 'ycException::PathNotFoundError
         "mkdir: missing parent is typed as IO error")
     p_deep->mkdir(?parents t)
     _Assert(p_deep->isDir()  "mkdir: parents recursive")
@@ -411,7 +411,7 @@ let((p_t)
 ; --- rmdir ---
 let((p_bc)
     p_bc = p_base->join("a")->join("b")
-    _AssertErrorClass(lambda(() p_bc->rmdir() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_bc->rmdir() t) 'ycException::DirectoryNotEmptyError
         "rmdir: non-empty is typed as IO error")
     p_bc->join("c")->rmdir()
     _Assert(!p_bc->join("c")->exists()  "rmdir: removes empty dir")

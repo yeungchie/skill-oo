@@ -167,22 +167,24 @@ self->mkdir = lambda((\@key parents existOk "gg")  ; -> t
         str = self->str()
         when(self->isDir()
             unless(existOk
-                _error("mkdir" "file exists: %s" str)
+                _error("mkdir" "file exists: %s" str ?errorClass 'ycException::AlreadyExistsError)
             )
         )
         unless(self->isDir()
             when(self->exists()
-                _error("mkdir" "file exists: %s" str)
+                _error("mkdir" "file exists: %s" str ?errorClass 'ycException::AlreadyExistsError)
             )
             unless(self->parent()->isDir()
                 if(parents
                     self->parent()->mkdir(?parents t ?existOk existOk)
-                    _error("mkdir" "no such file or directory: %s" str)
+                    _error("mkdir" "no such file or directory: %s" str
+                        ?errorClass 'ycException::PathNotFoundError)
                 )
             )
             createDir(_FsName(str))
             unless(isDir(_FsName(str))
-                _error("mkdir" "cannot create directory: %s" str)
+                _error("mkdir" "cannot create directory: %s" str
+                    ?errorClass 'ycException::OperationError)
             )
         )
         t
@@ -197,14 +199,19 @@ self->rmdir = lambda(()  ; -> t
     let((str)
         str = self->str()
         unless(self->isDir()
-            _error("rmdir" "not a directory: %s" str)
+            _error("rmdir" "not a directory: %s" str
+                ?errorClass if(self->exists()
+                    'ycException::NotADirectoryError
+                    _MissingClass(self)))
         )
         when(_DirNames(str)
-            _error("rmdir" "directory not empty: %s" str)
+            _error("rmdir" "directory not empty: %s" str
+                ?errorClass 'ycException::DirectoryNotEmptyError)
         )
         deleteDir(_FsName(str))
         when(self->isDir()
-            _error("rmdir" "cannot remove directory: %s" str)
+            _error("rmdir" "cannot remove directory: %s" str
+                ?errorClass 'ycException::OperationError)
         )
         t
     )
@@ -221,16 +228,16 @@ self->unlink = lambda((\@key missingOk "g")  ; -> t
     let((str)
         str = self->str()
         when(self->isDir() && !self->isSymlink()
-            _error("unlink" "is a directory: %s" str)
+            _error("unlink" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
         )
         if(self->exists() || self->isSymlink()
             deleteFile(_FsName(str))
             unless(missingOk
-                _error("unlink" "no such file: %s" str)
+                _error("unlink" "no such file: %s" str ?errorClass _MissingClass(self))
             )
         )
         when(self->exists() || self->isSymlink()
-            _error("unlink" "cannot remove: %s" str)
+            _error("unlink" "cannot remove: %s" str ?errorClass 'ycException::OperationError)
         )
         t
     )
@@ -256,15 +263,17 @@ self->rename = lambda((g_target "g")  ; -> Path
         src = p_src->str()
         dst = p_dst->str()
         unless(p_src->exists() || p_src->isSymlink()
-            _error("rename" "no such file: '%s'" src)
+            _error("rename" "no such file: '%s'" src ?errorClass 'ycException::PathNotFoundError)
         )
         unless(simplifyFilename(src) == simplifyFilename(dst)
             when(p_dst->isDir()
-                _error("rename" "cannot rename '%s' to '%s'" src dst)
+                _error("rename" "cannot rename '%s' to '%s'" src dst
+                    ?errorClass 'ycException::AlreadyExistsError)
             )
             system(lsprintf("mv -- %s %s" ShellQuote(src) ShellQuote(dst)))
             when(p_src->exists() || p_src->isSymlink() || !(p_dst->exists() || p_dst->isSymlink())
-                _error("rename" "cannot rename '%s' to '%s'" src dst)
+                _error("rename" "cannot rename '%s' to '%s'" src dst
+                    ?errorClass 'ycException::OperationError)
             )
         )
         p_o
@@ -280,11 +289,11 @@ self->touch = lambda(()  ; -> t
         p_target = self->expandUser()
         str = p_target->str()
         when(p_target->isDir()
-            _error("touch" "is a directory: %s" str)
+            _error("touch" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
         )
         rc = system(strcat("touch -- " ShellQuote(str)))
         unless(rc == 0 && p_target->exists()
-            _error("touch" "cannot touch: %s" str)
+            _error("touch" "cannot touch: %s" str ?errorClass 'ycException::OperationError)
         )
         t
     )
