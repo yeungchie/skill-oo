@@ -11,7 +11,7 @@ Cadence SKILL++ 的文件与字符串端口库：包装原生 port，提供方�
 - 读取方法保留行尾换行；`readLine` 在末尾返回 `nil`，`readAll` 在空内容上返回 `""`。
 - `write` 返回端口自身，可以链式调用；文件写入可能需要 `flush()` 或 `close()` 才落盘，字符串 writer 用 `text()` 取内容。
 - `fscanf` 的变量名以符号列表传入；`seek` / `tell` 基于原生定位接口，两个端口类的 `seek` 对越界目标都返回 `nil`。
-- `close` 幂等；关闭后的读写、格式化与定位都以 `error()` 中断。
+- `close` 幂等；关闭后的读写、格式化与定位抛出 `ycException::StateError`。
 - `StringPort` 的 writer 在 `close()` 时捕获文本，因此 `text()` 在 `ycWith` 退出后仍可读取。
 - `Port` 与 `StringPort` 是两个独立类，共享同一套端口方法协议；`StringPort` 内部组合一个 `Port`。
 - `port()` 返回原生 port，仅作逃生口；常规读写、格式化与定位不需要它。
@@ -67,7 +67,7 @@ ycIO::Open(
 
 **描述**
 
-打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径以 `error()` 中断；目标无法打开（含目录、缺失文件）时以 `ycIO::Error` 抛出。
+打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径抛出 `ycException::ArgumentError`；目标无法打开（含目录、缺失文件）时以 `ycIO::Error` 抛出。
 
 **参数**
 
@@ -84,11 +84,11 @@ ycIO::Open(
 | `"w"` | 创建或截断已有内容后写入 |
 | `"a"` | 创建或追加写入 |
 
-其他值以 `error()` 中断。
+其他值抛出 `ycException::ArgumentError`。
 
 **返回值**
 
-`ycIO::Port` — 新的端口包装；参数或状态错误以 `error()` 中断，IO 失败以 `ycIO::Error` 抛出。
+`ycIO::Port` — 新的端口包装；参数错误抛出 `ycException::ArgumentError`，状态错误抛出 `ycException::StateError`，IO 失败以 `ycIO::Error` 抛出。
 
 **例程**
 
@@ -126,7 +126,7 @@ ycIO::FromString(
 
 **返回值**
 
-`ycIO::StringPort` — 只读字符串端口；输入不是字符串时以 `error()` 中断。
+`ycIO::StringPort` — 只读字符串端口；输入不是字符串时抛出 `ycException::ArgumentError`。
 
 **例程**
 
@@ -185,7 +185,7 @@ p->readLine()
 => str / nil
 ```
 
-读取一行，保留行尾换行；到达文件末尾返回 `nil`。端口已关闭或不是读端口时以 `error()` 中断。
+读取一行，保留行尾换行；到达文件末尾返回 `nil`。端口已关闭或不是读端口时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -214,7 +214,7 @@ p->readAll()
 => str
 ```
 
-读取到文件末尾并拼接，保留换行；空文件返回空串。端口已关闭或不是读端口时以 `error()` 中断。
+读取到文件末尾并拼接，保留换行；空文件返回空串。端口已关闭或不是读端口时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -242,7 +242,7 @@ p->fscanf(
 => int / nil
 ```
 
-从文件读端口按格式读取。`l_vars` 是接收结果的变量名列表；结果写入调用方同名变量。返回成功读取的项数；格式不匹配返回 `0`；EOF 返回 `nil`。端口已关闭或不是读端口时以 `error()` 中断；`l_vars` 不是符号列表时以 `error()` 中断。
+从文件读端口按格式读取。`l_vars` 是接收结果的变量名列表；结果写入调用方同名变量。返回成功读取的项数；格式不匹配返回 `0`；EOF 返回 `nil`。端口已关闭或不是读端口时抛出 `ycException::StateError`；`l_vars` 不是符号列表时抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -282,7 +282,7 @@ p->write(
 => ycIO::Port
 ```
 
-向端口写入字符串并返回自身，便于链式调用。写入内容可能先进入缓冲，需要 `flush()` 或 `close()` 才落盘。`t_text` 非字符串、端口已关闭或不是写端口时以 `error()` 中断。
+向端口写入字符串并返回自身，便于链式调用。写入内容可能先进入缓冲，需要 `flush()` 或 `close()` 才落盘。`t_text` 非字符串、端口已关闭或不是写端口时抛出 `ycException::StateError`。
 
 **参数**
 
@@ -311,7 +311,7 @@ p->flush()
 => ycIO::Port
 ```
 
-把写入缓冲刷到文件，返回端口自身。只读端口上无操作；端口已关闭时以 `error()` 中断。
+把写入缓冲刷到文件，返回端口自身。只读端口上无操作；端口已关闭时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -336,7 +336,7 @@ p->seek(
 => t / nil
 ```
 
-移动文件端口位置。偏移按字节计；目标位置必须落在 `0` 到文件长度之间（含两端），否则返回 `nil` 且位置不变。读端口到达文件末尾后读取得到 EOF；写端口在定位前会先刷新缓冲，因此文件长度按已写入内容计算。端口已关闭时以 `error()` 中断；`?whence` 不是 `0/1/2` 时以 `error()` 中断。
+移动文件端口位置。偏移按字节计；目标位置必须落在 `0` 到文件长度之间（含两端），否则返回 `nil` 且位置不变。读端口到达文件末尾后读取得到 EOF；写端口在定位前会先刷新缓冲，因此文件长度按已写入内容计算。端口已关闭时抛出 `ycException::StateError`；`?whence` 不是 `0/1/2` 时抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -386,7 +386,7 @@ p->tell()
 => int
 ```
 
-返回当前字节偏移，对应原生 `fileTell`。端口已关闭时以 `error()` 中断。
+返回当前字节偏移，对应原生 `fileTell`。端口已关闭时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -494,7 +494,7 @@ sp->readLine()
 => str / nil
 ```
 
-读取一行，保留行尾换行；到达末尾返回 `nil`。只写端口或已关闭端口以 `error()` 中断。
+读取一行，保留行尾换行；到达末尾返回 `nil`。只写端口或已关闭端口抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -520,7 +520,7 @@ sp->readAll()
 => str
 ```
 
-读取到末尾并拼接，保留换行；空内容返回空串。只写端口或已关闭端口以 `error()` 中断。
+读取到末尾并拼接，保留换行；空内容返回空串。只写端口或已关闭端口抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -547,7 +547,7 @@ sp->fscanf(
 => int / nil
 ```
 
-从字符串读端口按格式读取。`l_vars` 是接收结果的变量名列表；结果写入调用方同名变量。返回成功读取的项数；格式不匹配返回 `0`；EOF 返回 `nil`。只写端口或已关闭端口以 `error()` 中断；`l_vars` 不是符号列表时以 `error()` 中断。
+从字符串读端口按格式读取。`l_vars` 是接收结果的变量名列表；结果写入调用方同名变量。返回成功读取的项数；格式不匹配返回 `0`；EOF 返回 `nil`。只写端口或已关闭端口抛出 `ycException::StateError`；`l_vars` 不是符号列表时抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -584,7 +584,7 @@ sp->write(
 => ycIO::StringPort
 ```
 
-向字符串 writer 写入内容并返回自身，便于链式调用。`t_text` 非字符串、端口已关闭或不是写端口时以 `error()` 中断。
+向字符串 writer 写入内容并返回自身，便于链式调用。`t_text` 非字符串、端口已关闭或不是写端口时抛出 `ycException::StateError`。
 
 **参数**
 
@@ -613,7 +613,7 @@ sp->flush()
 => ycIO::StringPort
 ```
 
-刷新字符串 writer 的写缓冲并返回自身；读端口上无操作。端口已关闭时以 `error()` 中断。
+刷新字符串 writer 的写缓冲并返回自身；读端口上无操作。端口已关闭时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -639,7 +639,7 @@ sp->seek(
 => t / nil
 ```
 
-移动字符串端口位置。读端口支持三种基准，并在每次 `seek` 时重建内部输入 port，因此 EOF 后可以重新读取；写端口支持三种基准，目标须落在 `0` 到已写内容长度之间（含两端），向前定位不会丢弃已写内容。端口已关闭时以 `error()` 中断；`?whence` 不是 `0/1/2` 时以 `error()` 中断。
+移动字符串端口位置。读端口支持三种基准，并在每次 `seek` 时重建内部输入 port，因此 EOF 后可以重新读取；写端口支持三种基准，目标须落在 `0` 到已写内容长度之间（含两端），向前定位不会丢弃已写内容。端口已关闭时抛出 `ycException::StateError`；`?whence` 不是 `0/1/2` 时抛出 `ycException::ArgumentError`。
 
 定位目标小于 `0` 或超出内容范围时返回 `nil` 且保持当前位置。
 
@@ -696,7 +696,7 @@ sp->tell()
 => int
 ```
 
-返回当前字节偏移。读端口在 EOF 时返回内容长度；写端口返回当前写入位置。端口已关闭时以 `error()` 中断。
+返回当前字节偏移。读端口在 EOF 时返回内容长度；写端口返回当前写入位置。端口已关闭时抛出 `ycException::StateError`。
 
 **返回值**
 
@@ -726,7 +726,7 @@ sp->text()
 => str
 ```
 
-返回字符串 writer 写入的内容。端口打开时返回当前内容；`close()` 后返回关闭时捕获的内容。读端口以 `error()` 中断。
+返回字符串 writer 写入的内容。端口打开时返回当前内容；`close()` 后返回关闭时捕获的内容。读端口抛出 `ycException::NotSupportedError`。
 
 **返回值**
 
@@ -828,7 +828,7 @@ w->close()
 - `seek` / `tell`：原生定位失败。
 - `readLine` / `readAll` / `write` / `flush`：底层读写失败。
 
-参数类型、空路径、非法模式、非法 `?whence`、已关闭端口、非读/写端口等调用方式或状态错误仍以原生 `error()` 中断。
+参数类型、空路径、非法模式、非法 `?whence` 抛出 `ycException::ArgumentError`；已关闭端口、非读/写端口抛出 `ycException::StateError`。
 
 ```lisp
 ycTry(

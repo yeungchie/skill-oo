@@ -41,13 +41,13 @@ ycCodec::Type(t_name)
 
 **描述**
 
-构造哨兵对象（`true`/`false`/`null` 与缺键标记 `missing` 的库内表示）：`t_name` 接受任意大小写，返回规范名对应的**唯一实例**——相同参数总是同一对象，可直接用 `==` 比较。规范名随实例显示为 `"True"`、`"False"`、`"Null"`、`"Missing"`；显示串由 `printself` 生成，可直接重新求值得到同一实例。哨兵只能经本构造器创建，绕过构造器会以 `error()` 中断。
+构造哨兵对象（`true`/`false`/`null` 与缺键标记 `missing` 的库内表示）：`t_name` 接受任意大小写，返回规范名对应的**唯一实例**——相同参数总是同一对象，可直接用 `==` 比较。规范名随实例显示为 `"True"`、`"False"`、`"Null"`、`"Missing"`；显示串由 `printself` 生成，可直接重新求值得到同一实例。哨兵只能经本构造器创建，绕过构造器会抛出 `ycException::ArgumentError`。
 
 **参数**
 
 | 名称 | 类型 | 说明 |
 | --- | --- | --- |
-| t_name | str | `"true"`、`"false"`、`"null"` 或 `"missing"`（任意大小写）；其他值以 `error()` 中断 |
+| t_name | str | `"true"`、`"false"`、`"null"` 或 `"missing"`（任意大小写）；其他值抛出 `ycException::ArgumentError` |
 
 **返回值**
 
@@ -111,7 +111,7 @@ ycCodec::Null->toSkill()                       ; => 'unbound
 
 ### ycCodec::Missing <sub>`constant`</sub>
 
-容器缺键的缺省标记（`Type` 唯一实例）：解码出的 table 以它为缺省值；编码时作为值出现即以 `error()` 中断。
+容器缺键的缺省标记（`Type` 唯一实例）：解码出的 table 以它为缺省值；编码时作为值出现即抛出对应格式的 `EncodeError`。
 
 ### ycCodec::DecodeError <sub>`function`</sub> <sub>`class`</sub>
 
