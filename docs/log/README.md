@@ -13,6 +13,7 @@ Cadence SKILL++ 的分级日志库：按级别过滤，同时写 CIW 与控制�
 - 时间戳默认 `[%F %T]`（形如 `[2026-11-14 21:32:47]`），可用 `?timeFormat` 传模板自定义；`?timeFormat nil` 关闭。
 - 时间戳依赖 `ycDateTime`：默认模板要求 `ycDateTime` 已加载，未加载时构造器抛出类型化的 `ycException` 错误；`?timeFormat nil` 可完全避开该依赖。
 - 构造器错误以 `ycLog::Logger:` 开头，方法错误以 `ycLog::Logger-><方法>:` 开头。级别方法（`debug`/`info`/`warn`/`error`/`log`）带可变参数，格式串类型错误由方法报告，额外参数交给格式化处理；普通方法（如 `setLevel`）的参数类型错误由参数绑定报告 `argument #N ...`。
+- 错误类：`ycLog::IOError` 继承 `ycException::IOError`。
 
 ## 快速上手
 

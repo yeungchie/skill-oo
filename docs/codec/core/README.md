@@ -12,6 +12,7 @@ Cadence SKILL++ 编解码库共享的哨兵类型库：统一表示 `true`、`fa
 + `->toSkill()` 转为 SKILL 原生值，转换有损：`False` 与空容器同域，`Null` 与 `Missing` 同域。
 + 构造器接受大小写不敏感的四名：`"true"`、`"false"`、`"null"`、`"missing"`。
 + 例程中 `; =>` 表示返回值。
++ 错误类：`ycCodec::DecodeError` 继承 `ycException::DecodeError`；`ycCodec::EncodeError` 继承 `ycException::EncodeError`。
 
 ## 快速上手
 

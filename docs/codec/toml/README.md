@@ -13,6 +13,7 @@ Cadence SKILL++ 的 TOML 1.0 编解码库。
 + 整数按 32 位 fixnum 范围校验，越界抛出类型化的 `ycException` 错误；浮点支持 `inf` / `nan`。
 + 解码 `nil` 表示空数组；编码 `nil` 输出 `[]`。表数组解码为 table 列表。
 + 输入与输出字符串必须是合法 UTF-8；解码剥离开头 BOM，接受 LF / CRLF / CR 行尾；语法错误通常带行列号。
++ 错误类：`ycToml::DecodeError` 继承 `ycCodec::DecodeError`；`ycToml::EncodeError` 继承 `ycCodec::EncodeError`。
 
 ## 快速上手
 

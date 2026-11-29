@@ -13,6 +13,7 @@ Cadence SKILL++ 的 YAML 1.2 编解码库：块式与流式集合、块标量、
 + 哨兵对象由 `ycCodec` 命名空间统一提供，各编解码库共用同一组实例；类型与转换规则见 [ycCodec](../core/README.md)。
 + 支持块映射/序列、流式映射/序列、单双引号标量、字面/折叠块标量、注释、文档标记、锚点别名、`<<` 合并键与核心标签。
 + 不支持复杂映射键（`?` 形式）、自定义标签与跨行流式集合；这些输入抛出类型化的 `ycException` 错误。`%YAML` 指令会被跳过，不做版本校验。
++ 错误类：`ycYaml::DecodeError` 继承 `ycCodec::DecodeError`；`ycYaml::EncodeError` 继承 `ycCodec::EncodeError`。
 + 例程中 `; =>` 表示返回值；字符串输出中的 `\n` 是转义表示。
 
 ## 快速上手

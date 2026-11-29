@@ -9,6 +9,7 @@ Cadence SKILL++ 的路径处理库：纯路径操作与文件系统操作。
 + 方法名采用小驼峰命名（如 `withSuffix`、`relativeTo`、`expandUser`）。
 + 纯路径操作按词法解析，不访问磁盘；`..` 部件保留不折叠，仅 `resolve()` 规范化。
 + 拼 shell 命令时用 `ycPathLib::ShellQuote` 包住路径与参数，空格与 `;` `|` `&` `>` 等字符不会被解释。
++ 错误类：`ycPathLib::IOError` 继承 `ycException::IOError`。
 + 例程中 `; =>` 表示返回值，`(...)` 为省略的输出、括注「示例值」「本地时间字符串」者为示意；`Path` 返回值常缩写为字符串形式，`$PWD` 与 `$HOME` 分别表示当前工作目录与 HOME 环境变量。类型标记沿用源码中的轻量类型词表（`str`/`int`/`list[T]`/`A | nil` 等）。
 
 ## 快速上手

@@ -13,6 +13,7 @@ Cadence SKILL++ 的 CSV/TSV 编解码库：RFC 4180 风格字段规则与带可�
 + 空行解码为含一个空字段的记录；有表头时短行缺位为 `ycCodec::Missing`（见 [ycCodec](../core/README.md)），超长行抛出类型化的 `ycException` 错误。
 + 只处理内存文本；文件读写请配合 pathlib 的 `readText()` / `writeText()`。
 + `Table->render()` / `Table->print()` 可渲染美化表格；依赖 `ycTabulate`，`?maxColWidth` 折行由 `ycTextwrap` 提供。
++ 错误类：`ycCsv::DecodeError` 继承 `ycCodec::DecodeError`；`ycCsv::EncodeError` 继承 `ycCodec::EncodeError`。
 
 ## 快速上手
 
