@@ -130,14 +130,14 @@ _AssertError(lambda(() ycJson::Encode(1 ?maxDepth "x"))  "encode: maxDepth type 
 let((v item)
     v = ycJson::Decode("{\"a\":[1,2.5,true,false,null,\"x\\u4e2d\"],\"b\":{}}")
     item = ycJson::Encode(v)
-    _AssertDumpEq(ycJson::Decode(item) v  "encode: dump/parse roundtrip composite")
+    _AssertJsonDumpEq(ycJson::Decode(item) v  "encode: dump/parse roundtrip composite")
 )
 
 _Assert(ycJson::Encode(ycCodec::True) == "true"  "encode: True -> true")
 _Assert(ycJson::Encode("x" ?format "jsonc") == "\"x\""  "encode: jsonc format behaves as json")
 _Assert(ycJson::Encode(list(1) ?format "jsonl") == "1\n"  "encode: jsonl format dispatch")
 _Assert(ycJson::Encode(list(list(1 2)) ?format "jsonl" ?indent 2) == strcat("[1,2]" intToChar(10))  "encode: jsonl ignores indent")
-_AssertDumpEq(ycJson::Decode(ycJson::Encode(list(list(1 2)) ?format "jsonl" ?indent 2) ?format "jsonl") list(list(1 2))  "encode: jsonl indent roundtrip")
+_AssertJsonDumpEq(ycJson::Decode(ycJson::Encode(list(list(1 2)) ?format "jsonl" ?indent 2) ?format "jsonl") list(list(1 2))  "encode: jsonl indent roundtrip")
 _AssertErrorMsg(lambda(() ycJson::Encode(1 ?format "xml")) "unknown format"  "encode: unknown format errors")
 _TestChildDone = t
 

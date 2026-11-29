@@ -1,4 +1,4 @@
-procedure(_Table()  ; -> table
+procedure(_TomlTable()  ; -> table
     makeTable("ycTomlTest" ycCodec::Missing)
 )
 

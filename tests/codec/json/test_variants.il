@@ -3,13 +3,13 @@ _Assert(let((t_v) t_v = ycJson::Decode("{ // c\n \"a\": 1 }" ?format "jsonc") t_
 _Assert(ycJson::Decode("1 // c" ?format "jsonc") == 1  "jsonc: comment after scalar")
 _Assert(ycJson::Decode("// c\n1" ?format "jsonc") == 1  "jsonc: leading line comment")
 _Assert(ycJson::Decode("/* c */ 1" ?format "jsonc") == 1  "jsonc: leading block comment")
-_AssertDumpEq(ycJson::Decode("[1, /* c */ 2]" ?format "jsonc") list(1 2)  "jsonc: block comment inside array")
+_AssertJsonDumpEq(ycJson::Decode("[1, /* c */ 2]" ?format "jsonc") list(1 2)  "jsonc: block comment inside array")
 _Assert(let((t_v) t_v = ycJson::Decode("{ \"a\" /* c */ : /* c */ 1 }" ?format "jsonc") t_v["a"] == 1)  "jsonc: comments between tokens")
 _Assert(ycJson::Decode("\"a//b\"" ?format "jsonc") == "a//b"  "jsonc: comment marker inside string")
 _Assert(ycJson::Decode("[] // c" ?format "jsonc") == nil  "jsonc: comment after empty array")
 
 ; --- jsonc：尾逗号 ---
-_AssertDumpEq(ycJson::Decode("[1,2,]" ?format "jsonc") list(1 2)  "jsonc: trailing comma array")
+_AssertJsonDumpEq(ycJson::Decode("[1,2,]" ?format "jsonc") list(1 2)  "jsonc: trailing comma array")
 _Assert(let((t_v) t_v = ycJson::Decode("{\"a\":1,}" ?format "jsonc") t_v["a"] == 1)  "jsonc: trailing comma object")
 _AssertError(lambda(() ycJson::Decode("[1,,]" ?format "jsonc"))  "jsonc: still rejects double comma")
 _AssertError(lambda(() ycJson::Decode("[,]" ?format "jsonc"))  "jsonc: rejects leading comma")
@@ -46,7 +46,7 @@ let((v v2)
     v2 = car(v)
     _Assert(length(v) == 2  "jsonl: mixed line count")
     _Assert(v2["a"] == 1  "jsonl: object line")
-    _AssertDumpEq(cadr(v) list(1 2)  "jsonl: array line")
+    _AssertJsonDumpEq(cadr(v) list(1 2)  "jsonl: array line")
 )
 let((v)
     v = ycJson::Decode("null\nfalse\ntrue\n" ?format "jsonl")
@@ -87,7 +87,7 @@ _AssertError(lambda(() ycJson::Encode(5 ?format "jsonl"))  "jsonl: non-list erro
 let((v item)
     v = list(1 ycJson::Decode("{\"b\":[1],\"a\":2}") 1.5 "x" ycCodec::Null)
     item = ycJson::Encode(v ?format "jsonl")
-    _AssertDumpEq(ycJson::Decode(item ?format "jsonl") v  "jsonl: dump/parse roundtrip")
+    _AssertJsonDumpEq(ycJson::Decode(item ?format "jsonl") v  "jsonl: dump/parse roundtrip")
 )
 
 _TestChildDone = t

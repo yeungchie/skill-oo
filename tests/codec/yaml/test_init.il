@@ -2,7 +2,7 @@ procedure(_Dump(g_v "g")  ; -> str
     ycYaml::Encode(g_v ?flow t ?sortKeys t ?finalNewline nil)
 )
 
-procedure(_AssertDumpEq(g_a g_b t_msg "ggt")  ; -> t | nil
+procedure(_AssertYamlDumpEq(g_a g_b t_msg "ggt")  ; -> t | nil
     let(((a nil) (b nil) (ok nil) (perf nil))
         perf = measureTime(
             a = _Dump(g_a)

@@ -1,4 +1,4 @@
-procedure(_AssertDumpEq(g_actual g_expected t_msg "ggt")  ; -> t | nil（经 encode 规范化串比较结构）
+procedure(_AssertJsonDumpEq(g_actual g_expected t_msg "ggt")  ; -> t | nil（经 encode 规范化串比较结构）
     let(((a nil) (b nil) (ok nil) (perf nil))
         perf = measureTime(
             a = ycJson::Encode(g_actual ?sortKeys t)

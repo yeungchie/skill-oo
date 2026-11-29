@@ -160,12 +160,12 @@ _AssertError(lambda(() ycYaml::Encode(list(list(list(1))) ?maxDepth 1))  "encode
 let((v item)
     v = ycYaml::Decode("a:\n  - 1\n  - 2.5\n  - true\n  - null\n  - \"x\"\nb:\n  c: d\n")
     item = ycYaml::Encode(v ?sortKeys t)
-    _AssertDumpEq(ycYaml::Decode(item) v  "encode: roundtrip composite")
+    _AssertYamlDumpEq(ycYaml::Decode(item) v  "encode: roundtrip composite")
 )
 let((v item)
     v = ycYaml::Decode("- a\n- b: 1\n  c: [2, 3]\n", ?maxDepth 100)
     item = ycYaml::Encode(v ?sortKeys t)
-    _AssertDumpEq(ycYaml::Decode(item) v  "encode: roundtrip nested")
+    _AssertYamlDumpEq(ycYaml::Decode(item) v  "encode: roundtrip nested")
 )
 _TestChildDone = t
 
