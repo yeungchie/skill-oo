@@ -220,7 +220,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ;   已关闭或 ?whence 非法时 error() 中断
         _CheckStringPort(self "seek" nil)
         unless(whence == 0 || whence == 1 || whence == 2
-            _PortError(self "seek" "?whence must be 0, 1 or 2")
+            _PortError(self "seek" "?whence must be 0, 1 or 2" ?errorClass 'ycException::ArgumentError)
         )
         if(self->_data->mode == "r"
         then
@@ -300,7 +300,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; **返回**
         ;   (str) - 写入内容；非写端口时 error() 中断
         unless(self->_data->mode == "w"
-            _PortError(self "text" "text() is only available on a string writer")
+            _PortError(self "text" "text() is only available on a string writer" ?errorClass 'ycException::NotSupportedError)
         )
         if(self->_data->port->isClosed()
             self->_data->value

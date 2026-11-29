@@ -56,6 +56,8 @@ let((p2)
     p2->close()
     _AssertErrorMsg(lambda(() p2->readLine())  "port is closed"
         "readLine: closed port errors")
+    _AssertErrorClass(lambda(() p2->readLine()) 'ycException::StateError
+        "readLine: closed port is StateError")
     _AssertErrorMsg(lambda(() p2->readAll())  "port is closed"
         "readAll: closed port errors")
     _AssertErrorMsg(lambda(() p2->write("x"))  "port is closed"
@@ -179,6 +181,8 @@ let((p2 a b c)
 ; --- errors ---
 _AssertErrorMsg(lambda(() ycIO::Open(_IOTmp("x.txt") ?mode "b"))  "invalid mode"
     "open: invalid mode errors")
+_AssertErrorClass(lambda(() ycIO::Open(_IOTmp("x.txt") ?mode "b")) 'ycException::ArgumentError
+    "open: invalid mode is ArgumentError")
 _AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("missing.txt")))  'ycIO::Error "cannot open"
     "open: missing file is typed as IO error")
 _AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("")))  'ycIO::Error "is a directory"

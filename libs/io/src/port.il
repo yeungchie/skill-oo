@@ -108,14 +108,14 @@ procedure(_ErrText(g_err "g")  ; -> str
 )
 
 
-procedure(_PortError(g_obj t_method t_format \@key (errorClass nil) \@rest l_args "gttgg")  ; -> never
+procedure(_PortError(g_obj t_method t_format \@key (errorClass 'ycException::StateError) \@rest l_args "gttgg")  ; -> never
     ; 按 Port/StringPort 方法上下文报错。
     ;
     ; **参数**
     ;   g_obj     (Port|StringPort) - 端口对象
     ;   t_method  (str) - 方法名
     ;   t_format  (str) - 消息格式
-    ;   ?errorClass (sym|nil) - 错误类；nil 表示保持原生 error()，默认 nil
+    ;   ?errorClass (sym) - 错误类；默认 ycException::StateError
     ;   l_args    (list) - 格式参数
     ;
     ; **返回**
@@ -123,12 +123,7 @@ procedure(_PortError(g_obj t_method t_format \@key (errorClass nil) \@rest l_arg
     let((msg)
         msg = lsprintf("%A->%s: %s" className(g_obj) t_method
             apply('lsprintf t_format l_args))
-        if(errorClass
-        then
-            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
-        else
-            error("%s" msg)
-        )
+        ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
     )
 )
 
@@ -145,15 +140,15 @@ procedure(_Fscanf(g_obj g_port t_format l_vars "ggtl")  ; -> int | nil
     ; **返回**
     ;   (int|nil) - 成功读取的项数；EOF 返回 nil
     unless(portp(g_port)
-        _PortError(g_obj "fscanf" "not a native port")
+        _PortError(g_obj "fscanf" "not a native port" ?errorClass 'ycException::NotSupportedError)
     )
     when(l_vars
         unless(listp(l_vars)
-            _PortError(g_obj "fscanf" "?l_vars must be a list of symbols")
+            _PortError(g_obj "fscanf" "?l_vars must be a list of symbols" ?errorClass 'ycException::ArgumentError)
         )
         foreach(var l_vars
             unless(symbolp(var)
-                _PortError(g_obj "fscanf"
+                _PortError(g_obj "fscanf" ?errorClass 'ycException::ArgumentError
                     "?l_vars element must be a symbol, got %A" var)
             )
         )
@@ -184,10 +179,10 @@ procedure(_Seek(g_obj g_port x_offset x_whence "ggxx")  ; -> t | nil
     ; **返回**
     ;   (t|nil) - 原生 fileSeek 的返回值
     unless(portp(g_port)
-        _PortError(g_obj "seek" "not a native port")
+        _PortError(g_obj "seek" "not a native port" ?errorClass 'ycException::NotSupportedError)
     )
     unless(x_whence == 0 || x_whence == 1 || x_whence == 2
-        _PortError(g_obj "seek" "?whence must be 0, 1 or 2")
+        _PortError(g_obj "seek" "?whence must be 0, 1 or 2" ?errorClass 'ycException::ArgumentError)
     )
     let((res)
         res = errset(fileSeek(g_port x_offset x_whence) nil)
@@ -210,7 +205,7 @@ procedure(_Tell(g_obj g_port "gg")  ; -> int
     ; **返回**
     ;   (int) - 当前字节偏移
     unless(portp(g_port)
-        _PortError(g_obj "tell" "not a native port")
+        _PortError(g_obj "tell" "not a native port" ?errorClass 'ycException::NotSupportedError)
     )
     let((res)
         res = errset(fileTell(g_port) nil)
@@ -238,12 +233,12 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (str|nil) - 一行文本；已关闭时 error() 中断
         when(self->_data->closed
-            error("%A->readLine: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->readLine: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         unless(self->_data->mode == "r"
-            error("%A->readLine: port is not readable: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->readLine: port is not readable: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         let((line ok)
             ok = errset(gets(line self->_data->port) nil)
@@ -261,12 +256,12 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (str) - 文件剩余内容的拼接；已关闭时 error() 中断
         when(self->_data->closed
-            error("%A->readAll: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->readAll: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         unless(self->_data->mode == "r"
-            error("%A->readAll: port is not readable: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->readAll: port is not readable: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         let((line lines ok)
             ok = errset(
@@ -295,12 +290,12 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (Port) - self；已关闭时 error() 中断
         when(self->_data->closed
-            error("%A->write: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->write: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         when(self->_data->mode == "r"
-            error("%A->write: port is not writable: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->write: port is not writable: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         unless(errset(fprintf(self->_data->port "%s" t_text) nil)
             _PortError(self "write" "%s" _ErrText(errset.errset)
@@ -319,12 +314,12 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (int|nil) - 成功读取的项数；EOF 返回 nil；已关闭或非读端口时 error() 中断
         when(self->_data->closed
-            error("%A->fscanf: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->fscanf: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         unless(self->_data->mode == "r"
-            error("%A->fscanf: port is not readable: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->fscanf: port is not readable: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         _Fscanf(self self->_data->port t_format l_vars)
     )
@@ -335,7 +330,8 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (Port) - self；已关闭时 error() 中断
         when(self->_data->closed
-            error("%A->flush: port is closed: %s" className(self) self->_data->path)
+            ycException:::StateError("%A->flush: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         when(self->_data->mode != "r" && self->_data->port
             unless(errset(drain(self->_data->port) nil)
@@ -357,11 +353,11 @@ procedure(_InstallPort(self "g")  ; -> t
         ;   (t|nil) - 成功为 t；目标小于 0 或超出文件长度时为 nil；
         ;   已关闭或 ?whence 非法时 error() 中断
         when(self->_data->closed
-            error("%A->seek: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->seek: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         unless(whence == 0 || whence == 1 || whence == 2
-            _PortError(self "seek" "?whence must be 0, 1 or 2")
+            _PortError(self "seek" "?whence must be 0, 1 or 2" ?errorClass 'ycException::ArgumentError)
         )
         let((cur end target)
             when(self->_data->mode != "r"
@@ -391,8 +387,8 @@ procedure(_InstallPort(self "g")  ; -> t
         ; **返回**
         ;   (int) - 当前偏移；已关闭时 error() 中断
         when(self->_data->closed
-            error("%A->tell: port is closed: %s"
-                className(self) self->_data->path)
+            ycException:::StateError("%A->tell: port is closed: %s"
+                className(self) self->_data->path)->raise(?context nil)
         )
         _Tell(self self->_data->port)
     )
@@ -448,10 +444,10 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
     ;   (Port) - 新的端口包装；非法模式、打开失败时 error() 中断
     let((port2 name)
         unless(mode == "r" || mode == "w" || mode == "a"
-            error("ycIO::Open: invalid mode: '%s'" mode)
+            ycException:::ArgumentError("ycIO::Open: invalid mode: '%s'" mode)->raise(?context nil)
         )
         when(t_path == ""
-            error("ycIO::Open: empty path")
+            ycException:::ArgumentError("ycIO::Open: empty path")->raise(?context nil)
         )
         name = _PortName(t_path)
         when(mode == "r"
