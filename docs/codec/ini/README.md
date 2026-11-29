@@ -12,8 +12,6 @@ Cadence SKILL++ 的 INI 配置编解码库：把行式配置文本读成 table�
 - 解码得到的值一律是字符串，包括空值；键和值两侧空白会被去掉，值内部空白、引号与反斜杠原样保留，不做转义或类型推断。
 - 支持 UTF-8 BOM 与 LF、CRLF、CR 行尾；按字节处理，非 ASCII 字符原样保留。
 - 编码时根标量键先输出，段按需在其后输出，段与段之间空一行（根标量键与第一个段之间同样空行）；不可表示的值、非法键名抛出类型化的 `ycException` 错误。
-- 错误类：`ycIni::DecodeError` 继承 `ycCodec::DecodeError`；`ycIni::EncodeError` 继承 `ycCodec::EncodeError`。
-
 ## 快速上手
 
 `cfg_text` 的值如下所示：
@@ -196,6 +194,16 @@ ycIni::Encode("not a table")
 ```
 
 ## 错误类
+
+错误类继承关系：
+
+```text
+ycCodec::DecodeError
+└── ycIni::DecodeError
+
+ycCodec::EncodeError
+└── ycIni::EncodeError
+```
 
 `ycIni::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 INI 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 

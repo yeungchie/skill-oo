@@ -15,7 +15,6 @@ Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按�
 + 输出缓冲依赖 `ycQueue`；未加载时构造任务会抛出类型化的 `ycException` 错误并提示 `ycQueue is not loaded`。
 + `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时抛出类型化的 `ycException` 错误并提示 `ycString is not loaded`。
 + `send()` 写入的数据直接送达子进程标准输入、不经 shell。
-+ 错误类：`ycSubProcess::Error` 继承 `ycException::Error`；`ycSubProcess::TimeoutError`、`ycSubProcess::ProcessError` 继承 `ycSubProcess::Error`。
 + 例程中 `; =>` 表示返回值，括注「示例值」者为示意。
 
 ## 快速上手
@@ -1008,6 +1007,15 @@ aj->elapsed()->humanReadable()
 ```
 
 ## 错误类
+
+错误类继承关系：
+
+```text
+ycException::Error
+└── ycSubProcess::Error
+    ├── ycSubProcess::TimeoutError
+    └── ycSubProcess::ProcessError
+```
 
 - `ycSubProcess::TimeoutError`：`Run` / `RunWithRead` 在 `?timeout` 内未等到进程结束。
 - `ycSubProcess::ProcessError`：`await(?check t)` 遇到非零退出码，或进程结束但退出码不可用。

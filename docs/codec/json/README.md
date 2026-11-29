@@ -10,7 +10,6 @@ Cadence SKILL++ 的 JSON 家族编解码库：JSON、放宽 JSON（jsonc）与 J
 + 编码入口：`Encode()`；`?format` 选 `"json"`/`"jsonc"`（单值）或 `"jsonl"`（值列表逐行）。
 + 函数均在 `ycJson` 命名空间下，以 `ycJson::` 前缀调用。
 + `true`、`false` 与 `null` 不坍缩为 `t`/`nil`，分别解码为哨兵对象 `ycCodec::True`、`ycCodec::False` 与 `ycCodec::Null`（均为 `ycCodec::Type` 唯一实例，所有编解码库共用同一组对象，可用 `->toSkill()` 显式转为 SKILL 原生值）；`nil` 仅表示空数组；哨兵类型见 [ycCodec](../core/README.md)。
-+ 错误类：`ycJson::DecodeError` 继承 `ycCodec::DecodeError`；`ycJson::EncodeError` 继承 `ycCodec::EncodeError`。
 + 例程中 `; =>` 表示返回值；`(...)` 为省略的输出或示意值。
 
 ## 快速上手
@@ -224,6 +223,16 @@ ycJson::Encode(list(ycCodec::Null) ?format "jsonl")
 ```
 
 ## 错误类
+
+错误类继承关系：
+
+```text
+ycCodec::DecodeError
+└── ycJson::DecodeError
+
+ycCodec::EncodeError
+└── ycJson::EncodeError
+```
 
 `ycJson::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 JSON / JSONC / JSONL 的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 

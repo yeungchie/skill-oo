@@ -16,8 +16,6 @@ Cadence SKILL++ 的文件与字符串端口库：包装原生 port，提供方�
 - `Port` 与 `StringPort` 是两个独立类，共享同一套端口方法协议；`StringPort` 内部组合一个 `Port`。
 - `port()` 返回原生 port，仅作逃生口；常规读写、格式化与定位不需要它。
 - 只包装文件与字符串 port，不涉及标准输入输出与管道。
-- 错误类：`ycIO::Error` 继承 `ycException::IOError`。
-
 ## 快速上手
 
 ```lisp
@@ -821,6 +819,13 @@ w->close()
 ```
 
 ## 错误类
+
+错误类继承关系：
+
+```text
+ycException::IOError
+└── ycIO::Error
+```
 
 `ycIO::Error` 继承 `ycException::IOError`，覆盖文件打开与真实的读写/定位失败：
 

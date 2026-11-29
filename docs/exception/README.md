@@ -16,28 +16,6 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
 - `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
-错误类继承关系如下：
-
-```text
-ycException::Error
-├── IOError
-├── ArgumentError
-│   ├── TypeError
-│   └── ValueError
-│       ├── RangeError
-│       ├── ParseError
-│       │   └── DecodeError
-│       └── EncodeError
-├── StateError
-│   └── DependencyError
-├── NotSupportedError
-├── InternalError
-├── NativeError
-└── ControlError
-```
-
-各模块自定义错误类见对应模块 README。
-
 ## 快速上手
 
 ```lisp
@@ -871,6 +849,62 @@ d = makeTable("myDetails")
 d['code] = 7
 MyError("bad" ?details d)->details()['code]
 ; => 7
+```
+
+## 错误类
+
+### 内置错误类
+
+```text
+ycException::Error
+├── IOError
+├── ArgumentError
+│   ├── TypeError
+│   └── ValueError
+│       ├── RangeError
+│       ├── ParseError
+│       │   └── DecodeError
+│       └── EncodeError
+├── StateError
+│   └── DependencyError
+├── NotSupportedError
+├── InternalError
+├── NativeError
+└── ControlError
+```
+
+### 模块扩展
+
+```text
+ycException::DecodeError
+└── ycCodec::DecodeError
+    ├── ycJson::DecodeError
+    ├── ycYaml::DecodeError
+    ├── ycCsv::DecodeError
+    ├── ycToml::DecodeError
+    └── ycIni::DecodeError
+
+ycException::EncodeError
+└── ycCodec::EncodeError
+    ├── ycJson::EncodeError
+    ├── ycYaml::EncodeError
+    ├── ycCsv::EncodeError
+    ├── ycToml::EncodeError
+    └── ycIni::EncodeError
+
+ycException::IOError
+├── ycIO::Error
+├── ycPathLib::IOError
+└── ycLog::IOError
+
+ycException::Error
+├── ycSQLite::Error
+│   ├── ycSQLite::BusyError
+│   ├── ycSQLite::ConstraintError
+│   └── ycSQLite::SessionError
+└── ycSubProcess::Error
+    ├── ycSubProcess::TimeoutError
+    └── ycSubProcess::ProcessError
 ```
 
 ## 错误类扩展
