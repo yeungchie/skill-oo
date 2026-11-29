@@ -270,6 +270,24 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
     )
 
     ycTry(
+        car(1)
+        ?except(e)
+            _Assert(and(
+                    classp(e 'ycException::TypeError)
+                    index(e->message() "argument")
+                    e->source() == nil
+                )
+                "try: native argument error maps to TypeError")
+    )
+
+    ycTry(
+        abs("x")
+        ?except(e)
+            _Assert(classp(e 'ycException::NativeError)
+                "try: non-argument native error stays NativeError")
+    )
+
+    ycTry(
         throw('exc_foreign 1)
         ?except(e)
             _Assert(classp(e 'ycException::ControlError)  "try: foreign throw class")

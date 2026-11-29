@@ -296,7 +296,7 @@ db->transaction(g_body)
 => any
 ```
 
-在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛错时回滚并重新抛出错误：`ycSQLite::Error` 子类保留原类别与消息，原生 `error()` 包装为 `ycException::NativeError`；嵌套调用使用保存点。
+在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛错时回滚并重新抛出错误：`ycSQLite::Error` 子类保留原类别与消息，参数类原生 `error()` 包装为 `ycException::TypeError`，其余原生 `error()` 包装为 `ycException::NativeError`；嵌套调用使用保存点。
 
 ```lisp
 db = ycSQLite::Open(":memory:")

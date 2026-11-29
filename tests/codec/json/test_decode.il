@@ -165,7 +165,10 @@ _AssertErrorMsg(lambda(() ycJson::Decode("01")) "column 2"  "decode: leading zer
 _AssertError(lambda(() ycJson::Decode(5))  "decode: rejects non-string input")
 _AssertErrorClass(lambda(() ycJson::Decode("1" ?format "xml")) 'ycException::ArgumentError
     "decode: unknown format is ArgumentError")
-_AssertError(lambda(() ycJson::Decode(nil))  "decode: rejects nil input")
+_AssertErrorClass(lambda(() ycJson::Decode(nil)) 'ycException::TypeError
+    "decode: rejects nil input as TypeError")
+_AssertErrorClass(lambda(() ycJson::Decode("1" ?format 5)) 'ycException::TypeError
+    "decode: non-string format is TypeError")
 
 _Assert(ycJson::Decode("1 // c" ?format "jsonc") == 1  "decode: jsonc format dispatch")
 _AssertErrorMsg(lambda(() ycJson::Decode("1" ?format "xml")) "unknown format"  "decode: unknown format errors")

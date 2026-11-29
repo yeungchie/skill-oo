@@ -274,7 +274,7 @@ ycTry(
 ; => "encode error"
 ```
 
-入参类型、`?maxDepth`、`?format` 等调用方式错误抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
+入参类型错误抛出 `ycException::TypeError`；`?maxDepth`、`?format` 等调用方式错误抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
 
 ## 边界说明
 

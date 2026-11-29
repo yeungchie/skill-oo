@@ -589,7 +589,7 @@ classp(ycCsv::EncodeError("x") 'ycCodec::EncodeError)
 ; => t
 ```
 
-入参类型、`?format`、`?delimiter`、`?header` 等调用方式错误抛出 `ycException::ArgumentError`。
+入参类型错误抛出 `ycException::TypeError`；`?format`、`?delimiter`、`?header` 等调用方式错误抛出 `ycException::ArgumentError`。
 
 ## 边界与限制
 

@@ -558,10 +558,11 @@ procedure(_AutoContext()  ; -> str | nil
 ; ---------- native mapping ----------
 
 procedure(_ErrorFromInfo(g_info)  ; -> Error
-    ; 把 errset.errset 信息包装为 NativeError 或 ControlError。
+    ; 把 errset.errset 信息包装为 TypeError、NativeError 或 ControlError。
     ;
-    ; errset.errset 不提供原始调用函数，自动包装时 source 固定为 nil；
-    ; 边界类别由 NativeError / ControlError 类本身表达。
+    ; 原生参数错误（消息含 argument 关键字）归类为 TypeError；其余原生
+    ; 错误为 NativeError，外来 throw 为 ControlError。errset.errset 不提供
+    ; 原始调用函数，自动包装时 source 固定为 nil。
     ;
     ; **参数**
     ;   g_info  (list|nil) - errset.errset 的内容
@@ -591,7 +592,18 @@ procedure(_ErrorFromInfo(g_info)  ; -> Error
             message = "unknown error"
         )
         return(New(
-            if(kind == "throw" 'ControlError 'NativeError)
+            if(kind == "throw"
+            then
+                'ControlError
+            else
+                ; 只对本来会归为 NativeError 的原生错误按 argument 关键字细分。
+                if(pcreMatchp("(?i)(^|[^A-Za-z])argument([^A-Za-z]|$)" message)
+                then
+                    'TypeError
+                else
+                    'NativeError
+                )
+            )
             message
             nil
             nil

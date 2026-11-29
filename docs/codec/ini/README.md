@@ -226,6 +226,6 @@ ycTry(
 ; => "encode error"
 ```
 
-入参类型、`?delimiter`、`?duplicates` 等调用方式错误抛出 `ycException::ArgumentError`。
+入参类型错误抛出 `ycException::TypeError`；`?delimiter`、`?duplicates` 等调用方式错误抛出 `ycException::ArgumentError`。
 
 [返回首页](../../../README.md)

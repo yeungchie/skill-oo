@@ -168,8 +168,10 @@ let((r line a b c p)
     ; --- constructor type errors ---
     _AssertError(lambda(() ycIO::FromString(nil))
         "string reader: nil input errors")
-    _AssertError(lambda(() ycIO::FromString(42))
-        "string reader: non-string input errors")
+    _AssertErrorClass(lambda(() ycIO::FromString(42)) 'ycException::TypeError
+        "string reader: non-string input is TypeError")
+    _AssertErrorClass(lambda(() ycIO::ToString()->write(42)) 'ycException::TypeError
+        "string reader: non-string write is TypeError")
 )
 
 _TestChildDone = t

@@ -126,7 +126,7 @@ ycIO::FromString(
 
 **返回值**
 
-`ycIO::StringPort` — 只读字符串端口；输入不是字符串时抛出 `ycException::ArgumentError`。
+`ycIO::StringPort` — 只读字符串端口；输入不是字符串时抛出 `ycException::TypeError`。
 
 **例程**
 
@@ -282,7 +282,7 @@ p->write(
 => ycIO::Port
 ```
 
-向端口写入字符串并返回自身，便于链式调用。写入内容可能先进入缓冲，需要 `flush()` 或 `close()` 才落盘。`t_text` 非字符串、端口已关闭或不是写端口时抛出 `ycException::StateError`。
+向端口写入字符串并返回自身，便于链式调用。写入内容可能先进入缓冲，需要 `flush()` 或 `close()` 才落盘。`t_text` 非字符串时抛出 `ycException::TypeError`；端口已关闭或不是写端口时抛出 `ycException::StateError`。
 
 **参数**
 
@@ -584,7 +584,7 @@ sp->write(
 => ycIO::StringPort
 ```
 
-向字符串 writer 写入内容并返回自身，便于链式调用。`t_text` 非字符串、端口已关闭或不是写端口时抛出 `ycException::StateError`。
+向字符串 writer 写入内容并返回自身，便于链式调用。`t_text` 非字符串时抛出 `ycException::TypeError`；端口已关闭或不是写端口时抛出 `ycException::StateError`。
 
 **参数**
 
@@ -828,7 +828,7 @@ w->close()
 - `seek` / `tell`：原生定位失败。
 - `readLine` / `readAll` / `write` / `flush`：底层读写失败。
 
-参数类型、空路径、非法模式、非法 `?whence` 抛出 `ycException::ArgumentError`；已关闭端口、非读/写端口抛出 `ycException::StateError`。
+参数类型错误抛出 `ycException::TypeError`；空路径、非法模式、非法 `?whence` 抛出 `ycException::ArgumentError`；已关闭端口、非读/写端口抛出 `ycException::StateError`。
 
 ```lisp
 ycTry(

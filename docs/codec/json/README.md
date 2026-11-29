@@ -253,7 +253,7 @@ ycTry(
 ; => "unrepresentable"
 ```
 
-入参不是字符串、`?maxDepth` 非法、未知 `?format` 等调用方式错误抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
+入参不是字符串或 `?format` 类型错误抛出 `ycException::TypeError`；未知 `?format` 抛出 `ycException::ArgumentError`；`?maxDepth` 非法抛出 `ycException::RangeError`。
 
 ## 类型映射
 
