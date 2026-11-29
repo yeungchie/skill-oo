@@ -115,7 +115,7 @@ procedure(_FormatDelim(t_format t_ctx "tt")  ; -> int
         ("csv" 44)
         ("tsv" 9)
         (t
-            error("%s: unknown format %A" t_ctx t_format)
+            ycException:::ArgumentError("%s: unknown format %A" t_ctx t_format)->raise(?context nil)
         )
     )
 )
@@ -135,12 +135,12 @@ procedure(_DelimCode(g_delim n_default t_ctx "gnt")  ; -> int
         n_default
     else
         unless(stringp(g_delim) && length(g_delim) == 1
-            error("%s: delimiter must be a single-byte string" t_ctx)
+            ycException:::ArgumentError("%s: delimiter must be a single-byte string" t_ctx)->raise(?context nil)
         )
         let((c)
             c = _Code(g_delim 1)
             when(c == 34 || c == 10 || c == 13
-                error("%s: delimiter cannot be a quote or line break" t_ctx)
+                ycException:::ArgumentError("%s: delimiter cannot be a quote or line break" t_ctx)->raise(?context nil)
             )
             c
         )
@@ -156,7 +156,7 @@ procedure(_EolText(t_eol "t")  ; -> str
     ; **返回**
     ;   (str) - 原样返回 "\n" 或 "\r\n"；其他值报错
     unless(t_eol == "\n" || t_eol == "\r\n"
-        error("ycCsv::Encode: ?eol must be \"\\n\" or \"\\r\\n\"")
+        ycException:::ArgumentError("ycCsv::Encode: ?eol must be \"\\n\" or \"\\r\\n\"")->raise(?context nil)
     )
     t_eol
 )
@@ -172,16 +172,16 @@ procedure(_CheckHeader(l_header t_ctx "lt")  ; -> list[str] | nil
     ;   (list[str]|nil) - 拷贝后的表头；类型/元素/重复列名报错
     when(l_header
         unless(listp(l_header)
-            error("%s: header must be a list of strings or nil" t_ctx)
+            ycException:::ArgumentError("%s: header must be a list of strings or nil" t_ctx)->raise(?context nil)
         )
         let((seen)
             seen = makeTable("ycCsvHeader" nil)
             foreach(name l_header
                 unless(stringp(name)
-                    error("%s: header names must be strings" t_ctx)
+                    ycException:::ArgumentError("%s: header names must be strings" t_ctx)->raise(?context nil)
                 )
                 when(seen[name]
-                    error("%s: duplicate header name %A" t_ctx name)
+                    ycException:::ArgumentError("%s: duplicate header name %A" t_ctx name)->raise(?context nil)
                 )
                 seen[name] = t
             )
@@ -200,23 +200,23 @@ procedure(_CheckRows(l_rows t_ctx "lt")  ; -> list
     ; **返回**
     ;   (list[list[str]]) - 原列表；类型/空行/非字符串字段报错
     unless(listp(l_rows)
-        error("%s: rows must be a list" t_ctx)
+        ycException:::ArgumentError("%s: rows must be a list" t_ctx)->raise(?context nil)
     )
     for(i 1 length(l_rows)
         let((row)
             row = nth(i - 1 l_rows)
             unless(listp(row)
-                error("%s: row %d is not a list" t_ctx i)
+                ycException:::ArgumentError("%s: row %d is not a list" t_ctx i)->raise(?context nil)
             )
             when(length(row) == 0
-                error("%s: row %d is empty" t_ctx i)
+                ycException:::ArgumentError("%s: row %d is empty" t_ctx i)->raise(?context nil)
             )
             for(j 1 length(row)
                 let((cell)
                     cell = nth(j - 1 row)
                     unless(stringp(cell)
-                        error("%s: row %d, field %d: expected a string, got %A"
-                            t_ctx i j cell)
+                        ycException:::ArgumentError("%s: row %d, field %d: expected a string, got %A"
+                            t_ctx i j cell)->raise(?context nil)
                     )
                 )
             )

@@ -80,11 +80,11 @@ procedure(Encode(g_table \@key (format "csv") (delimiter nil) (eol "\n") (quoteA
     ; **返回**
     ;   (str) - 编码文本；非 Table、选项非法或行宽超过表头时报错
     when(g_table == nil
-        error("ycCsv::Encode: expects a ycCsv::Table")
+        ycException:::ArgumentError("ycCsv::Encode: expects a ycCsv::Table")->raise(?context nil)
     )
     unless(classOf(g_table) == findClass('Table)
-        error("ycCsv::Encode: expects a ycCsv::Table, got %s"
-            symbolToString(type(g_table)))
+        ycException:::ArgumentError("ycCsv::Encode: expects a ycCsv::Table, got %s"
+            symbolToString(type(g_table)))->raise(?context nil)
     )
     let((header rows delim eol2 lines line)
         header = g_table->header()
@@ -93,8 +93,8 @@ procedure(Encode(g_table \@key (format "csv") (delimiter nil) (eol "\n") (quoteA
         when(header
             for(i 1 length(rows)
                 when(length(header) < length(nth(i - 1 rows))
-                    error("ycCsv::Encode: row %d has %d fields but header has %d"
-                        i length(nth(i - 1 rows)) length(header))
+                    EncodeError("ycCsv::Encode: row %d has %d fields but header has %d"
+                        i length(nth(i - 1 rows)) length(header))->raise(?context nil)
                 )
             )
         )

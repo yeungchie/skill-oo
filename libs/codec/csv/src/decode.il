@@ -187,7 +187,7 @@ procedure(Decode(t_str \@key (format "csv") (header nil) (delimiter nil) (skipEm
     ; **返回**
     ;   (Table) - 解码结果；格式/选项/引号/表头宽度非法时报错
     unless(stringp(t_str)
-        error("ycCsv::Decode: expects a string")
+        ycException:::ArgumentError("ycCsv::Decode: expects a string")->raise(?context nil)
     )
     let((delim header2 len body scan rows starts names)
         delim = _DelimCode(delimiter _FormatDelim(format "ycCsv::Decode") "ycCsv::Decode")
@@ -196,7 +196,7 @@ procedure(Decode(t_str \@key (format "csv") (header nil) (delimiter nil) (skipEm
             (header == t t)
             (t
                 unless(listp(header)
-                    error("ycCsv::Decode: ?header expects t, nil, or a list of strings")
+                    ycException:::ArgumentError("ycCsv::Decode: ?header expects t, nil, or a list of strings")->raise(?context nil)
                 )
                 _CheckHeader(header "ycCsv::Decode")
             )

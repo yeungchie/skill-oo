@@ -5,6 +5,7 @@ addToNamespace("ycCsv"
     mapcar('symbolToString '(
         ; error.il
         DecodeError  ; proc, class
+        EncodeError  ; proc, class
 
         ; table.il
         Table  ; proc, class

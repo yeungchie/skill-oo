@@ -62,6 +62,8 @@ let((tab)
 let((tab)
     tab = ycCsv::Table(list(list("a" "b")))
     _AssertError(lambda(() tab->row(0) t)  "table: row 0 errors")
+    _AssertErrorClass(lambda(() tab->row(0) t) 'ycException::RangeError
+        "table: row 0 is RangeError")
     _AssertError(lambda(() tab->row(2) t)  "table: row beyond end errors")
     _AssertError(lambda(() tab->row(1.5) t)  "table: float row errors")
     _AssertError(lambda(() tab->row("a") t)  "table: string row errors")

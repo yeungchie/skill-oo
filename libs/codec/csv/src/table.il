@@ -111,7 +111,7 @@ defmethod(initializeInstance (self(Table) \@rest _args)
         ; **返回**
         ;   (list[str]) - 该行字段列表；行号越界或非整数时报错
         unless(fixp(g_row) && 1 <= g_row && g_row <= length(self->_data->rows)
-            error("%A->row: row index %A out of range" className(self) g_row)
+            ycException:::RangeError("%A->row: row index %A out of range" className(self) g_row)->raise(?context nil)
         )
         copy(nth(g_row - 1 self->_data->rows))
     )
@@ -127,10 +127,10 @@ defmethod(initializeInstance (self(Table) \@rest _args)
         ;   (str|any) - 字段字符串；短行缺位为 ycCodec::Missing；
         ;               行/列越界或非整数时报错
         unless(fixp(g_row) && 1 <= g_row && g_row <= length(self->_data->rows)
-            error("%A->cell: row index %A out of range" className(self) g_row)
+            ycException:::RangeError("%A->cell: row index %A out of range" className(self) g_row)->raise(?context nil)
         )
         unless(fixp(g_col) && 1 <= g_col && g_col <= self->columnCount()
-            error("%A->cell: column index %A out of range" className(self) g_col)
+            ycException:::RangeError("%A->cell: column index %A out of range" className(self) g_col)->raise(?context nil)
         )
         let((row2)
             row2 = nth(g_row - 1 self->_data->rows)
@@ -150,7 +150,7 @@ defmethod(initializeInstance (self(Table) \@rest _args)
         ; **返回**
         ;   (list) - 各行的字段值；短行缺位为 ycCodec::Missing；越界或非整数时报错
         unless(fixp(g_col) && 1 <= g_col && g_col <= self->columnCount()
-            error("%A->columnAt: column index %A out of range" className(self) g_col)
+            ycException:::RangeError("%A->columnAt: column index %A out of range" className(self) g_col)->raise(?context nil)
         )
         let((res)
             foreach(row2 self->_data->rows
@@ -176,18 +176,18 @@ defmethod(initializeInstance (self(Table) \@rest _args)
         ;   (str|any) - 字段字符串；短行缺位为 ycCodec::Missing；
         ;               无表头、列名未知、行号越界或类型非法时报错
         unless(self->_data->header
-            error("%A->value: table has no header" className(self))
+            ycException:::StateError("%A->value: table has no header" className(self))->raise(?context nil)
         )
         unless(stringp(g_name)
-            error("%A->value: column name must be a string" className(self))
+            ycException:::ArgumentError("%A->value: column name must be a string" className(self))->raise(?context nil)
         )
         unless(fixp(g_row) && 1 <= g_row && g_row <= length(self->_data->rows)
-            error("%A->value: row index %A out of range" className(self) g_row)
+            ycException:::RangeError("%A->value: row index %A out of range" className(self) g_row)->raise(?context nil)
         )
         let((col)
             col = self->_data->index[g_name]
             unless(col
-                error("%A->value: unknown column name %A" className(self) g_name)
+                ycException:::ArgumentError("%A->value: unknown column name %A" className(self) g_name)->raise(?context nil)
             )
             self->cell(g_row col)
         )
@@ -222,7 +222,7 @@ procedure(_InstallRender(self "g")  ; -> t
         ; **返回**
         ;   (str) - ycTabulate::Render 生成的文本
         unless(fboundp('ycTabulate:::Render)
-            error("%A->render: ycTabulate is not loaded - load it first" className(self))
+            ycException:::DependencyError("%A->render: ycTabulate is not loaded - load it first" className(self))->raise(?context nil)
         )
         apply('ycTabulate:::Render
             list(
@@ -323,8 +323,8 @@ procedure(Table(l_rows \@key (header nil) "lg")  ; -> Table
             width = length(names)
             for(i 1 length(l_rows)
                 when(width < length(nth(i - 1 l_rows))
-                    error("ycCsv::Table: row %d has %d fields but header has %d"
-                        i length(nth(i - 1 l_rows)) width)
+                    ycException:::ArgumentError("ycCsv::Table: row %d has %d fields but header has %d"
+                        i length(nth(i - 1 l_rows)) width)->raise(?context nil)
                 )
             )
             index2 = makeTable("ycCsvIndex" nil)

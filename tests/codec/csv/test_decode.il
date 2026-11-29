@@ -131,6 +131,8 @@ _AssertRows(
 
 ; --- 格式与选项负例 ---
 _AssertError(lambda(() ycCsv::Decode("a" ?format "xml"))  "decode: unknown format errors")
+_AssertErrorClass(lambda(() ycCsv::Decode("a" ?format "xml")) 'ycException::ArgumentError
+    "decode: unknown format is ArgumentError")
 _AssertError(lambda(() ycCsv::Decode("a" ?format 1))  "decode: fixnum format errors")
 _AssertError(lambda(() ycCsv::Decode("a" ?format 1.5))  "decode: flonum format errors")
 _AssertError(lambda(() ycCsv::Decode("a" ?format 'csv))  "decode: symbol format errors")

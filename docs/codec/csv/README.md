@@ -10,7 +10,7 @@ Cadence SKILL++ 的 CSV/TSV 编解码库：RFC 4180 风格字段规则与带可�
 + 字段一律为字符串，不做数字/布尔推断；不 trim、不排序、不做 Unicode 规范化。
 + 支持引号内分隔符与换行、双引号转义、LF/CRLF/CR 行尾、可选表头、BOM 剥离与自定义单字节分隔符。
 + 表格行列均 1-based；无表头时可按索引访问，有表头时另可按列名取值。
-+ 空行解码为含一个空字段的记录；有表头时短行缺位为 `ycCodec::Missing`（见 [ycCodec](../core/README.md)），超长行以 `error()` 中断。
++ 空行解码为含一个空字段的记录；有表头时短行缺位为 `ycCodec::Missing`（见 [ycCodec](../core/README.md)），超长行抛出类型化的 `ycException` 错误。
 + 只处理内存文本；文件读写请配合 pathlib 的 `readText()` / `writeText()`。
 + `Table->render()` / `Table->print()` 可渲染美化表格；依赖 `ycTabulate`，`?maxColWidth` 折行由 `ycTextwrap` 提供。
 
@@ -100,7 +100,7 @@ ycCsv::Table(
 
 **返回值**
 
-`Table` — 新表格实例；行/表头类型非法、空行、重复列名或行宽超过表头时以 `error()` 中断。
+`Table` — 新表格实例；行/表头类型非法、空行、重复列名或行宽超过表头时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -183,7 +183,7 @@ row(g_row)
 => list[str]
 ```
 
-返回第 `g_row` 行的副本（1-based），可自由修改。行号非整数或越界时以 `error()` 中断。
+返回第 `g_row` 行的副本（1-based），可自由修改。行号非整数或越界时抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -204,7 +204,7 @@ cell(
 => str | any
 ```
 
-返回第 `g_row` 行第 `g_col` 列的值（1-based）。短行缺位返回 `ycCodec::Missing`；行/列非整数或越界时以 `error()` 中断。
+返回第 `g_row` 行第 `g_col` 列的值（1-based）。短行缺位返回 `ycCodec::Missing`；行/列非整数或越界时抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -223,7 +223,7 @@ columnAt(g_col)
 => list
 ```
 
-按列号返回整列值（1-based）；短行缺位为 `ycCodec::Missing`。列号非整数或越界时以 `error()` 中断。
+按列号返回整列值（1-based）；短行缺位为 `ycCodec::Missing`。列号非整数或越界时抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -244,7 +244,7 @@ value(
 => str | any
 ```
 
-按列名取第 `g_row` 行的值（1-based）。无表头、列名未知、行号非整数或越界时以 `error()` 中断；短行缺位返回 `ycCodec::Missing`。
+按列名取第 `g_row` 行的值（1-based）。无表头、列名未知、行号非整数或越界时抛出类型化的 `ycException` 错误；短行缺位返回 `ycCodec::Missing`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -270,7 +270,7 @@ render(
 => str
 ```
 
-渲染美化表格文本。表头自动取自 Table；有表头时按表头宽度补齐短行，无表头时按最长行宽补齐；`ycCodec::Missing` 与补齐单元格均使用 `?missingVal`。需要先加载 `ycTabulate`，未加载时以 `error()` 中断。`?maxColWidth` 非 nil 时由 tabulate 调用 textwrap 对单元格折行。
+渲染美化表格文本。表头自动取自 Table；有表头时按表头宽度补齐短行，无表头时按最长行宽补齐；`ycCodec::Missing` 与补齐单元格均使用 `?missingVal`。需要先加载 `ycTabulate`，未加载时抛出类型化的 `ycException` 错误。`?maxColWidth` 非 nil 时由 tabulate 调用 textwrap 对单元格折行。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -313,7 +313,7 @@ render(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?format`、`?align`、`?unit` 值以 `error()` 中断；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
+其他 `?format`、`?align`、`?unit` 值抛出类型化的 `ycException` 错误；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
 
 
 `csv` 的值如下所示：
@@ -349,7 +349,7 @@ print(
 => t
 ```
 
-`print` 使用与 `render` 相同的选项渲染表格并输出到 stdout，末尾补一个换行；空表不输出。需要先加载 `ycTabulate`，否则以 `error()` 中断。
+`print` 使用与 `render` 相同的选项渲染表格并输出到 stdout，末尾补一个换行；空表不输出。需要先加载 `ycTabulate`，否则抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -395,7 +395,7 @@ ycCsv::Decode(
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_str | str | | 输入文本 |
-| ?format t_format | str | "csv" | `"csv"` 或 `"tsv"`；其他值以 `error()` 中断 |
+| ?format t_format | str | "csv" | `"csv"` 或 `"tsv"`；其他值抛出类型化的 `ycException` 错误 |
 | ?header l_header | t / list[str] / nil | nil | `t` 首行作表头（`?skipEmpty t` 时为首条非单空字段记录）；列表使用给定列名；`nil` 无表头 |
 | ?delimiter t_delimiter | str / nil | nil | 单字节分隔符覆盖；默认逗号或制表符 |
 | ?skipEmpty g_skipEmpty | t / nil | nil | t 时跳过单空字段记录 |
@@ -408,11 +408,11 @@ ycCsv::Decode(
 | `"csv"` | 逗号分隔 |
 | `"tsv"` | 制表符分隔 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 **返回值**
 
-`Table` — 解码结果；格式/选项非法、引号未闭合或表头行超宽时以 `error()` 中断。
+`Table` — 解码结果；格式/选项非法、引号未闭合或表头行超宽时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -483,7 +483,7 @@ ycCsv::Encode(
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | g_table | Table | | 待编码表格 |
-| ?format t_format | str | "csv" | `"csv"` 或 `"tsv"`；其他值以 `error()` 中断 |
+| ?format t_format | str | "csv" | `"csv"` 或 `"tsv"`；其他值抛出类型化的 `ycException` 错误 |
 | ?delimiter t_delimiter | str / nil | nil | 单字节分隔符覆盖；默认逗号或制表符 |
 | ?eol t_eol | str | "\n" | 行尾 `"\n"` 或 `"\r\n"` |
 | ?quoteAll g_quoteAll | t / nil | nil | t 时所有字段加引号 |
@@ -496,7 +496,7 @@ ycCsv::Encode(
 | `"csv"` | 逗号分隔 |
 | `"tsv"` | 制表符分隔 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 `?eol` 的有效值：
 
 | 有效值 | 结果 |
@@ -504,11 +504,11 @@ ycCsv::Encode(
 | `"\n"` | 以 LF 结束每行 |
 | `"\r\n"` | 以 CRLF 结束每行 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 **返回值**
 
-`str` — 编码文本；非 `Table`、选项非法或行宽超过表头时以 `error()` 中断。
+`str` — 编码文本；非 `Table`、选项非法或行宽超过表头时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -552,7 +552,7 @@ ycCsv::Encode(ycCsv::Table(list(list("a"))) ?eol "\r")
 ## 引号与空行规则
 
 + 引号只在一个字段的首字节为 `"` 时生效；引号内 `""` 表示一个 `"`，可包含分隔符、CR、LF。
-+ 裸字段中出现 `"`、闭合引号后出现分隔符/行尾以外的字符、引号未闭合，均以 `error()` 中断并给出行列号。
++ 裸字段中出现 `"`、闭合引号后出现分隔符/行尾以外的字符、引号未闭合，均抛出类型化的 `ycException` 错误并给出行列号。
 + 行尾接受 LF、CRLF、CR；文件末尾换行只作记录终止符。
 + 空行解码为 `list("")`；`?skipEmpty t` 跳过解码后为单空字段的记录（不跳过 `a,,b` 这类多字段空值行）。
 + 编码单个空字段行时默认输出空行；当 `?finalNewline nil` 且该记录是最后一条时输出 `""`，避免与空输出混淆。
@@ -562,9 +562,9 @@ ycCsv::Encode(ycCsv::Table(list(list("a"))) ?eol "\r")
 
 + `?header t` 时首条记录为表头（`?skipEmpty t` 时为首条解码后不是单个空字段的记录）；只有表头时返回 0 行、`columnCount()` 等于列名数的 Table。
 + `?header list` 时全部记录都是数据；空文本返回仅含表头的 0 行 Table。
-+ 列名重复以 `error()` 中断；空列名允许，但必须唯一。
-+ 有表头时，记录字段数超过列名数会以 `error()` 中断；短行合法，`cell()` / `columnAt()` / `value()` 返回 `ycCodec::Missing`。
-+ 无表头时行宽可不等，`columnCount()` 取最长行宽；`value()` 因无列名而以 `error()` 中断。
++ 列名重复抛出类型化的 `ycException` 错误；空列名允许，但必须唯一。
++ 有表头时，记录字段数超过列名数会抛出类型化的 `ycException` 错误；短行合法，`cell()` / `columnAt()` / `value()` 返回 `ycCodec::Missing`。
++ 无表头时行宽可不等，`columnCount()` 取最长行宽；`value()` 因无列名而抛出类型化的 `ycException` 错误。
 
 ## 错误类
 
@@ -582,7 +582,14 @@ ycTry(
 ; => 2
 ```
 
-入参类型、`?format`、`?delimiter`、`?header` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+`ycCsv::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时的行宽不一致等不可表示情况。
+
+```lisp
+classp(ycCsv::EncodeError("x") 'ycCodec::EncodeError)
+; => t
+```
+
+入参类型、`?format`、`?delimiter`、`?header` 等调用方式错误抛出 `ycException::ArgumentError`。
 
 ## 边界与限制
 
