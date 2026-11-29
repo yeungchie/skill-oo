@@ -72,7 +72,8 @@ defmethod(initializeInstance (self(Type) \@rest _args)
             ("Null"     'unbound)
             ("Missing"  'unbound)
             (t
-                error("%A->toSkill: unknown type name %A" className(self) self->_data->name)
+                ycException:::ArgumentError("%A->toSkill: unknown type name %A"
+                    className(self) self->_data->name)->raise(?context nil)
             )
         )
         )
@@ -95,7 +96,7 @@ procedure(_TypeClaim(t_name "t")  ; -> t
     let((canon)
         canon = when(stringp(t_name) _TypeCanon(t_name))
         unless(canon && _TypeCache[canon] == nil
-            error("ycCodec::Type: sentinels must be created with ycCodec::Type")
+            ycException:::ArgumentError("ycCodec::Type: sentinels must be created with ycCodec::Type")->raise(?context nil)
         )
         t
     )
@@ -111,11 +112,11 @@ procedure(Type(t_name "t")  ; -> Type
     ;   (Type) - 规范名对应的唯一实例；非字符串或未知名报错
     let((canon inst)
         unless(stringp(t_name)
-            error("ycCodec::Type: unknown type name %A" t_name)
+            ycException:::ArgumentError("ycCodec::Type: unknown type name %A" t_name)->raise(?context nil)
         )
         canon = _TypeCanon(t_name)
         unless(canon
-            error("ycCodec::Type: unknown type name %A" t_name)
+            ycException:::ArgumentError("ycCodec::Type: unknown type name %A" t_name)->raise(?context nil)
         )
         inst = _TypeCache[canon]
         unless(inst
