@@ -287,6 +287,14 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
                 "try: non-argument native error stays NativeError")
     )
 
+    _Assert(and(
+            classp(ycException::PathNotFoundError("x") 'ycException::IOError)
+            classp(ycException::BrokenSymlinkError("x") 'ycException::PathNotFoundError)
+            classp(ycException::NotReadableError("x") 'ycException::PermissionError)
+            classp(ycException::PermissionError("x") 'ycException::IOError)
+        )
+        "error: file subclasses inherit IOError")
+
     ycTry(
         throw('exc_foreign 1)
         ?except(e)

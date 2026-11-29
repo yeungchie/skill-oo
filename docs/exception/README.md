@@ -858,6 +858,22 @@ MyError("bad" ?details d)->details()['code]
 ```text
 ycException::Error
 ├── IOError
+│   ├── PathNotFoundError
+│   │   └── BrokenSymlinkError
+│   ├── NotAFileError
+│   ├── NotADirectoryError
+│   ├── AlreadyExistsError
+│   ├── DirectoryNotEmptyError
+│   ├── PermissionError
+│   │   ├── NotReadableError
+│   │   ├── NotWritableError
+│   │   └── NotExecutableError
+│   ├── OpenError
+│   ├── ReadError
+│   ├── WriteError
+│   ├── FlushError
+│   ├── SeekError
+│   └── OperationError
 ├── ArgumentError
 │   ├── TypeError
 │   └── ValueError
@@ -872,6 +888,27 @@ ycException::Error
 ├── NativeError
 └── ControlError
 ```
+
+文件错误类含义：
+
+| 类 | 含义 |
+| --- | --- |
+| `PathNotFoundError` | 目标路径不存在 |
+| `BrokenSymlinkError` | 符号链接本身存在，但目标不存在 |
+| `NotAFileError` | 目标存在，但不是普通文件 |
+| `NotADirectoryError` | 目标存在，但不是目录 |
+| `AlreadyExistsError` | 创建目标时路径已存在 |
+| `DirectoryNotEmptyError` | 删除目录时目录非空 |
+| `PermissionError` | 权限不足的基类 |
+| `NotReadableError` | 目标不可读 |
+| `NotWritableError` | 目标不可写 |
+| `NotExecutableError` | 目标不可执行 |
+| `OpenError` | 无法打开目标 |
+| `ReadError` | 底层读取失败 |
+| `WriteError` | 底层写入失败 |
+| `FlushError` | 刷新缓冲失败 |
+| `SeekError` | 定位失败 |
+| `OperationError` | 无法归入更具体类别的文件系统操作失败 |
 
 ### 模块扩展
 

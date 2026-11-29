@@ -230,6 +230,102 @@ ycExceptionDef(IOError Error ?source "ycException::IOError")
     ; **返回**
     ;   (IOError) - 构造器 ycException::IOError(t_fmt ...) 返回错误对象
 
+ycExceptionDef(PathNotFoundError IOError ?source "ycException::PathNotFoundError")
+    ; PathNotFoundError：目标路径不存在。
+    ;
+    ; **返回**
+    ;   (PathNotFoundError) - 构造器 ycException::PathNotFoundError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(BrokenSymlinkError PathNotFoundError ?source "ycException::BrokenSymlinkError")
+    ; BrokenSymlinkError：符号链接存在，但目标路径不存在。
+    ;
+    ; **返回**
+    ;   (BrokenSymlinkError) - 构造器 ycException::BrokenSymlinkError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotAFileError IOError ?source "ycException::NotAFileError")
+    ; NotAFileError：目标路径存在，但不是普通文件。
+    ;
+    ; **返回**
+    ;   (NotAFileError) - 构造器 ycException::NotAFileError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotADirectoryError IOError ?source "ycException::NotADirectoryError")
+    ; NotADirectoryError：目标路径存在，但不是目录。
+    ;
+    ; **返回**
+    ;   (NotADirectoryError) - 构造器 ycException::NotADirectoryError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(AlreadyExistsError IOError ?source "ycException::AlreadyExistsError")
+    ; AlreadyExistsError：创建目标时路径已经存在。
+    ;
+    ; **返回**
+    ;   (AlreadyExistsError) - 构造器 ycException::AlreadyExistsError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(DirectoryNotEmptyError IOError ?source "ycException::DirectoryNotEmptyError")
+    ; DirectoryNotEmptyError：删除目录时目录非空。
+    ;
+    ; **返回**
+    ;   (DirectoryNotEmptyError) - 构造器 ycException::DirectoryNotEmptyError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(PermissionError IOError ?source "ycException::PermissionError")
+    ; PermissionError：目标路径权限不允许所需操作。
+    ;
+    ; **返回**
+    ;   (PermissionError) - 构造器 ycException::PermissionError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotReadableError PermissionError ?source "ycException::NotReadableError")
+    ; NotReadableError：目标路径不可读。
+    ;
+    ; **返回**
+    ;   (NotReadableError) - 构造器 ycException::NotReadableError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotWritableError PermissionError ?source "ycException::NotWritableError")
+    ; NotWritableError：目标路径不可写。
+    ;
+    ; **返回**
+    ;   (NotWritableError) - 构造器 ycException::NotWritableError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotExecutableError PermissionError ?source "ycException::NotExecutableError")
+    ; NotExecutableError：目标路径不可执行。
+    ;
+    ; **返回**
+    ;   (NotExecutableError) - 构造器 ycException::NotExecutableError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(OpenError IOError ?source "ycException::OpenError")
+    ; OpenError：无法打开目标文件或端口。
+    ;
+    ; **返回**
+    ;   (OpenError) - 构造器 ycException::OpenError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(ReadError IOError ?source "ycException::ReadError")
+    ; ReadError：读取目标时底层失败。
+    ;
+    ; **返回**
+    ;   (ReadError) - 构造器 ycException::ReadError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(WriteError IOError ?source "ycException::WriteError")
+    ; WriteError：写入目标时底层失败。
+    ;
+    ; **返回**
+    ;   (WriteError) - 构造器 ycException::WriteError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(FlushError IOError ?source "ycException::FlushError")
+    ; FlushError：刷新目标缓冲时失败。
+    ;
+    ; **返回**
+    ;   (FlushError) - 构造器 ycException::FlushError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(SeekError IOError ?source "ycException::SeekError")
+    ; SeekError：定位目标端口时失败。
+    ;
+    ; **返回**
+    ;   (SeekError) - 构造器 ycException::SeekError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(OperationError IOError ?source "ycException::OperationError")
+    ; OperationError：无法归入更具体类别的文件系统操作失败。
+    ;
+    ; **返回**
+    ;   (OperationError) - 构造器 ycException::OperationError(t_fmt ...) 返回错误对象
+
 ycExceptionDef(ArgumentError Error ?source "ycException::ArgumentError")
     ; ArgumentError：调用方传参或调用方式错误。
     ;

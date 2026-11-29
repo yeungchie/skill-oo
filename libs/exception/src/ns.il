@@ -12,6 +12,22 @@ addToNamespace("ycException"
         ; exception.il
         Error  ; proc, class
         IOError  ; proc, class
+        PathNotFoundError  ; proc, class
+        BrokenSymlinkError  ; proc, class
+        NotAFileError  ; proc, class
+        NotADirectoryError  ; proc, class
+        AlreadyExistsError  ; proc, class
+        DirectoryNotEmptyError  ; proc, class
+        PermissionError  ; proc, class
+        NotReadableError  ; proc, class
+        NotWritableError  ; proc, class
+        NotExecutableError  ; proc, class
+        OpenError  ; proc, class
+        ReadError  ; proc, class
+        WriteError  ; proc, class
+        FlushError  ; proc, class
+        SeekError  ; proc, class
+        OperationError  ; proc, class
         ArgumentError  ; proc, class
         ValueError  ; proc, class
         TypeError  ; proc, class
