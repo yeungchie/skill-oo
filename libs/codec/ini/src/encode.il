@@ -50,7 +50,7 @@ procedure(_EmitSection(l_p g_obj g_key g_opt "lggg")  ; -> list
         foreach(key keys
             val = sec[key]
             when(tablep(val)
-                error("ycIni::Encode: nested table in section %A is not supported" name)
+                EncodeError("ycIni::Encode: nested table in section %A is not supported" name)->raise(?context nil)
             )
             l_p = _EmitScalar(l_p sec key g_opt "ycIni::Encode")
         )
@@ -71,7 +71,7 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (delimiter nil) (finalN
     ; **返回**
     ;   (str) - INI 文本；不可表示或根不是 table 时以 error() 中断
     unless(tablep(g_val)
-        error("ycIni::Encode: root value must be a table")
+        ycException:::ArgumentError("ycIni::Encode: root value must be a table")->raise(?context nil)
     )
     let((opt delim keys scalars sections p out)
         delim = _Delim(delimiter "ycIni::Encode")

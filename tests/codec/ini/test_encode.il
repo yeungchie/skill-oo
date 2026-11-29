@@ -94,6 +94,8 @@ let((v tbl out)
     _AssertError(lambda(() ycIni::Encode(v))  "encode: Null errors")
     v["a"] = ycCodec::Missing
     _AssertError(lambda(() ycIni::Encode(v))  "encode: Missing errors")
+    _AssertErrorClass(lambda(() ycIni::Encode(v)) 'ycIni::EncodeError
+        "encode: Missing is EncodeError")
 
     _AssertError(lambda(() ycIni::Encode("x"))  "encode: non-table root errors")
     _AssertError(lambda(() ycIni::Encode(nil))  "encode: nil root errors")
@@ -180,6 +182,8 @@ let((v tbl out)
     _Assert(v["mark"] == "# ; ="  "encode/decode: marker characters roundtrip")
 
     _AssertErrorMsg(lambda(() ycIni::Encode("x")) "root value must be a table"  "encode: root error message")
+    _AssertErrorClass(lambda(() ycIni::Encode("x")) 'ycException::ArgumentError
+        "encode: root value is ArgumentError")
     _AssertErrorMsg(lambda(() ycIni::Encode(_Table() ?delimiter " ")) "delimiter"  "encode: delimiter error message")
 )
 _TestChildDone = t

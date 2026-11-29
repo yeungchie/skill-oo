@@ -124,6 +124,8 @@ let((v item)
 
     _AssertError(lambda(() ycIni::Decode(1))  "decode: non-string input errors")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?delimiter ""))  "decode: empty delimiter errors")
+    _AssertErrorClass(lambda(() ycIni::Decode("a = 1" ?delimiter "")) 'ycException::ArgumentError
+        "decode: empty delimiter is ArgumentError")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?delimiter "::"))  "decode: multi-byte delimiter errors")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?delimiter " "))  "decode: space delimiter errors")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?delimiter "\t"))  "decode: tab delimiter errors")

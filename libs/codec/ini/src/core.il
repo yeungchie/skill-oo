@@ -223,12 +223,12 @@ procedure(_Delim(g_delim t_ctx "gt")  ; -> str
         g_delim = "="
     )
     unless(stringp(g_delim) && length(g_delim) == 1
-        error("%s: ?delimiter must be a single-byte string" t_ctx)
+        ycException:::ArgumentError("%s: ?delimiter must be a single-byte string" t_ctx)->raise(?context nil)
     )
     let((c)
         c = _Code(g_delim 1)
         when(c < 33 || c == 127 || c == 35 || c == 59 || c == 91 || c == 93
-            error("%s: ?delimiter must be a printable character other than '#' ';' '[' ']'" t_ctx)
+            ycException:::ArgumentError("%s: ?delimiter must be a printable character other than '#' ';' '[' ']'" t_ctx)->raise(?context nil)
         )
         g_delim
     )
@@ -247,7 +247,7 @@ procedure(_Policy(g_dup t_ctx "gt")  ; -> str
         g_dup = "error"
     )
     unless(stringp(g_dup) && member(g_dup '("error" "first" "last"))
-        error("%s: ?duplicates must be \"error\", \"first\", or \"last\"" t_ctx)
+        ycException:::ArgumentError("%s: ?duplicates must be \"error\", \"first\", or \"last\"" t_ctx)->raise(?context nil)
     )
     g_dup
 )
@@ -301,7 +301,7 @@ procedure(_KeyText(g_key g_opt "gg")  ; -> str
     ; **返回**
     ;   (str) - 键文本；严格模式或不可回写内容报错
     when(g_opt["strict"] && !stringp(g_key)
-        error("ycIni::Encode: strict mode requires string keys, got %A" g_key)
+        EncodeError("ycIni::Encode: strict mode requires string keys, got %A" g_key)->raise(?context nil)
     )
     let((key c)
         key = cond(
@@ -309,24 +309,24 @@ procedure(_KeyText(g_key g_opt "gg")  ; -> str
             (symbolp(g_key) symbolToString(g_key))
             (fixp(g_key) sprintf(nil "%d" g_key))
             (t
-                error("ycIni::Encode: unsupported table key of type %s" symbolToString(type(g_key)))
+                EncodeError("ycIni::Encode: unsupported table key of type %s" symbolToString(type(g_key)))->raise(?context nil)
             )
         )
         when(key == ""
-            error("ycIni::Encode: key must not be empty")
+            EncodeError("ycIni::Encode: key must not be empty")->raise(?context nil)
         )
         unless(_Trim(key) == key
-            error("ycIni::Encode: key must not have leading or trailing whitespace")
+            EncodeError("ycIni::Encode: key must not have leading or trailing whitespace")->raise(?context nil)
         )
         when(_HasControl(key)
-            error("ycIni::Encode: control character in key %A" key)
+            EncodeError("ycIni::Encode: control character in key %A" key)->raise(?context nil)
         )
         c = _Code(key 1)
         when(c == 91 || c == 35 || c == 59
-            error("ycIni::Encode: key cannot start with '[' '#' or ';'")
+            EncodeError("ycIni::Encode: key cannot start with '[' '#' or ';'")->raise(?context nil)
         )
         when(_Find(key g_opt["delimiter"])
-            error("ycIni::Encode: key must not contain the delimiter %A" g_opt["delimiter"])
+            EncodeError("ycIni::Encode: key must not contain the delimiter %A" g_opt["delimiter"])->raise(?context nil)
         )
         key
     )
@@ -342,7 +342,7 @@ procedure(_SectionText(g_key g_opt "gg")  ; -> str
     ; **返回**
     ;   (str) - 段名；严格模式或不可回写内容报错
     when(g_opt["strict"] && !stringp(g_key)
-        error("ycIni::Encode: strict mode requires string keys, got %A" g_key)
+        EncodeError("ycIni::Encode: strict mode requires string keys, got %A" g_key)->raise(?context nil)
     )
     let((name)
         name = cond(
@@ -350,20 +350,20 @@ procedure(_SectionText(g_key g_opt "gg")  ; -> str
             (symbolp(g_key) symbolToString(g_key))
             (fixp(g_key) sprintf(nil "%d" g_key))
             (t
-                error("ycIni::Encode: unsupported table key of type %s" symbolToString(type(g_key)))
+                EncodeError("ycIni::Encode: unsupported table key of type %s" symbolToString(type(g_key)))->raise(?context nil)
             )
         )
         when(name == ""
-            error("ycIni::Encode: section name must not be empty")
+            EncodeError("ycIni::Encode: section name must not be empty")->raise(?context nil)
         )
         unless(_Trim(name) == name
-            error("ycIni::Encode: section name must not have leading or trailing whitespace")
+            EncodeError("ycIni::Encode: section name must not have leading or trailing whitespace")->raise(?context nil)
         )
         when(_HasControl(name)
-            error("ycIni::Encode: control character in section name %A" name)
+            EncodeError("ycIni::Encode: control character in section name %A" name)->raise(?context nil)
         )
         when(_Find(name "[") || _Find(name "]")
-            error("ycIni::Encode: section name must not contain '[' or ']'")
+            EncodeError("ycIni::Encode: section name must not contain '[' or ']'")->raise(?context nil)
         )
         name
     )
@@ -400,7 +400,7 @@ procedure(_NumText(n_num t_ctx "nt")  ; -> str
             sprintf(nil "%d" n_num)
         )
         (isNaN(n_num) || isInfinity(n_num)
-            error("%s: cannot represent non-finite numbers" t_ctx)
+            EncodeError("%s: cannot represent non-finite numbers" t_ctx)->raise(?context nil)
         )
         (t
             let((item)
@@ -429,29 +429,29 @@ procedure(_ValueText(g_val t_ctx "gt")  ; -> str
             (g_val == t || g_val == ycCodec:::True "true")
             (g_val == ycCodec:::False "false")
             (g_val == ycCodec:::Null
-                error("%s: cannot dump the Null marker" t_ctx)
+                EncodeError("%s: cannot dump the Null marker" t_ctx)->raise(?context nil)
             )
             (g_val == ycCodec:::Missing
-                error("%s: cannot dump the Missing marker" t_ctx)
+                EncodeError("%s: cannot dump the Missing marker" t_ctx)->raise(?context nil)
             )
             (stringp(g_val) g_val)
             (numberp(g_val) _NumText(g_val t_ctx))
             (symbolp(g_val) symbolToString(g_val))
             (tablep(g_val)
-                error("%s: nested tables are not supported" t_ctx)
+                EncodeError("%s: nested tables are not supported" t_ctx)->raise(?context nil)
             )
             (listp(g_val)
-                error("%s: list values are not supported" t_ctx)
+                EncodeError("%s: list values are not supported" t_ctx)->raise(?context nil)
             )
             (t
-                error("%s: unsupported value of type %s" t_ctx symbolToString(type(g_val)))
+                EncodeError("%s: unsupported value of type %s" t_ctx symbolToString(type(g_val)))->raise(?context nil)
             )
         )
         unless(_Trim(text) == text
-            error("%s: value must not have leading or trailing whitespace" t_ctx)
+            EncodeError("%s: value must not have leading or trailing whitespace" t_ctx)->raise(?context nil)
         )
         when(_HasControl(text)
-            error("%s: control character in value %A" t_ctx text)
+            EncodeError("%s: control character in value %A" t_ctx text)->raise(?context nil)
         )
         text
     )
@@ -472,7 +472,7 @@ procedure(_TableKeys(g_obj g_opt t_mode "ggt")  ; -> list
         foreach(key2 g_obj
             text = _NameText(key2 g_obj[key2] g_opt t_mode)
             when(byText[text] != ycCodec:::Missing
-                error("ycIni::Encode: duplicate key %A after string conversion" text)
+                EncodeError("ycIni::Encode: duplicate key %A after string conversion" text)->raise(?context nil)
             )
             byText[text] = key2
             texts = tconc(texts text)

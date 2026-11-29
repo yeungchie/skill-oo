@@ -7,6 +7,12 @@ ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycIni::DecodeError")
     ; **返回**
     ;   (DecodeError) - 构造器 ycIni::DecodeError(t_fmt ...) 返回错误对象
 
+ycExceptionDef(EncodeError ycCodec:::EncodeError ?source "ycIni::EncodeError")
+    ; EncodeError：INI 编码失败。
+    ;
+    ; **返回**
+    ;   (EncodeError) - 构造器 ycIni::EncodeError(t_fmt ...) 返回错误对象
+
 
 unuseNamespace("ycIni")
 
