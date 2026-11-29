@@ -21,6 +21,8 @@ let((q)
     _Assert(q->get() == "x"  "fifo: makeInstance put/get works")
     _AssertErrorMsg(lambda(() makeInstance('ycQueue::FIFO ?maxLimit 0)) "?maxLimit must be nil or a positive integer"
         "fifo: makeInstance validates maxLimit")
+    _AssertErrorClass(lambda(() makeInstance('ycQueue::FIFO ?maxLimit 0)) 'ycException::ArgumentError
+        "fifo: maxLimit error is ArgumentError")
 )
 
 ; ---------- 3. 顺序与成员类型 ----------
@@ -97,6 +99,8 @@ let((q)
     _Assert(q->peek(?index -3) == "a"  "fifo: peek index -size")
     _AssertErrorMsg(lambda(() q->peek(?index 3)) "index 3 out of range (size 3)"
         "fifo: peek index size errors")
+    _AssertErrorClass(lambda(() q->peek(?index 3)) 'ycException::RangeError
+        "fifo: index error is RangeError")
     _AssertErrorMsg(lambda(() q->peek(?index -4)) "index -4 out of range (size 3)"
         "fifo: peek index below -size errors")
     _AssertErrorMsg(lambda(() q->peek(?index 1.5)) "argument for keyword ?index should be an integer"
@@ -114,6 +118,8 @@ let((q)
     _Assert(q->peek(?index 5 ?onEmpty 'none) == 'none  "fifo: empty peek ignores index range")
     _AssertErrorMsg(lambda(() q->peek()) "ycQueue::FIFO->peek: queue is empty"
         "fifo: empty peek without onEmpty errors")
+    _AssertErrorClass(lambda(() q->peek()) 'ycException::StateError
+        "fifo: empty peek error is StateError")
 )
 
 let((q)
@@ -160,6 +166,8 @@ let((q)
     _Assert(q->isFull() == t  "fifo: bounded queue reports full")
     _AssertErrorMsg(lambda(() q->put("c")) "queue is full (maxLimit 2)"
         "fifo: full queue rejects put")
+    _AssertErrorClass(lambda(() q->put("c")) 'ycException::StateError
+        "fifo: full queue error is StateError")
     _Assert(q->size() == 2  "fifo: rejected put did not enqueue")
     _Assert(q->toList() == list("a" "b")  "fifo: rejected put kept order")
     q->get()

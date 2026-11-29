@@ -56,13 +56,14 @@ defmethod(initializeInstance (self(LIFO) \@key (maxLimit nil))
     ; **返回**
     ;   (t) - 安装完成后返回 t
     when(maxLimit && !(fixp(maxLimit) && maxLimit > 0)
-        error("%A: ?maxLimit must be nil or a positive integer, got %A" className(self) maxLimit)
+        ycException:::ArgumentError("%A: ?maxLimit must be nil or a positive integer, got %A"
+            className(self) maxLimit)->raise(?context nil)
     )
     let((data)
         data = makeInstance('_LIFOData ?maxLimit maxLimit)
 
         self->put = lambda((g_value "g")  ; -> self
-            ; 把 g_value 压到队首；满队列时以 error() 中断且不入队。
+            ; 把 g_value 压到队首；满队列时抛出 ycException:::StateError 且不入队。
             ;
             ; **参数**
             ;   g_value  (any) - 任意 SKILL 值
@@ -70,7 +71,8 @@ defmethod(initializeInstance (self(LIFO) \@key (maxLimit nil))
             ; **返回**
             ;   (LIFO) - self，支持链式
             when(data->maxLimit && data->count >= data->maxLimit
-                error("%A->put: queue is full (maxLimit %d)" className(self) data->maxLimit)
+                ycException:::StateError("%A->put: queue is full (maxLimit %d)"
+                    className(self) data->maxLimit)->raise(?context nil)
             )
             if(car(data->items)
             then
