@@ -276,7 +276,7 @@ procedure(Decode(t_str \@key (maxDepth nil) "tg")  ; -> table
     ; **返回**
     ;   (table) - 文档根表；语法或语义错误抛出 ycToml::DecodeError，参数错误以 error() 中断
     unless(stringp(t_str)
-        error("ycToml::Decode: expects a string")
+        ycException:::ArgumentError("ycToml::Decode: expects a string")->raise(?context nil)
     )
     unless(_ValidUtf8(t_str)
         ycToml::DecodeError("ycToml::Decode: invalid UTF-8")->raise(?context nil)
@@ -285,7 +285,7 @@ procedure(Decode(t_str \@key (maxDepth nil) "tg")  ; -> table
         maxDepth = _MaxDecodeDepth
     )
     unless(fixp(maxDepth) && maxDepth >= 1
-        error("ycToml::Decode: ?maxDepth must be a positive fixnum")
+        ycException:::RangeError("ycToml::Decode: ?maxDepth must be a positive fixnum")->raise(?context nil)
     )
     _DecodeText(t_str maxDepth)
 )

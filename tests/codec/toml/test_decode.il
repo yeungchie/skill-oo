@@ -185,6 +185,8 @@ let((v arr a b)
     _AssertError(lambda(() ycToml::Decode("[a\n"))  "decode: unterminated table errors")
     _AssertError(lambda(() ycToml::Decode(1))  "decode: non-string input errors")
     _AssertError(lambda(() ycToml::Decode("a = 1" ?maxDepth 0))  "decode: zero maxDepth errors")
+    _AssertErrorClass(lambda(() ycToml::Decode("a = 1" ?maxDepth 0)) 'ycException::RangeError
+        "decode: zero maxDepth is RangeError")
     _AssertError(lambda(() ycToml::Decode("a = 1" ?maxDepth 1.5))  "decode: float maxDepth errors")
     _AssertError(lambda(() ycToml::Decode("a = [[1]]" ?maxDepth 1))  "decode: nesting limit errors")
     _AssertError(lambda(() ycToml::Decode("a.b = 1" ?maxDepth 1))  "decode: dotted key depth limit")

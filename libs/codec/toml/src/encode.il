@@ -23,14 +23,15 @@ procedure(_KeyStr(g_key g_opt "gg")  ; -> str
     ; **返回**
     ;   (str) - 键文本；其他键型报错
     when(g_opt["strict"] && !stringp(g_key)
-        error("ycToml::Encode: strict mode requires string keys, got %A" g_key)
+        EncodeError("ycToml::Encode: strict mode requires string keys, got %A" g_key)->raise(?context nil)
     )
     cond(
         (stringp(g_key) g_key)
         (symbolp(g_key) symbolToString(g_key))
         (fixp(g_key) sprintf(nil "%d" g_key))
         (t
-            error("ycToml::Encode: unsupported table key of type %s" symbolToString(type(g_key)))
+            EncodeError("ycToml::Encode: unsupported table key of type %s"
+                symbolToString(type(g_key)))->raise(?context nil)
         )
     )
 )
@@ -74,7 +75,7 @@ procedure(_EncodeString(t_s "t")  ; -> str
     ; **返回**
     ;   (str) - 带双引号的 TOML 基本字符串
     unless(_ValidUtf8(t_s)
-        error("ycToml::Encode: invalid UTF-8 string")
+        EncodeError("ycToml::Encode: invalid UTF-8 string")->raise(?context nil)
     )
     let((len run p c)
         len = length(t_s)
@@ -160,7 +161,8 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
     ; **返回**
     ;   (str) - TOML 值文本；不可表示时以 error() 中断
     when(n_depth > g_opt["maxDepth"]
-        error("ycToml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycToml::Encode: nesting too deep (limit %d)"
+            g_opt["maxDepth"])->raise(?context nil)
     )
     cond(
         (g_val == nil
@@ -173,10 +175,10 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
             "false"
         )
         (g_val == ycCodec:::Null
-            error("ycToml::Encode: TOML has no null value")
+            EncodeError("ycToml::Encode: TOML has no null value")->raise(?context nil)
         )
         (g_val == ycCodec:::Missing
-            error("ycToml::Encode: cannot dump the Missing marker")
+            EncodeError("ycToml::Encode: cannot dump the Missing marker")->raise(?context nil)
         )
         (stringp(g_val)
             _EncodeString(g_val)
@@ -191,7 +193,8 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
             _EncodeArray(g_val n_depth g_opt)
         )
         (t
-            error("ycToml::Encode: cannot dump value of type %s" symbolToString(type(g_val)))
+            EncodeError("ycToml::Encode: cannot dump value of type %s"
+                symbolToString(type(g_val)))->raise(?context nil)
         )
     )
 )
@@ -258,7 +261,8 @@ procedure(_TableKeys(g_obj g_opt "gg")  ; -> list
         foreach(key2 g_obj
             text = _KeyStr(key2 g_opt)
             when(byText[text] != ycCodec:::Missing
-                error("ycToml::Encode: duplicate key %A after string conversion" text)
+                EncodeError("ycToml::Encode: duplicate key %A after string conversion"
+                    text)->raise(?context nil)
             )
             byText[text] = key2
             texts = tconc(texts text)
@@ -331,7 +335,8 @@ procedure(_EmitTable(l_p g_obj l_path n_depth g_opt "lglxg")  ; -> list
     ; **返回**
     ;   (list) - 更新后的行容器
     when(n_depth > g_opt["maxDepth"]
-        error("ycToml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycToml::Encode: nesting too deep (limit %d)"
+            g_opt["maxDepth"])->raise(?context nil)
     )
     l_p = _EmitHeader(l_p l_path nil)
     _EmitBody(l_p g_obj l_path n_depth g_opt)
@@ -350,7 +355,8 @@ procedure(_EmitBody(l_p g_obj l_path n_depth g_opt "lglxg")  ; -> list
     ; **返回**
     ;   (list) - 更新后的行容器
     when(n_depth > g_opt["maxDepth"]
-        error("ycToml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycToml::Encode: nesting too deep (limit %d)"
+            g_opt["maxDepth"])->raise(?context nil)
     )
     let((keys val child)
         keys = _TableKeys(g_obj g_opt)
@@ -396,10 +402,10 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (finalNewline t) (maxDe
         maxDepth = _MaxEncodeDepth
     )
     unless(fixp(maxDepth) && maxDepth >= 1
-        error("ycToml::Encode: ?maxDepth must be a positive fixnum")
+        ycException:::RangeError("ycToml::Encode: ?maxDepth must be a positive fixnum")->raise(?context nil)
     )
     unless(tablep(g_val)
-        error("ycToml::Encode: root value must be a table")
+        ycException:::ArgumentError("ycToml::Encode: root value must be a table")->raise(?context nil)
     )
     let((opt p out)
         opt = makeTable("ycTomlOpt")

@@ -162,6 +162,8 @@ let((v a2 b out inner)
     _AssertError(lambda(() ycToml::Encode(v))  "encode: Null errors")
     v["n"] = ycCodec::Missing
     _AssertError(lambda(() ycToml::Encode(v))  "encode: Missing errors")
+    _AssertErrorClass(lambda(() ycToml::Encode(v)) 'ycToml::EncodeError
+        "encode: Missing is EncodeError")
     v["n"] = 'foo
     _AssertError(lambda(() ycToml::Encode(v))  "encode: symbol value errors")
 
@@ -178,6 +180,8 @@ let((v a2 b out inner)
     _Assert(ycToml::Decode(out)["tbl"]["x"] == ycCodec::True  "encode/decode: table roundtrip")
 
     _AssertErrorMsg(lambda(() ycToml::Encode("x")) "root value must be a table"  "encode: root error message")
+    _AssertErrorClass(lambda(() ycToml::Encode("x")) 'ycException::ArgumentError
+        "encode: root value is ArgumentError")
     _AssertErrorMsg(lambda(() ycToml::Encode(v ?maxDepth 0)) "maxDepth"  "encode: maxDepth error message")
 )
 _TestChildDone = t

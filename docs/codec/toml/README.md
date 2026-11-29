@@ -10,7 +10,7 @@ Cadence SKILL++ 的 TOML 1.0 编解码库。
 + 解码返回根 `table`；编码输入必须是 `table`。
 + 日期与时间解码为原始文本字符串，编码时按普通字符串加引号；不做日期时间对象转换。
 + 布尔值使用 `ycCodec::True` / `ycCodec::False`；缺键返回 `ycCodec::Missing`；TOML 无 null。
-+ 整数按 32 位 fixnum 范围校验，越界以 `error()` 中断；浮点支持 `inf` / `nan`。
++ 整数按 32 位 fixnum 范围校验，越界抛出类型化的 `ycException` 错误；浮点支持 `inf` / `nan`。
 + 解码 `nil` 表示空数组；编码 `nil` 输出 `[]`。表数组解码为 table 列表。
 + 输入与输出字符串必须是合法 UTF-8；解码剥离开头 BOM，接受 LF / CRLF / CR 行尾；语法错误通常带行列号。
 
@@ -81,7 +81,7 @@ ycToml::Decode(
 
 **描述**
 
-解码完整 TOML 文档为根 `table`。支持 TOML 1.0 的注释、裸键/引号键/点分键、表、表数组、内联表、数组、基本字符串/字面量字符串/多行字符串、整数、浮点、布尔和日期时间。数组与块式表结构允许换行和注释；内联表禁止换行与尾逗号；重复键、表冲突、非法转义、非法数字、非法日期、非法 UTF-8 和未闭合结构均以 `error()` 中断。`?maxDepth` 限制嵌套深度，防止过深结构耗尽栈（默认 800）。
+解码完整 TOML 文档为根 `table`。支持 TOML 1.0 的注释、裸键/引号键/点分键、表、表数组、内联表、数组、基本字符串/字面量字符串/多行字符串、整数、浮点、布尔和日期时间。数组与块式表结构允许换行和注释；内联表禁止换行与尾逗号；重复键、表冲突、非法转义、非法数字、非法日期、非法 UTF-8 和未闭合结构均抛出类型化的 `ycException` 错误。`?maxDepth` 限制嵌套深度，防止过深结构耗尽栈（默认 800）。
 
 日期、时间和日期时间保留输入原文，不转换为时间对象；解码结果与字符串无法区分。
 
@@ -90,11 +90,11 @@ ycToml::Decode(
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_str | str | | 输入文本 |
-| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限以 `error()` 中断） |
+| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限抛出类型化的 `ycException` 错误） |
 
 **返回值**
 
-`table` — 文档根表；空文档返回空表。语法或语义错误以 `error()` 中断；多数消息带 `line` / `column`，Unicode 码点错误（超范围或代理区）不带。
+`table` — 文档根表；空文档返回空表。语法或语义错误抛出类型化的 `ycException` 错误；多数消息带 `line` / `column`，Unicode 码点错误（超范围或代理区）不带。
 
 **例程**
 
@@ -176,9 +176,9 @@ ycToml::Encode(
 
 **描述**
 
-编码根 `table` 为 TOML 文本。根中的标量/数组键值先输出，子表以 `[a.b]` 分节，表数组以 `[[a.b]]` 分节；分节之间空一行。空根输出空字符串。`nil` 输出空数组，`t` 与 `ycCodec::True` 输出 `true`，`ycCodec::False` 输出 `false`；`ycCodec::Null`、`ycCodec::Missing`、普通符号和其他不可表示值以 `error()` 中断。浮点的 `inf` / `nan` 按 TOML 字面量输出；字符串按键与值分别转义；非法 UTF-8 字符串以 `error()` 中断。
+编码根 `table` 为 TOML 文本。根中的标量/数组键值先输出，子表以 `[a.b]` 分节，表数组以 `[[a.b]]` 分节；分节之间空一行。空根输出空字符串。`nil` 输出空数组，`t` 与 `ycCodec::True` 输出 `true`，`ycCodec::False` 输出 `false`；`ycCodec::Null`、`ycCodec::Missing`、普通符号和其他不可表示值抛出类型化的 `ycException` 错误。浮点的 `inf` / `nan` 按 TOML 字面量输出；字符串按键与值分别转义；非法 UTF-8 字符串抛出类型化的 `ycException` 错误。
 
-键默认把字符串原样、符号取符号名、fixnum 转十进制；转换后发生碰撞时以 `error()` 中断。`?strict t` 要求键必须为字符串。表键默认按表序输出；需要确定性结果时传 `?sortKeys t`。`?finalNewline nil` 关闭非空输出的末尾换行。
+键默认把字符串原样、符号取符号名、fixnum 转十进制；转换后发生碰撞时抛出类型化的 `ycException` 错误。`?strict t` 要求键必须为字符串。表键默认按表序输出；需要确定性结果时传 `?sortKeys t`。`?finalNewline nil` 关闭非空输出的末尾换行。
 
 日期时间不自动识别：字符串中的日期文本按普通字符串加引号输出。
 
@@ -188,13 +188,13 @@ ycToml::Encode(
 | --- | --- | --- | --- |
 | g_val | table | | 根表 |
 | ?sortKeys g_sort | t / nil | nil | 每层键是否按字符串升序输出；默认随表序 |
-| ?strict g_strict | t / nil | nil | t 时键必须为字符串，符号/整数键以 `error()` 中断 |
+| ?strict g_strict | t / nil | nil | t 时键必须为字符串，符号/整数键抛出类型化的 `ycException` 错误 |
 | ?finalNewline g_finalNewline | t / nil | t | 非空输出末尾是否补换行 |
-| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限以 `error()` 中断） |
+| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限抛出类型化的 `ycException` 错误） |
 
 **返回值**
 
-`str` — TOML 文本；无法表示或根不是 `table` 时以 `error()` 中断。
+`str` — TOML 文本；无法表示或根不是 `table` 时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -260,11 +260,25 @@ ycTry(
 ; => 2
 ```
 
-入参类型、`?maxDepth`、`?format` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+`ycToml::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时的不可表示值、非字符串键、非法 UTF-8、重复键与嵌套过深。
+
+```lisp
+ycTry(
+    ycToml::Encode(ycCodec::Missing)
+    ?except(e)
+        ycErrorCase(e
+            (ycToml::EncodeError "encode error")
+            (t "other")
+        )
+)
+; => "encode error"
+```
+
+入参类型、`?maxDepth`、`?format` 等调用方式错误抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
 
 ## 边界说明
 
-+ 整数超出 32 位 fixnum 范围时以 `error()` 中断，不截断、不回绕。
++ 整数超出 32 位 fixnum 范围时抛出类型化的 `ycException` 错误，不截断、不回绕。
 + 解码后的日期时间与普通字符串不可区分；需要保留类型语义时，由调用方自行约定字段。
 + `\u0000` 解码为空串：SKILL 字符串不能稳定承载 NUL 字节；其余 Unicode 标量值正常编码。
 + 空数组与空表数组都表示为 `nil`；编码 `nil` 输出空数组 `[]`，无法保留原始书写形式。

@@ -335,10 +335,10 @@ procedure(_Utf8Str(n_cp "x")  ; -> str
     cond(
         (n_cp == 0 "")
         (n_cp < 0 || n_cp > 1114111
-            error("ycToml::Decode: invalid Unicode codepoint %d" n_cp)
+            DecodeError("ycToml::Decode: invalid Unicode codepoint %d" n_cp)->raise(?context nil)
         )
         (n_cp >= 55296 && n_cp <= 57343
-            error("ycToml::Decode: invalid Unicode codepoint %d" n_cp)
+            DecodeError("ycToml::Decode: invalid Unicode codepoint %d" n_cp)->raise(?context nil)
         )
         (n_cp < 128
             strcat(intToChar(n_cp))

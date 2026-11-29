@@ -7,6 +7,12 @@ ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycToml::DecodeError")
     ; **返回**
     ;   (DecodeError) - 构造器 ycToml::DecodeError(t_fmt ...) 返回错误对象
 
+ycExceptionDef(EncodeError ycCodec:::EncodeError ?source "ycToml::EncodeError")
+    ; EncodeError：TOML 编码失败。
+    ;
+    ; **返回**
+    ;   (EncodeError) - 构造器 ycToml::EncodeError(t_fmt ...) 返回错误对象
+
 
 unuseNamespace("ycToml")
 

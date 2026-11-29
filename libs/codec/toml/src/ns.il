@@ -5,6 +5,7 @@ addToNamespace("ycToml"
     mapcar('symbolToString '(
         ; error.il
         DecodeError  ; proc, class
+        EncodeError  ; proc, class
 
         ; decode.il
         Decode  ; proc
