@@ -3,8 +3,12 @@ _LogReset()
 ; ---- 构造器 ----
 _AssertErrorMsg(lambda(() ycLog::Logger("x" ?level 'trace))
     "ycLog::Logger: unknown level"  "error: unknown level")
+_AssertErrorClass(lambda(() ycLog::Logger("x" ?level 'trace)) 'ycException::ArgumentError
+    "error: unknown level is ArgumentError")
 _AssertErrorMsg(lambda(() ycLog::Logger("x" ?level "info"))
     "ycLog::Logger: unknown level"  "error: level type")
+_AssertErrorClass(lambda(() ycLog::Logger("x" ?level "info")) 'ycException::ArgumentError
+    "error: level type is ArgumentError")
 _AssertErrorMsg(lambda(() ycLog::Logger("x" ?console "yes"))
     "?console must be t or nil"  "error: console flag")
 _AssertErrorMsg(lambda(() ycLog::Logger("x" ?append 1))

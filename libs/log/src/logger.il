@@ -120,7 +120,8 @@ procedure(_CheckFlag(g_value t_name t_ctx "gtt")  ; -> t | nil
     ; **返回**
     ;   (t|nil) - 原值；非 t/nil 时 error
     unless(g_value == t || g_value == nil
-        error("%s: ?%s must be t or nil, got %A" t_ctx t_name g_value)
+        ycException:::ArgumentError("%s: ?%s must be t or nil, got %A"
+            t_ctx t_name g_value)->raise(?context nil)
     )
     g_value
 )
@@ -197,12 +198,12 @@ procedure(_emit(t_method s_level t_fmt l_args)  ; -> Logger
     let((parts line msg)
         parts = _LevelParts(s_level)
         unless(parts
-            error("%A->%s: unknown level %A, expected debug, info, warn or error"
-                className(self) t_method s_level)
+            ycException:::ArgumentError("%A->%s: unknown level %A, expected debug, info, warn or error"
+                className(self) t_method s_level)->raise(?context nil)
         )
         unless(stringp(t_fmt)
-            error("%A->%s: message must be a string, got %A"
-                className(self) t_method t_fmt)
+            ycException:::ArgumentError("%A->%s: message must be a string, got %A"
+                className(self) t_method t_fmt)->raise(?context nil)
         )
         when(car(parts) >= car(_LevelParts(self->_data->level))
             msg = if(l_args apply('lsprintf t_fmt l_args) t_fmt)
@@ -305,8 +306,8 @@ self->setLevel = lambda((s_level "s")  ; -> self
     ; **返回**
     ;   (Logger) - self；未知级别 error
     unless(_LevelParts(s_level)
-        error("%A->setLevel: unknown level %A, expected debug, info, warn or error"
-            className(self) s_level)
+        ycException:::ArgumentError("%A->setLevel: unknown level %A, expected debug, info, warn or error"
+            className(self) s_level)->raise(?context nil)
     )
     self->_data->level = s_level
     self
@@ -360,33 +361,36 @@ procedure(Logger(t_name \@key (level 'info) (file nil) (console t) (append t) (f
     ;   (Logger) - 新日志器；参数非法或文件打不开时 error
     let((port)
         unless(_LevelParts(level)
-            error("ycLog::Logger: unknown level %A, expected debug, info, warn or error" level)
+            ycException:::ArgumentError("ycLog::Logger: unknown level %A, expected debug, info, warn or error"
+                level)->raise(?context nil)
         )
         _CheckFlag(console "console" "ycLog::Logger")
         _CheckFlag(append "append" "ycLog::Logger")
         _CheckFlag(flush "flush" "ycLog::Logger")
         when(file != nil && !stringp(file)
-            error("ycLog::Logger: ?file must be a string or nil, got %A" file)
+            ycException:::ArgumentError("ycLog::Logger: ?file must be a string or nil, got %A"
+                file)->raise(?context nil)
         )
         when(file == ""
-            error("ycLog::Logger: ?file must not be empty")
+            ycException:::ArgumentError("ycLog::Logger: ?file must not be empty")->raise(?context nil)
         )
         when(timeFormat != nil && !stringp(timeFormat)
-            error("ycLog::Logger: ?timeFormat must be a string or nil, got %A" timeFormat)
+            ycException:::ArgumentError("ycLog::Logger: ?timeFormat must be a string or nil, got %A"
+                timeFormat)->raise(?context nil)
         )
         when(timeFormat == ""
-            error("ycLog::Logger: ?timeFormat must not be empty; use nil to disable timestamps")
+            ycException:::ArgumentError("ycLog::Logger: ?timeFormat must not be empty; use nil to disable timestamps")->raise(?context nil)
         )
         when(timeFormat
             unless(fboundp('ycDateTime:::Current)
-                error("ycLog::Logger: ycDateTime is not loaded")
+                ycException:::DependencyError("ycLog::Logger: ycDateTime is not loaded")->raise(?context nil)
             )
             let((res err)
                 res = errset(ycDateTime:::Current()->format(timeFormat) nil)
                 err = errset.errset
                 unless(res
-                    error("ycLog::Logger: invalid ?timeFormat %A: %s"
-                        timeFormat _TimeFormatReason(err))
+                    ycException:::ArgumentError("ycLog::Logger: invalid ?timeFormat %A: %s"
+                        timeFormat _TimeFormatReason(err))->raise(?context nil)
                 )
             )
         )
