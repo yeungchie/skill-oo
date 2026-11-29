@@ -119,7 +119,7 @@ procedure(NaturalSort(l_items \@key (reverse nil) "lg")  ; -> list
         foreach(item l_items
             idx++
             unless(stringp(item)
-                error("ycString::NaturalSort: item #%d must be a string, got %A" idx item)
+                ycException:::ArgumentError("ycString::NaturalSort: item #%d must be a string, got %A" idx item)->raise(?context nil)
             )
         )
         out = sort(copy(l_items) 'ycString::NaturalLess)

@@ -93,7 +93,7 @@ procedure(JoinWords(l_words \@key (style "snake") "lt")  ; -> str
     ; **返回**
     ;   (str) - 拼接结果；空列表为空串
     unless(member(style '("snake" "kebab" "camel" "pascal"))
-        error("ycString::JoinWords: unknown style %A" style)
+        ycException:::NotSupportedError("ycString::JoinWords: unknown style %A" style)->raise(?context nil)
     )
     let((p i sep w)
         sep = cond(
@@ -105,7 +105,7 @@ procedure(JoinWords(l_words \@key (style "snake") "lt")  ; -> str
         foreach(item l_words
             i++
             unless(stringp(item)
-                error("ycString::JoinWords: item #%d is not a string (%A)" i item)
+                ycException:::ArgumentError("ycString::JoinWords: item #%d is not a string (%A)" i item)->raise(?context nil)
             )
             unless(i == 1
                 when(sep != ""
@@ -141,7 +141,7 @@ procedure(Sanitize(t_s \@key (style "snake") "tt")  ; -> str
     let((w r)
         w = Words(t_s)
         unless(w
-            error("ycString::Sanitize: no valid characters (%A)" t_s)
+            ycException:::ValueError("ycString::Sanitize: no valid characters (%A)" t_s)->raise(?context nil)
         )
         r = JoinWords(w ?style style)
         when(_IsDigitChar(substring(r 1 1))

@@ -137,10 +137,20 @@ _AssertErrorMsg(
     "width must be a non-negative integer"
     "String: pad rejects a negative width"
 )
+_AssertErrorClass(
+    lambda(() ycString::String("a")->pad(-1))
+    'ycException::RangeError
+    "String: pad negative width is RangeError"
+)
 _AssertErrorMsg(
     lambda(() ycString::String("a")->width(?unit "px"))
     "unknown unit"
     "String: width rejects an unknown unit"
+)
+_AssertErrorClass(
+    lambda(() ycString::String("a")->width(?unit "px"))
+    'ycException::NotSupportedError
+    "String: unknown unit is NotSupportedError"
 )
 _AssertErrorMsg(
     lambda(() ycString::String("a")->count(""))

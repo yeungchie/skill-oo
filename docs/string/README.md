@@ -214,7 +214,7 @@ s->pad(
 
 **描述**
 
-补足到目标宽度，返回新的 `String`；永不截断。宽度按 `?unit` 计：`"display"`（默认）为显示列宽，`"char"` 为码点数；补在 `?side` 指定的一端。`n_width` 为负数、`?fill` 非单字符（显示模式下还须单列宽）、`?side` / `?unit` / `?ambiguous` 取值非法时以 `error()` 中断。
+补足到目标宽度，返回新的 `String`；永不截断。宽度按 `?unit` 计：`"display"`（默认）为显示列宽，`"char"` 为码点数；补在 `?side` 指定的一端。`n_width` 为负数、`?fill` 非单字符（显示模式下还须单列宽）、`?side` / `?unit` / `?ambiguous` 取值非法时抛出对应的 `ycException` 子类（`RangeError` / `ArgumentError` / `NotSupportedError`）。
 
 **参数**
 
@@ -252,7 +252,7 @@ s->width(
 
 **描述**
 
-计算当前字符串的显示列宽或码点数。`"display"` 按显示列宽计（控制字符为 0、East Asian Wide/Fullwidth 为 2、Ambiguous 由 `?ambiguous` 决定），`"char"` 按 UTF-8 码点数计；`?unit` 或 `?ambiguous` 取值非法时以 `error()` 中断。
+计算当前字符串的显示列宽或码点数。`"display"` 按显示列宽计（控制字符为 0、East Asian Wide/Fullwidth 为 2、Ambiguous 由 `?ambiguous` 决定），`"char"` 按 UTF-8 码点数计；`?unit` 或 `?ambiguous` 取值非法时非法时抛出 `NotSupportedError`（`?unit`）或 `ArgumentError`（`?ambiguous`）。
 
 **参数**
 
@@ -340,7 +340,7 @@ s->count(
 
 **描述**
 
-统计 `t_sub` 的非重叠出现次数；`t_sub` 不能为空，正则无效时以 `error()` 中断。
+统计 `t_sub` 的非重叠出现次数；`t_sub` 不能为空，正则无效时抛出 `ycRegEx` 的类型化错误。
 
 **参数**
 
@@ -428,7 +428,7 @@ s->split(
 
 **描述**
 
-切分当前字符串。缺省按空白字符连续段切分并丢弃空段；给定 `?sep` 时按字面分隔符切分并保留空段；`?sep` 配 `?regex t` 时按正则模式切分；`?keepEmpty nil` 时去除空段。字面分隔符不能为空串，正则模式要求非空模式，正则无效时以 `error()` 中断。
+切分当前字符串。缺省按空白字符连续段切分并丢弃空段；给定 `?sep` 时按字面分隔符切分并保留空段；`?sep` 配 `?regex t` 时按正则模式切分；`?keepEmpty nil` 时去除空段。字面分隔符不能为空串，正则模式要求非空模式，正则无效时抛出 `ycRegEx` 的类型化错误。
 
 **参数**
 
@@ -459,7 +459,7 @@ s->join(l_items)
 
 **描述**
 
-以当前字符串为分隔符连接 `l_items`，返回新的 `String`；空列表为空串。`l_items` 中任一项不是字符串时以 `error()` 中断。
+以当前字符串为分隔符连接 `l_items`，返回新的 `String`；空列表为空串。`l_items` 中任一项不是字符串时抛出 `ArgumentError`。
 
 **参数**
 
@@ -493,7 +493,7 @@ s->replace(
 
 **描述**
 
-替换全部出现（非重叠），返回新的 `String`；无匹配时新对象内容相同。`t_old` 在字面模式下不能为空串，`?regex t` 时按正则模式解释且模式不能为空；正则无效时以 `error()` 中断。
+替换全部出现（非重叠），返回新的 `String`；无匹配时新对象内容相同。`t_old` 在字面模式下不能为空串，`?regex t` 时按正则模式解释且模式不能为空；正则无效时抛出 `ArgumentError` 或 `ycRegEx` 的类型化错误。
 
 **参数**
 
@@ -555,7 +555,7 @@ s->unescape(
 
 **描述**
 
-还原 `Escape` 的转义序列，返回新的 `String`；`?strict` 非 `nil` 时遇到未知转义或悬尾反斜杠以 `error()` 中断。
+还原 `Escape` 的转义序列，返回新的 `String`；`?strict` 非 `nil` 时遇到未知转义或悬尾反斜杠抛出 `ParseError`。
 
 **参数**
 
@@ -586,7 +586,7 @@ s->sanitize(
 
 **描述**
 
-清洗为合法标识符形态，返回新的 `String`；数字开头补下划线。没有可用字符或 `?style` 取值非法时以 `error()` 中断。
+清洗为合法标识符形态，返回新的 `String`；数字开头补下划线。没有可用字符或 `?style` 取值非法时抛出 `ValueError`（无可用字符）或 `NotSupportedError`（`?style` 非法）。
 
 **参数**
 
@@ -859,7 +859,7 @@ ycString::Pad(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?side`、`?unit`、`?ambiguous` 值以 `error()` 中断。
+其他 `?side`、`?unit`、`?ambiguous` 值抛出 `NotSupportedError`（`?side`/`?unit`）或 `ArgumentError`（`?ambiguous`）。
 
 **返回值**
 
@@ -892,7 +892,7 @@ ycString::Width(
 
 **描述**
 
-计算显示列宽（默认）或码点数。`"display"` 按显示列宽逐码点求和（规则同 `ycUtf8`）；`"char"` 数 UTF-8 码点。`?unit` 取其他值时以 `error()` 中断。
+计算显示列宽（默认）或码点数。`"display"` 按显示列宽逐码点求和（规则同 `ycUtf8`）；`"char"` 数 UTF-8 码点。`?unit` 取其他值时抛出 `NotSupportedError`。
 
 **参数**
 
@@ -916,7 +916,7 @@ ycString::Width(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?unit`、`?ambiguous` 值以 `error()` 中断。
+其他 `?unit`、`?ambiguous` 值抛出 `NotSupportedError`（`?unit`）或 `ArgumentError`（`?ambiguous`）。
 
 **返回值**
 
@@ -986,7 +986,7 @@ ycString::Join(
 
 **描述**
 
-以 `?sep` 连接字符串列表；元素须全为字符串，否则以 `error()` 中断。默认空串，即直接拼接；需要空格时显式传 `?sep " "`。空列表返回空串。
+以 `?sep` 连接字符串列表；元素须全为字符串，否则抛出 `ArgumentError`。默认空串，即直接拼接；需要空格时显式传 `?sep " "`。空列表返回空串。
 
 **参数**
 
@@ -1206,14 +1206,14 @@ ycString::Unescape(
 
 **描述**
 
-还原 `ycString::Escape` 的转义序列。默认未知转义与悬尾反斜杠原样保留；`?strict` 非 nil 时两者均以 `error()` 中断。
+还原 `ycString::Escape` 的转义序列。默认未知转义与悬尾反斜杠原样保留；`?strict` 非 nil 时两者均抛出 `ParseError`。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_s | str |  | 输入串 |
-| ?strict g_strict | any | nil | 非 nil 时未知转义与悬尾反斜杠以 `error()` 中断 |
+| ?strict g_strict | any | nil | 非 nil 时未知转义与悬尾反斜杠抛出 `ParseError` |
 
 **返回值**
 
@@ -1294,7 +1294,7 @@ ycString::JoinWords(
 | `"camel"` | 首词小写，后续词首字母大写 |
 | `"pascal"` | 各词首字母大写 |
 
-其他值以 `error()` 中断。
+其他值抛出 `ArgumentError`。
 
 **返回值**
 
@@ -1323,7 +1323,7 @@ ycString::Sanitize(
 
 **描述**
 
-把任意字符串清洗为指定风格的标识符：等价 `ycString::Words` 切词后 `ycString::JoinWords` 拼接；结果以数字开头时前置下划线。无有效字符时以 `error()` 中断。
+把任意字符串清洗为指定风格的标识符：等价 `ycString::Words` 切词后 `ycString::JoinWords` 拼接；结果以数字开头时前置下划线。无有效字符时抛出 `ValueError`。
 
 **参数**
 
@@ -1341,7 +1341,7 @@ ycString::Sanitize(
 | `"camel"` | 首词小写，后续词首字母大写 |
 | `"pascal"` | 各词首字母大写 |
 
-其他值以 `error()` 中断。
+其他值抛出 `NotSupportedError`。
 
 **返回值**
 
@@ -1476,7 +1476,7 @@ ycString::NaturalLess(
 
 **描述**
 
-按自然序比较两个串：连续数字段按数值大小比（`VDD2` 在 `VDD10` 之前），其余字符按大小写不敏感比；两串在不敏感比较下完全相同时，回落到原串比较定序（大写在前），保证顺序可复现。数字段按「有效位数 → 数字串 → 前导零个数」比较，任意长度都不丢精度；数值相等时前导零少的在前（`a1` 在 `a02` 之前）。可直接交给 `sort` 使用；`sort` 会改动入参列表，排序副本用 `ycString::NaturalSort` 或先 `copy`。非字符串实参以 `error()` 中断。
+按自然序比较两个串：连续数字段按数值大小比（`VDD2` 在 `VDD10` 之前），其余字符按大小写不敏感比；两串在不敏感比较下完全相同时，回落到原串比较定序（大写在前），保证顺序可复现。数字段按「有效位数 → 数字串 → 前导零个数」比较，任意长度都不丢精度；数值相等时前导零少的在前（`a1` 在 `a02` 之前）。可直接交给 `sort` 使用；`sort` 会改动入参列表，排序副本用 `ycString::NaturalSort` 或先 `copy`。非字符串实参抛出 `ArgumentError`。
 
 **参数**
 
@@ -1525,7 +1525,7 @@ ycString::NaturalSort(
 
 **描述**
 
-返回按自然序排序的新列表，比较规则同 `ycString::NaturalLess`；入参列表保持原样。`?reverse` 非 `nil` 时降序。列表内出现非字符串元素、或实参不是列表时以 `error()` 中断。
+返回按自然序排序的新列表，比较规则同 `ycString::NaturalLess`；入参列表保持原样。`?reverse` 非 `nil` 时降序。列表内出现非字符串元素、或实参不是列表时抛出 `ArgumentError`。
 
 **参数**
 

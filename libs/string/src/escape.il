@@ -70,14 +70,14 @@ procedure(Unescape(t_s \@key (strict nil) "tg")  ; -> str
                         (nx == "n" p = tconc(p "\n"))
                         (nx == "t" p = tconc(p "\t"))
                         (nx == "r" p = tconc(p "\r"))
-                        (strict error("ycString::Unescape: unknown escape \\%s" nx))
+                        (strict ycException:::ParseError("ycString::Unescape: unknown escape \\%s" nx)->raise(?context nil))
                         (t p = tconc(p strcat("\\" nx)))
                     )
                     i = i + 2
                 else
                     when(ch == "\\"
                         if(strict
-                            error("ycString::Unescape: trailing backslash")
+                            ycException:::ParseError("ycString::Unescape: trailing backslash")->raise(?context nil)
                             p = tconc(p "\\")
                         )
                     )

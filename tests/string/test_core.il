@@ -72,6 +72,11 @@ _AssertErrorMsg(
     "ycString::Split: separator must not be empty"
     "Split: empty separator"
 )
+_AssertErrorClass(
+    lambda(() ycString::Split("a" ?sep ""))
+    'ycException::ArgumentError
+    "Split: empty separator is ArgumentError"
+)
 _AssertErrorMsg(
     lambda(() ycString::Split("a" ?regex t))
     "ycString::Split: regex mode needs a non-empty pattern"

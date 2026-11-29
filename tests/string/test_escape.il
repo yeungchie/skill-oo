@@ -28,6 +28,11 @@ _AssertErrorMsg(
     "ycString::Unescape: trailing backslash"
     "unescape: strict trailing"
 )
+_AssertErrorClass(
+    lambda(() ycString::Unescape("a\\" ?strict t))
+    'ycException::ParseError
+    "unescape: trailing backslash is ParseError"
+)
 _Assert(ycString::Unescape(ycString::Escape("x\"y\\z")) == "x\"y\\z"  "unescape: escape roundtrip")
 
 _TestChildDone = t
