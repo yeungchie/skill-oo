@@ -185,7 +185,7 @@ _AssertErrorClass(lambda(() ycIO::Open(_IOTmp("x.txt") ?mode "b")) 'ycException:
     "open: invalid mode is ArgumentError")
 _AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("missing.txt")))  'ycException::PathNotFoundError "no such file"
     "open: missing file is typed as IO error")
-_AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("")))  'ycIO::Error "is a directory"
+_AssertErrorClassMsg(lambda(() ycIO::Open(_IOTmp("")))  'ycException::NotAFileError "is a directory"
     "open: directory is typed as IO error")
 _AssertErrorMsg(lambda(() ycIO::Open(""))  "empty path"
     "open: empty path rejected")
