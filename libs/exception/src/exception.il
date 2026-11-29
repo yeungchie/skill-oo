@@ -326,27 +326,27 @@ procedure(New(s_class t_fmt l_args g_source g_cause \@key (details nil))  ; -> E
     ;   (Error) - 指定类的新实例；参数非法或类不是 Error 子类时以 error() 中断
     let((res err msg)
         unless(symbolp(s_class) && s_class != t
-            error("ycException::New: class must be a symbol other than t, got %A"
+            _Fail("ycException::New: class must be a symbol other than t, got %A"
                 s_class)
         )
         unless(stringp(t_fmt)
-            error("ycException::New: message format must be a string, got %A"
+            _Fail("ycException::New: message format must be a string, got %A"
                 t_fmt)
         )
         unless(listp(l_args)
-            error("ycException::New: format arguments must be a list, got %A"
+            _Fail("ycException::New: format arguments must be a list, got %A"
                 l_args)
         )
         unless(g_source == nil || stringp(g_source)
-            error("ycException::New: source must be a string or nil, got %A"
+            _Fail("ycException::New: source must be a string or nil, got %A"
                 g_source)
         )
         unless(g_cause == nil || classp(g_cause 'Error)
-            error("ycException::New: cause must be an Error or nil, got %A"
+            _Fail("ycException::New: cause must be an Error or nil, got %A"
                 g_cause)
         )
         unless(details == nil || tablep(details)
-            error("ycException::New: details must be a table or nil, got %A"
+            _Fail("ycException::New: details must be a table or nil, got %A"
                 details)
         )
         msg = if(l_args apply('lsprintf t_fmt l_args) t_fmt)
@@ -360,12 +360,12 @@ procedure(New(s_class t_fmt l_args g_source g_cause \@key (details nil))  ; -> E
             nil
         )
         unless(res
-            error("ycException::New: cannot construct %A: %A"
+            _Fail("ycException::New: cannot construct %A: %A"
                 s_class errset.errset)
         )
         err = car(res)
         unless(classp(err 'Error)
-            error("ycException::New: %A is not a ycException::Error subclass"
+            _Fail("ycException::New: %A is not a ycException::Error subclass"
                 s_class)
         )
         err
@@ -385,11 +385,11 @@ procedure(Raise(g_err \@key (context '_Unset))  ; -> never
     ; **返回**
     ;   (never) - 总是抛出错误对象，不返回；参数非法时以 error() 中断
     unless(classp(g_err 'Error)
-        error("ycException::Raise: expected a ycException::Error, got %A"
+        _Fail("ycException::Raise: expected a ycException::Error, got %A"
             g_err)
     )
     unless(context == '_Unset || context == nil || stringp(context)
-        error("ycException::Raise: context must be a string or nil, got %A"
+        _Fail("ycException::Raise: context must be a string or nil, got %A"
             context)
     )
     _Throw(_ResolveContext(g_err context))
@@ -464,7 +464,7 @@ procedure(_Throw(g_err)  ; -> never
     ; **返回**
     ;   (never) - 总是抛出，不返回；参数非法时以 error() 中断
     unless(classp(g_err 'Error)
-        error("ycException: _Throw: expected a ycException::Error, got %A"
+        _Fail("ycException: _Throw: expected a ycException::Error, got %A"
             g_err)
     )
     ; 先记录再抛出；顶层 error() 中断后仍可查询完整错误数据。

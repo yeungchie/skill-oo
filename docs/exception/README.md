@@ -77,10 +77,10 @@ ycException::Error(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| t_fmt | str |  | 消息或格式串；不是字符串时以 `error()` 中断 |
+| t_fmt | str |  | 消息或格式串；不是字符串时抛出 `ycException::ArgumentError` |
 | ?source g_source | str / nil | `"ycException::Error"` | 错误来源；显式 `nil` 表示不记录 |
-| ?cause g_cause | Error / nil | nil | 原因链的上一级错误；不是错误对象时以 `error()` 中断 |
-| ?details g_details | table / nil | nil | 结构化详情表；不是表且不是 `nil` 时以 `error()` 中断 |
+| ?cause g_cause | Error / nil | nil | 原因链的上一级错误；不是错误对象时抛出 `ycException::ArgumentError` |
+| ?details g_details | table / nil | nil | 结构化详情表；不是表且不是 `nil` 时抛出 `ycException::ArgumentError` |
 | g_args | any |  | 可选格式参数；省略时 `t_fmt` 原样作为消息 |
 
 **返回值**
@@ -219,7 +219,7 @@ e->raise(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串以 `error()` 中断 |
+| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串抛出 `ycException::ArgumentError` |
 
 **例程**
 
@@ -579,8 +579,8 @@ ycException::Raise(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_err | Error |  | 待抛出的错误对象；其他类型以 `error()` 中断 |
-| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串以 `error()` 中断 |
+| g_err | Error |  | 待抛出的错误对象；其他类型抛出 `ycException::ArgumentError` |
+| ?context g_context | str / nil | 省略 | 抛出上下文；显式 `nil` 清空，非字符串抛出 `ycException::ArgumentError` |
 
 **返回值**
 
@@ -669,7 +669,7 @@ ycException::New(
 
 **返回值**
 
-`ycException::Error` — 指定类的新实例；类不存在、不是错误子类或构造失败时以 `error()` 中断。
+`ycException::Error` — 指定类的新实例；类不存在、不是错误子类或构造失败时抛出 `ycException::ArgumentError`。
 
 `New` 用 `errset` 包住构造过程；自定义子类的 `initializeInstance` 不应在其中主动 `Raise`，否则会被压成“cannot construct”诊断。
 
@@ -712,7 +712,7 @@ ycTry(
 - `?finally` 在正常返回、抛出、原生错误与外来 `throw` 四条路径上都执行。
 - 没有 `?except` 时，捕获到的错误继续抛出；`?finally` 仍会执行。
 - `{ ... }` 只是把多条语句合成一个 `progn` 的可选分组，不写也可以。
-- 本体为空、重复关键字、`?except` 出现在 `?finally` 之后、未知 `?xxx`、`?except(...)` 参数非法时，在展开期以 `error()` 中断。
+- 本体为空、重复关键字、`?except` 出现在 `?finally` 之后、未知 `?xxx`、`?except(...)` 参数非法时，在展开期抛出 `ycException::ArgumentError`。
 - 处理器自身报错或重抛时，`?finally` 仍会执行；清理段自身报错会覆盖原错误，且不会自动建立 `cause` 链。需要保留原错误时，在 `?except` 中执行可能失败的清理并用 `?cause` 显式包装；`?finally` 只应放保证不抛错的收尾。
 
 **参数**
@@ -764,7 +764,7 @@ ycErrorCase(
 => any
 ```
 
-按错误类分派已捕获的错误；它不负责捕获，捕获请用 `ycTry`。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时以 `error()` 中断。每个分支至少一个表达式，空分支在展开期以 `error()` 中断。分支先写具体子类、再写父类，否则父类分支会截走子类。
+按错误类分派已捕获的错误；它不负责捕获，捕获请用 `ycTry`。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时抛出 `ycException::ArgumentError`。每个分支至少一个表达式，空分支在展开期抛出 `ycException::ArgumentError`。分支先写具体子类、再写父类，否则父类分支会截走子类。
 
 **参数**
 
@@ -824,7 +824,7 @@ ycExceptionDef(
 
 **返回值**
 
-`progn` — 展开为类定义与构造器定义；参数非法时以 `error()` 中断。
+`progn` — 展开为类定义与构造器定义；参数非法时抛出 `ycException::ArgumentError`。
 
 **例程**
 

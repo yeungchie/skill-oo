@@ -107,30 +107,30 @@ defmacro(ycTry (\@rest l_args)
             cond(
                 ((item == '?except)
                     when(sawExcept
-                        error("ycTry: duplicate ?except")
+                        _Fail("ycTry: duplicate ?except")
                     )
                     when(sawFinally
-                        error("ycTry: ?except must appear before ?finally")
+                        _Fail("ycTry: ?except must appear before ?finally")
                     )
                     sawExcept = t
                     stage = 'except
                 )
                 ((listp(item) && car(item) == '?except)
                     when(sawExcept
-                        error("ycTry: duplicate ?except")
+                        _Fail("ycTry: duplicate ?except")
                     )
                     when(sawFinally
-                        error("ycTry: ?except must appear before ?finally")
+                        _Fail("ycTry: ?except must appear before ?finally")
                     )
                     unless(cdr(item) == nil
                         unless(length(cdr(item)) == 1
-                            error("ycTry: ?except(...) accepts at most one binding")
+                            _Fail("ycTry: ?except(...) accepts at most one binding")
                         )
                         exceptVar = cadr(item)
                         unless(symbolp(exceptVar)
                                 && exceptVar != nil
                                 && exceptVar != t
-                            error("ycTry: ?except(...) binding must be a symbol other than t or nil")
+                            _Fail("ycTry: ?except(...) binding must be a symbol other than t or nil")
                         )
                     )
                     sawExcept = t
@@ -138,17 +138,17 @@ defmacro(ycTry (\@rest l_args)
                 )
                 ((item == '?finally)
                     when(sawFinally
-                        error("ycTry: duplicate ?finally")
+                        _Fail("ycTry: duplicate ?finally")
                     )
                     sawFinally = t
                     stage = 'finally
                 )
                 ((listp(item) && car(item) == '?finally)
                     when(sawFinally
-                        error("ycTry: duplicate ?finally")
+                        _Fail("ycTry: duplicate ?finally")
                     )
                     unless(cdr(item) == nil
-                        error("ycTry: ?finally does not accept a binding")
+                        _Fail("ycTry: ?finally does not accept a binding")
                     )
                     sawFinally = t
                     stage = 'finally
@@ -158,10 +158,10 @@ defmacro(ycTry (\@rest l_args)
                         symbolp(car(item))
                         pcreMatchp("^\\?" symbolToString(car(item)))
                     )
-                    error("ycTry: unknown keyword %A" car(item))
+                    _Fail("ycTry: unknown keyword %A" car(item))
                 )
                 ((symbolp(item) && pcreMatchp("^\\?" symbolToString(item)))
-                    error("ycTry: unknown keyword %A" item)
+                    _Fail("ycTry: unknown keyword %A" item)
                 )
                 (t
                     cond(
@@ -179,11 +179,11 @@ defmacro(ycTry (\@rest l_args)
             )
         )
         unless(car(bodyForms)
-            error("ycTry: body is empty")
+            _Fail("ycTry: body is empty")
         )
         when(sawExcept
             unless(car(exceptForms)
-                error("ycTry: ?except requires at least one handler form")
+                _Fail("ycTry: ?except requires at least one handler form")
             )
         )
         bodyList = car(bodyForms)

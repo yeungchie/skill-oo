@@ -18,55 +18,55 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
         errClass = 'Error
         v = gensym()
         unless(l_clauses
-            error("ycErrorCase: at least one clause is required")
+            _Fail("ycErrorCase: at least one clause is required")
         )
         foreach(clause l_clauses
             unless(listp(clause) && clause
-                error("ycErrorCase: each clause must be a non-empty list")
+                _Fail("ycErrorCase: each clause must be a non-empty list")
             )
             target = car(clause)
             forms = cdr(clause)
             unless(forms
-                error("ycErrorCase: clause requires at least one body form")
+                _Fail("ycErrorCase: clause requires at least one body form")
             )
             cond(
                 (target == t
                     when(sawDefault
-                        error("ycErrorCase: t clause must be last")
+                        _Fail("ycErrorCase: t clause must be last")
                     )
                     sawDefault = t
                     test = t
                 )
                 (target == nil
-                    error("ycErrorCase: class list must not be empty")
+                    _Fail("ycErrorCase: class list must not be empty")
                 )
                 (symbolp(target)
                     when(sawDefault
-                        error("ycErrorCase: t clause must be last")
+                        _Fail("ycErrorCase: t clause must be last")
                     )
                     unless(target != nil && target != t
-                        error("ycErrorCase: class name must be a symbol other than t or nil")
+                        _Fail("ycErrorCase: class name must be a symbol other than t or nil")
                     )
                     test = list('classp v list('quote target))
                 )
                 (listp(target)
                     when(sawDefault
-                        error("ycErrorCase: t clause must be last")
+                        _Fail("ycErrorCase: t clause must be last")
                     )
                     unless(target
-                        error("ycErrorCase: class list must not be empty")
+                        _Fail("ycErrorCase: class list must not be empty")
                     )
                     tests = nil
                     foreach(cls target
                         unless(symbolp(cls) && cls != nil && cls != t
-                            error("ycErrorCase: class list elements must be symbols other than t or nil")
+                            _Fail("ycErrorCase: class list elements must be symbols other than t or nil")
                         )
                         tests = tconc(tests list('classp v list('quote cls)))
                     )
                     test = cons('or cdr(tests))
                 )
                 (t
-                    error("ycErrorCase: clause head must be a class symbol, a class list, or t")
+                    _Fail("ycErrorCase: clause head must be a class symbol, a class list, or t")
                 )
             )
             clauses = tconc(clauses cons(test forms))
@@ -75,7 +75,7 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
         `let((,v)
             ,v = ,g_expr
             unless(classp(,v ',errClass)
-                error("ycErrorCase: expected a ycException::Error, got %A" ,v)
+                _Fail("ycErrorCase: expected a ycException::Error, got %A" ,v)
             )
             cond(,@clauses)
     )

@@ -1,6 +1,19 @@
 useNamespace("ycException")
 
 
+procedure(_Fail(t_format \@rest l_args "tg")  ; -> never
+    ; 抛出用法错误。
+    ;
+    ; **参数**
+    ;   t_format  (str) - 消息或格式串
+    ;   l_args    (list) - 格式参数
+    ;
+    ; **返回**
+    ;   (never) - 总是抛出 ArgumentError
+    ArgumentError(if(l_args apply('lsprintf t_format l_args) t_format))->raise(?context nil)
+)
+
+
 defmacro(ycExceptionDef (s_name s_parent \@key (source '_Unset))
     ; 一步定义 ycException::Error 的子类及其构造器。
     ;
@@ -18,13 +31,13 @@ defmacro(ycExceptionDef (s_name s_parent \@key (source '_Unset))
     ;   (progn) - 展开为类定义与构造器定义；参数非法时以 error() 中断
     let((src formals parentClass errorClass nativeClass controlClass)
         unless(symbolp(s_name) && s_name != nil && s_name != t
-            error("ycExceptionDef: class name must be a non-nil symbol other than t")
+            _Fail("ycExceptionDef: class name must be a non-nil symbol other than t")
         )
         unless(symbolp(s_parent) && s_parent != nil && s_parent != t
-            error("ycExceptionDef: parent must be a non-nil symbol other than t")
+            _Fail("ycExceptionDef: parent must be a non-nil symbol other than t")
         )
         unless(source == '_Unset || source == nil || stringp(source)
-            error("ycExceptionDef: ?source must be a string or nil")
+            _Fail("ycExceptionDef: ?source must be a string or nil")
         )
         src = if(source == '_Unset symbolToString(s_name) source)
         parentClass = errset(findClass(s_parent) nil)
@@ -32,11 +45,11 @@ defmacro(ycExceptionDef (s_name s_parent \@key (source '_Unset))
             parentClass = car(parentClass)
         )
         unless(parentClass
-            error("ycExceptionDef: parent %A is not a loaded class" s_parent)
+            _Fail("ycExceptionDef: parent %A is not a loaded class" s_parent)
         )
         errorClass = findClass('ycException::Error)
         unless(errorClass && subclassp(parentClass errorClass)
-            error("ycExceptionDef: parent %A must be a ycException::Error subclass"
+            _Fail("ycExceptionDef: parent %A must be a ycException::Error subclass"
                 s_parent)
         )
         nativeClass = findClass('ycException::NativeError)
@@ -45,7 +58,7 @@ defmacro(ycExceptionDef (s_name s_parent \@key (source '_Unset))
                 (nativeClass && subclassp(parentClass nativeClass))
                 (controlClass && subclassp(parentClass controlClass))
             )
-            error("ycExceptionDef: parent %A is a boundary error class and cannot be extended"
+            _Fail("ycExceptionDef: parent %A is a boundary error class and cannot be extended"
                 s_parent)
         )
         formals = list(s_name 't_fmt

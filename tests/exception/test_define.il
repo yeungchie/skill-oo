@@ -159,6 +159,10 @@ let((e inner caught d)
         evalstring("ycExceptionDef(ExcUnknownClass NoSuchExcParent)")
     ) "not a loaded class"
         "define: rejects unknown parent")
+    _AssertErrorClass(lambda(()
+        evalstring("ycExceptionDef(ExcUnknownClass NoSuchExcParent)")
+    ) 'ycException::ArgumentError
+        "define: misuse is ArgumentError")
 
     _Assert(classp(ycException::ArgumentError("a") 'ycException::Error)
         && classp(ycException::ValueError("v") 'ycException::ArgumentError)
