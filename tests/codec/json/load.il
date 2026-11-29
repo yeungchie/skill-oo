@@ -19,7 +19,7 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     if(findNamespace("ycJson") == nil || findSymbol("Decode" ?namespace "ycJson") == nil || !fboundp(findSymbol("Decode" ?namespace "ycJson"))
-        ; libs/codec/json/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; libs/codec/load.il relies on ycPathLib; when ycPathLib is absent,
         ; enter through libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")

@@ -19,7 +19,7 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     if(findNamespace("ycCsv") == nil || findSymbol("Decode" ?namespace "ycCsv") == nil || !fboundp(findSymbol("Decode" ?namespace "ycCsv"))
-        ; libs/codec/csv/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; libs/codec/load.il relies on ycPathLib; when ycPathLib is absent,
         ; enter through libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")
