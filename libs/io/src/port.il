@@ -456,6 +456,9 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
             when(isDir(name)
                 ycIO::Error("ycIO::Open: is a directory: %s" t_path)->raise(?context nil)
             )
+            unless(isFileName(name)
+                ycException:::PathNotFoundError("ycIO::Open: no such file: %s" t_path)->raise(?context nil)
+            )
         )
         port2 = if(mode == "r"
             infile(name)
