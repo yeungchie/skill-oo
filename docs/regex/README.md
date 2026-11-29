@@ -7,12 +7,12 @@ Cadence SKILL++ 的正则表达式库：模块级自由函数与 `Compile()` 编
 ## 概要
 
 - 正则引擎按字节工作：匹配位置、`.` 与字符类均按字节计，字面量按字节等值匹配。
-- 命名组统一用 `(?P<name>...)` 写法；组名到组号的映射在首次按名取组时解析并缓存。解析依赖宿主环境提供的辅助程序（缺失时以 `error()` 中断，其余功能不受影响），可解析的构造范围以该辅助程序为准；无法解析的构造（如 `\Q…\E`、`(?|…)`、`\K`）同样以 `error()` 中断，绝不返回错误的组号；`?compileOpts 'no_auto_capture` 按该选项的口径重新编号。
-- 未提供的能力（`span`/`start`/`end` 的组号参数等）在调用时以 `error()` 中断，API 参考各条目中逐一注明。
+- 命名组统一用 `(?P<name>...)` 写法；组名到组号的映射在首次按名取组时解析并缓存。解析依赖宿主环境提供的辅助程序（缺失时抛出 `ycException::DependencyError`，其余功能不受影响），可解析的构造范围以该辅助程序为准；无法解析的构造（如 `\Q…\E`、`(?|…)`、`\K`）同样抛出 `ycException::NotSupportedError`，绝不返回错误的组号；`?compileOpts 'no_auto_capture` 按该选项的口径重新编号。
+- 未提供的能力（`span`/`start`/`end` 的组号参数等）在调用时抛出 `ycException::NotSupportedError`，API 参考各条目中逐一注明。
 - 捕获组数不设上限。普通匹配、非空 `finditer`/`findall` 与可批量导出的零宽匹配不受 65535 字节偏移限制；复杂数字组引用（含字符类/`\g`/`\k`）或混合非空零宽模式无法安全批量，回退扫描仍以 65535 字节为上限。
 - 模板（`t_repl`/`expand`）按引擎方言展开：`\1`~`\9` 反向引用；`&`/`\0` 整体匹配；带编译对象时 `\{n}` 引用任意组，第 10 组以上必须用此形式；`\n` 是字面 `n`，换行请写真实换行字符；其他形式按字面处理。
 - flags 以关键字 `?flags` 传入（符号或字符串，如 `'I` 或 `"imsx"`）；`Split` 默认切分全部、`?first t` 只切首处；`Sub`/`Subn` 默认替换全部、`?first t` 只替换首处。详见「flags 参数」。
-- 各自由函数的 `g_pat` 可传模式串或已编译 `Pattern`；传 `Pattern` 时直接复用、不重编译（与 `?flags` 同用会以 `error()` 中断）。
+- 各自由函数的 `g_pat` 可传模式串或已编译 `Pattern`；传 `Pattern` 时直接复用、不重编译（与 `?flags` 同用时抛出 `ycException::ArgumentError`）。
 - pattern 与模板中的反斜杠在 SKILL 源字符串中写作两字符（如 `"\\d+"`、`"\\1"`）。
 
 ## 快速上手
@@ -50,7 +50,7 @@ ycRegEx::Compile(
 
 **描述**
 
-编译 pattern，返回可复用的 `Pattern`。`g_pat` 可为模式串或已编译 `Pattern`——传 `Pattern` 时直接复用、不重编译，此时不能带 `?flags` 或 `?compileOpts`。pattern 语法错误或参数类型不符时以 `error()` 中断。
+编译 pattern，返回可复用的 `Pattern`。`g_pat` 可为模式串或已编译 `Pattern`——传 `Pattern` 时直接复用、不重编译，此时不能带 `?flags` 或 `?compileOpts`。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -69,7 +69,7 @@ ycRegEx::Compile(
 ```lisp
 p = ycRegEx::Compile("\\d+")  ; => Pattern
 ycRegEx::Compile("ABC" ?compileOpts 'caseLess)->match("abc")  ; => Matched
-ycRegEx::Compile("(")         ; => 以 error() 中断（语法错误）
+ycRegEx::Compile("(")         ; => 抛出 ycException::ParseError（语法错误）
 ```
 
 ### ycRegEx::Match <sub>`function`</sub>
@@ -86,7 +86,7 @@ ycRegEx::Match(
 
 **描述**
 
-仅在 `t_subj` 起始处匹配（等价前锚 `\A`）；pattern 语法错误或参数类型不符时以 `error()` 中断。
+仅在 `t_subj` 起始处匹配（等价前锚 `\A`）；pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -122,7 +122,7 @@ ycRegEx::Search(
 
 **描述**
 
-从左向右搜索首个匹配；pattern 语法错误或参数类型不符时以 `error()` 中断。
+从左向右搜索首个匹配；pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -160,7 +160,7 @@ ycRegEx::Fullmatch(
 
 **描述**
 
-要求匹配覆盖整个 `t_subj`（实现为 `\A(?:…)\z`）；pattern 语法错误或参数类型不符时以 `error()` 中断。
+要求匹配覆盖整个 `t_subj`（实现为 `\A(?:…)\z`）；pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -196,7 +196,7 @@ ycRegEx::Findall(
 
 **描述**
 
-查找全部匹配，返回形态由捕获组数决定（见返回值）。pattern 语法错误或参数类型不符时以 `error()` 中断。
+查找全部匹配，返回形态由捕获组数决定（见返回值）。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -232,7 +232,7 @@ ycRegEx::Finditer(
 
 **描述**
 
-从左向右返回全部匹配；零宽命中按 `start + 1` 推进。pattern 语法错误或参数类型不符时以 `error()` 中断。
+从左向右返回全部匹配；零宽命中按 `start + 1` 推进。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -305,7 +305,7 @@ ycRegEx::Split(
 
 **描述**
 
-按 pattern 切分 `t_subj`；默认切分全部匹配，`?first t` 只切首处；零宽 pattern 受引擎限制，仅处理首个空匹配。pattern 语法错误或参数类型不符时以 `error()` 中断。
+按 pattern 切分 `t_subj`；默认切分全部匹配，`?first t` 只切首处；零宽 pattern 受引擎限制，仅处理首个空匹配。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -345,7 +345,7 @@ ycRegEx::Sub(
 
 **描述**
 
-将匹配替换为 `t_repl` 展开串。模板按引擎方言展开 `\1`~`\9`、`&`、`\0`，带编译对象时可用 `\{n}` 引用任意组；`\n` 是字面 `n`，换行请写真实换行字符。默认替换全部匹配，`?first t` 只替换首处；零宽匹配仍仅替换首处一次（受引擎限制）。pattern 语法错误或参数类型不符时以 `error()` 中断。
+将匹配替换为 `t_repl` 展开串。模板按引擎方言展开 `\1`~`\9`、`&`、`\0`，带编译对象时可用 `\{n}` 引用任意组；`\n` 是字面 `n`，换行请写真实换行字符。默认替换全部匹配，`?first t` 只替换首处；零宽匹配仍仅替换首处一次（受引擎限制）。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -386,7 +386,7 @@ ycRegEx::Subn(
 
 **描述**
 
-语义同 `Sub`。内部计数经 `<YC-N>` 标记实现；`t_subj`/`t_repl` 或组值中若含 `<YC-N>` 会被误剥离或误切。`Split` 的 `<YC-S>`、`Search`/`Match` 组提取的 `<YC-B>` 同理会与输入冲突。pattern 语法错误或参数类型不符时以 `error()` 中断。
+语义同 `Sub`。内部计数经 `<YC-N>` 标记实现；`t_subj`/`t_repl` 或组值中若含 `<YC-N>` 会被误剥离或误切。`Split` 的 `<YC-S>`、`Search`/`Match` 组提取的 `<YC-B>` 同理会与输入冲突。pattern 语法错误抛出 `ycException::ParseError`，参数类型不符抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -444,7 +444,7 @@ ycRegEx::SetRecursionLimit(n_limit)
 
 **描述**
 
-设置正则匹配引擎的最大递归深度（进程级设置）。非整数参数以 `error()` 中断。
+设置正则匹配引擎的最大递归深度（进程级设置）。非整数参数抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -825,7 +825,7 @@ p->groupindex()
 
 **返回值**
 
-`table | nil` — 组名到组号的表；无命名组时为 `nil`；模式含无法解析的构造，或解析出的组号超出 `groups()`（如解析器不认该模式的实际组结构）时以 `error()` 中断。
+`table | nil` — 组名到组号的表；无命名组时为 `nil`；模式含无法解析的构造，或解析出的组号超出 `groups()`（如解析器不认该模式的实际组结构）时抛出 `ycException::NotSupportedError`（无法解析的构造）或 `ycException::RangeError`（组号超出）。
 
 **例程**
 
@@ -878,7 +878,7 @@ m->group([ g_selector ... ])
 
 **描述**
 
-取指定捕获组的值。选择器可以是组号，也可以是组名（模式需用 `(?P<name>...)` 写法），两者可混用；省略全部参数取整体匹配串。组号越界、组名不存在、模式含无法解析的构造或选择器类型不符时以 `error()` 中断。
+取指定捕获组的值。选择器可以是组号，也可以是组名（模式需用 `(?P<name>...)` 写法），两者可混用；省略全部参数取整体匹配串。组号越界、组名不存在、模式含无法解析的构造或选择器类型不符时分别抛出 `ycException::RangeError`（组号越界）、`ycException::ArgumentError`（组名不存在或选择器类型不符）与 `ycException::NotSupportedError`（无法解析的构造）。
 
 **参数**
 
@@ -899,7 +899,7 @@ m->group(1)       ; => "10"
 m->group("b")     ; => "20"
 m->group(0 "a")   ; => ("10-20" "10")
 m->group(1 2)     ; => ("10" "20")
-m->group("x")     ; => 以 error() 中断（组名不存在）
+m->group("x")     ; => 抛出 ycException::ArgumentError（组名不存在）
 ```
 
 ##### groupdict <sub>`method`</sub>
@@ -911,7 +911,7 @@ m->groupdict([ ?empty g_empty ])
 
 **描述**
 
-按组名一次取回全部组值，并把所有空字符串结果替换为 `?empty` 的实参——口径与 `groups` 相同，既包括未参与匹配的组，也包括真正匹配到空串的组。模式没有命名组时返回 `nil`；组名解析失败时以 `error()` 中断。
+按组名一次取回全部组值，并把所有空字符串结果替换为 `?empty` 的实参——口径与 `groups` 相同，既包括未参与匹配的组，也包括真正匹配到空串的组。模式没有命名组时返回 `nil`；组名解析失败时抛出 `ycException::DependencyError`。
 
 **参数**
 
@@ -976,7 +976,7 @@ m->span()
 
 **描述**
 
-取匹配的起止位置（字节位）。`search` 路径在返回 `Matched` 时即完成位置定位，`span`/`start`/`end` 直接读取。组号参数不提供，以 `error()` 中断。
+取匹配的起止位置（字节位）。`search` 路径在返回 `Matched` 时即完成位置定位，`span`/`start`/`end` 直接读取。组号参数不提供，抛出 `ycException::NotSupportedError`。
 
 **参数**
 
@@ -1002,7 +1002,7 @@ m->start()
 
 **描述**
 
-取匹配的起始位置；组号参数不提供，以 `error()` 中断。
+取匹配的起始位置；组号参数不提供，抛出 `ycException::NotSupportedError`。
 
 **参数**
 
@@ -1028,7 +1028,7 @@ m->end()
 
 **描述**
 
-取匹配的结束位置；组号参数不提供，以 `error()` 中断。
+取匹配的结束位置；组号参数不提供，抛出 `ycException::NotSupportedError`。
 
 **参数**
 
@@ -1056,7 +1056,7 @@ m->expand(t_tpl)
 
 **描述**
 
-按引擎方言将模板中的 `\1`~`\9`、`&`、`\0` 展开为对应匹配内容，带编译对象时可用 `\{n}` 引用任意组；`\n` 是字面 `n`，换行请写真实换行字符；未引用部分按字面保留。参数类型不符、状态重挂失败或模板非法时以 `error()` 中断。
+按引擎方言将模板中的 `\1`~`\9`、`&`、`\0` 展开为对应匹配内容，带编译对象时可用 `\{n}` 引用任意组；`\n` 是字面 `n`，换行请写真实换行字符；未引用部分按字面保留。参数类型不符抛出 `ycException::ArgumentError`，状态重挂失败抛出 `ycException::InternalError`，模板非法抛出 `ycException::ParseError`。
 
 **参数**
 
@@ -1089,8 +1089,8 @@ m->expand("\\2-\\1")  ; => "20-10"
 | `x` | `(?x)` | 详式：pattern 中空白不参与匹配 |
 
 - 可组合：`?flags "im"` ≡ `?flags 'IM`；重复字符去重。
-- `g` 不再是标志；`Sub`/`Subn` 默认全局替换、`Split` 默认全部分割，三者都用 `?first t` 只处理首处（`?flags` 中出现 `g` 会 `error()` 并提示）。
-- 非法输入（数字、未知字母）以 `error()` 中断。
+- `g` 不再是标志；`Sub`/`Subn` 默认全局替换、`Split` 默认全部分割，三者都用 `?first t` 只处理首处（`?flags` 中出现 `g` 会抛出 `ycException::NotSupportedError` 并提示）。
+- 非法输入（数字、未知字母）抛出 `ycException::ArgumentError`。
 
 `?first` 控制处理范围：`Split`/`Sub`/`Subn` 默认处理全部，`?first t` 只处理首处。注意：零宽 pattern（能匹配空串者，如 `x*`）在本引擎下 `Split` 和 `Sub`/`Subn` 都只处理首个空匹配（受匹配引擎限制）。
 
@@ -1141,7 +1141,7 @@ ycRegEx::Compile("a+" ?compileOpts 'ungreedy)->match("aaa")->group()  ; => "a"
 ycRegEx::Compile("b" ?compileOpts '(anchored firstline))->search("ab")  ; => nil
 ```
 
-未知选项或非符号/列表参数以 `error()` 中断。
+未知选项或非符号/列表参数抛出 `ycException::ArgumentError`。
 
 ## 执行选项
 
@@ -1162,6 +1162,6 @@ ycRegEx::Search("b" "ab" ?execOpts 'anchored)                ; => nil
 ycRegEx::Search("^a" "a" ?execOpts list('notbol 'notempty))  ; => nil
 ```
 
-未知选项或非符号/列表参数以 `error()` 中断。`partial` 不放入 `?execOpts`，需要用 `Partialp` / `Pattern->partialp` 做布尔探测，因为它只表示主题串可完成匹配，不产生完整 `Matched`。
+未知选项或非符号/列表参数抛出 `ycException::ArgumentError`。`partial` 不放入 `?execOpts`，需要用 `Partialp` / `Pattern->partialp` 做布尔探测，因为它只表示主题串可完成匹配，不产生完整 `Matched`。
 
 [返回首页](../../README.md)

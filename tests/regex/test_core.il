@@ -92,6 +92,8 @@ let((m)
     _AssertSameSeq(m->group(1 2) '("10" "20")  "group: multi-arg -> list")
     _AssertSameSeq(m->group(0 1) '("10-20" "10")  "group: mixed 0 -> list")
     _AssertError(lambda(() m->group("zz") t)  "group: unknown name raises")
+    _AssertErrorClass(lambda(() m->group("zz") t) 'ycException::ArgumentError
+        "group: unknown name is ArgumentError")
     _AssertError(lambda(() m->group(9) t)  "group: out of range raises")
     _Assert(m->groupdict() == nil  "groupdict: no named groups -> nil")
     _AssertError(lambda(() m->span(1) t)  "span: group arg raises (reserved)")
@@ -190,6 +192,8 @@ let((m)
 ; --- 7. error contracts (free functions) ---
 _TestErrorBegin("pcreCompile prints the compile diagnostic itself")
 _AssertError(lambda(() ycRegEx::Compile("(") t)  "compile: unbalanced paren raises")
+_AssertErrorClass(lambda(() ycRegEx::Compile("(") t) 'ycException::ParseError
+    "compile: pattern failure is ParseError")
 _AssertError(lambda(() ycRegEx::Compile("*") t)  "compile: nothing to repeat raises")
 _TestErrorEnd()
 _AssertError(lambda(() ycRegEx::Compile(42) t)  "compile: non-string pattern raises")
@@ -197,6 +201,8 @@ _AssertError(lambda(() ycRegEx::Search(42 "a") t)  "search: non-string pattern r
 _AssertError(lambda(() ycRegEx::Search("a" 42) t)  "search: non-string subject raises")
 _AssertError(lambda(() ycRegEx::Search("a" nil) t)  "search: nil subject raises")
 _AssertError(lambda(() ycRegEx::Match("a" "b" ?flags 'Z) t)  "match: unknown flag raises")
+_AssertErrorClass(lambda(() ycRegEx::Match("a" "b" ?flags 'Z) t) 'ycException::ArgumentError
+    "match: unknown flag is ArgumentError")
 _AssertError(lambda(() ycRegEx::Match("a" "b" ?flags 2) t)  "match: numeric flag raises")
 _Assert(ycRegEx::Match("a" "A" ?flags "I") != nil  "match: string flags accepted")
 _AssertError(lambda(() ycRegEx::Search(ycRegEx::Compile("\\d+") "1" ?flags 'I) t)  "search: flags + compiled pattern raise")

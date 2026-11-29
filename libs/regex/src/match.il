@@ -28,7 +28,7 @@ procedure(_GroupAt(self n_i n_g "gxx")  ; -> str
             _GroupWhole(self)
         )
         (n_i < 1 || n_i > n_g
-            error("ycRegEx::Matched->group: no such group: %d" n_i)
+            ycException:::ArgumentError("ycRegEx::Matched->group: no such group: %d" n_i)->raise(?context nil)
         )
         (t
             _Nth1(self->_data->groups n_i)
@@ -106,7 +106,8 @@ procedure(_AnchorAt(g_pat n_off "gx")  ; -> compiled
     ;   (compiled) - n_off 为 0 时复用 span 对象；否则以 (?<=\A[\s\S]{n_off})(?:…) 编译；
     ;                n_off > 65535 或编译失败时 error() 中断
     when(n_off > 65535
-        error("ycRegEx: anchor offset %d exceeds the 65535-byte limit" n_off)
+        ycException:::RangeError("ycRegEx: anchor offset %d exceeds the 65535-byte limit"
+            n_off)->raise(?context nil)
     )
     if(n_off == 0
         g_pat->_data->span
@@ -673,17 +674,19 @@ procedure(_InstallMatch(self "g")  ; -> t
     ; **返回**
     ;   (t) - 安装完成；调用方忽略
 
-procedure(_error(t_method t_formatString \@rest l_args "ttg")  ; -> never
-    ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+procedure(_error(s_class t_method t_formatString \@rest l_args "sttg")  ; -> never
+    ; 按统一格式抛出指定错误类：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
+    ;   s_class         (sym) - 错误类名
     ;   t_method        (str) - 出错的方法名
     ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
-    ;   (never) - 总是调用 error()，不返回
-    error("%A->%s: %s" className(self) t_method apply('lsprintf t_formatString l_args))
+    ;   (never) - 总是抛出错误对象，不返回
+    apply(s_class list(lsprintf("%A->%s: %s" className(self) t_method
+        apply('lsprintf t_formatString l_args))))->raise(?context nil)
 )
 
 self->span = lambda((\@rest l_args "g")  ; -> (int, int)
@@ -697,7 +700,7 @@ self->span = lambda((\@rest l_args "g")  ; -> (int, int)
     ;                无命中走 _error() 中断
     let((rec)
         when(l_args
-            _error("span" "group arguments are not supported yet (reserved)")
+            _error('ycException:::NotSupportedError "span" "group arguments are not supported yet (reserved)")
         )
         when(self->_data->start == nil
             rec = _NextMatch(self->_data->pattern self->_data->subject 0 self->_data->execOpts)
@@ -707,7 +710,7 @@ self->span = lambda((\@rest l_args "g")  ; -> (int, int)
             )
         )
         when(self->_data->start == nil
-            _error("span" "position walk failed unexpectedly")
+            _error('ycException:::InternalError "span" "position walk failed unexpectedly")
         )
         list(self->_data->start self->_data->end)
     )
@@ -722,7 +725,7 @@ self->start = lambda((\@rest l_args "g")  ; -> int
     ; **返回**
     ;   (int) - span() 的 start；位置惰性时首次调用走慢路径回填
     when(l_args
-        _error("start" "group arguments are not supported yet (reserved)")
+        _error('ycException:::NotSupportedError "start" "group arguments are not supported yet (reserved)")
     )
     car(self->span())
 )
@@ -736,7 +739,7 @@ self->end = lambda((\@rest l_args "g")  ; -> int
     ; **返回**
     ;   (int) - span() 的 end（start + 整体串字节长）；位置惰性时首次调用走慢路径回填
     when(l_args
-        _error("end" "group arguments are not supported yet (reserved)")
+        _error('ycException:::NotSupportedError "end" "group arguments are not supported yet (reserved)")
     )
     car(cdr(self->span()))
 )
@@ -761,7 +764,7 @@ self->group = lambda((\@rest l_args "g")  ; -> str | list[str]
                 sel = tconc(sel g)
             else
                 unless(stringp(g)
-                    _error("group" "expected group number or name, got %A" g)
+                    _error('ycException:::ArgumentError "group" "expected group number or name, got %A" g)
                 )
                 unless(loaded
                     names = self->_data->pattern->groupindex()
@@ -770,7 +773,7 @@ self->group = lambda((\@rest l_args "g")  ; -> str | list[str]
                 let((i)
                     i = when(names names[g])
                     unless(fixp(i)
-                        _error("group" "no such group name: %A" g)
+                        _error('ycException:::ArgumentError "group" "no such group name: %A" g)
                     )
                     sel = tconc(sel i)
                 )
@@ -847,7 +850,7 @@ self->expand = lambda((t_tpl "t")  ; -> str
     ;           t_tpl 非串、状态重挂失败或模板非法走 _error() 中断
     let((sp ok obj res2)
         unless(stringp(t_tpl)
-            _error("expand" "expected string template, got %A" t_tpl)
+            _error('ycException:::ArgumentError "expand" "expected string template, got %A" t_tpl)
         )
         sp = self->span()
         obj = if(car(sp) == 0
@@ -856,11 +859,11 @@ self->expand = lambda((t_tpl "t")  ; -> str
         )
         ok = errset(pcreMatchp(obj self->_data->subject 0 self->_data->execOpts) nil)
         unless(ok && car(ok)
-            _error("expand" "cannot re-establish match state")
+            _error('ycException:::InternalError "expand" "cannot re-establish match state")
         )
         res2 = errset(pcreSubstitute(obj t_tpl) nil)
         unless(res2 && stringp(car(res2))
-            _error("expand" "bad template: %s" t_tpl)
+            _error('ycException:::ParseError "expand" "bad template: %s" t_tpl)
         )
         car(res2)
     )

@@ -29,7 +29,8 @@ procedure(_GroupIndexPython(t_ctx "t")  ; -> str
         unless(hit
             res = ycSubProcess:::RunWithRead("command -v python3")
             unless(car(res) == 0 && cadr(res) != ""
-                error("%A: group name resolution needs python3 on PATH" t_ctx)
+                ycException:::DependencyError("%A: group name resolution needs python3 on PATH"
+                    t_ctx)->raise(?context nil)
             )
             hit = "python3"
             _GroupIndexProbe["python"] = hit
@@ -82,11 +83,13 @@ procedure(_GroupIndexFetch(t_pat g_nac n_g t_ctx "tgxt")  ; -> table | nil
             when(msg == ""
                 msg = "helper failed"
             )
-            error("%A: cannot resolve group names for this pattern (%s)" t_ctx msg)
+            ycException:::DependencyError("%A: cannot resolve group names for this pattern (%s)"
+                t_ctx msg)->raise(?context nil)
         )
         dec = errset(ycJson:::Decode(cadr(res)) nil)
         unless(dec && car(dec) && tablep(car(dec))
-            error("%A: group name resolution returned unexpected data" t_ctx)
+            ycException:::InternalError("%A: group name resolution returned unexpected data"
+                t_ctx)->raise(?context nil)
         )
         names = car(dec)
         max = 0
@@ -96,7 +99,8 @@ procedure(_GroupIndexFetch(t_pat g_nac n_g t_ctx "tgxt")  ; -> table | nil
             )
         )
         when(n_g < max
-            error("%A: cannot resolve group names for this pattern (group index %d exceeds the pattern's %d group(s))" t_ctx max n_g)
+            ycException:::RangeError("%A: cannot resolve group names for this pattern (group index %d exceeds the pattern's %d group(s))"
+                t_ctx max n_g)->raise(?context nil)
         )
         if(length(names) == 0
             nil

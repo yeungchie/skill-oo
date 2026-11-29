@@ -165,7 +165,8 @@ procedure(_FlagsFromValue(g_flags t_ctx "gt")  ; -> str
                 item = g_flags
             )
             (t
-                error("%A: flags must be a symbol or string, got %A" t_ctx g_flags)
+                ycException:::ArgumentError("%A: flags must be a symbol or string, got %A"
+                    t_ctx g_flags)->raise(?context nil)
             )
         )
         letters = ""
@@ -187,10 +188,12 @@ procedure(_FlagsFromValue(g_flags t_ctx "gt")  ; -> str
                     letters = strcat(letters "x")
                 )
                 (("g" "G")
-                    error("%A: flag 'g' is not supported; global matching is the default, use ?first t for first-only" t_ctx)
+                    ycException:::NotSupportedError("%A: flag 'g' is not supported; global matching is the default, use ?first t for first-only"
+                        t_ctx)->raise(?context nil)
                 )
                 (t
-                    error("%A: unknown flag '%s' (use 'I 'M 'S 'X)" t_ctx c)
+                    ycException:::ArgumentError("%A: unknown flag '%s' (use 'I 'M 'S 'X)"
+                        t_ctx c)->raise(?context nil)
                 )
             )
             i++
@@ -228,7 +231,8 @@ procedure(_OptsList(g_opts t_ctx "gt")  ; -> list
         (g_opts == nil nil)
         (symbolp(g_opts) list(g_opts))
         (listp(g_opts) g_opts)
-        (t error("%A: options must be a symbol or list of symbols, got %A" t_ctx g_opts))
+        (t ycException:::ArgumentError("%A: options must be a symbol or list of symbols, got %A"
+            t_ctx g_opts)->raise(?context nil))
     )
 )
 
@@ -254,7 +258,8 @@ procedure(_CompileOptsBits(g_opts t_ctx "gt")  ; -> int
                 (ungreedy args = append(args list('?ungreedy t)))
                 (no_auto_capture args = append(args list('?no_auto_capture t)))
                 (firstline args = append(args list('?firstline t)))
-                (t error("%A: unknown compile option %A" t_ctx opt))
+                (t ycException:::ArgumentError("%A: unknown compile option %A"
+                    t_ctx opt)->raise(?context nil))
             )
         )
         apply('pcreGenCompileOptBits args)
@@ -277,7 +282,8 @@ procedure(_ExecOptsBits(g_opts t_ctx "gt")  ; -> int
                 (notbol args = append(args list('?notbol t)))
                 (noteol args = append(args list('?noteol t)))
                 (notempty args = append(args list('?notempty t)))
-                (t error("%A: unknown execution option %A" t_ctx opt))
+                (t ycException:::ArgumentError("%A: unknown execution option %A"
+                    t_ctx opt)->raise(?context nil))
             )
         )
         apply('pcreGenExecOptBits args)
@@ -297,7 +303,7 @@ procedure(_CompileChecked(t_str t_ctx n_opts "ttx")  ; -> compiled
         res = errset(pcreCompile(t_str n_opts) t)
         if(res && pcreObjectp(car(res))
             car(res)
-            error("%A: pattern compilation failed" t_ctx)
+            ycException:::ParseError("%A: pattern compilation failed" t_ctx)->raise(?context nil)
         )
     )
 )
@@ -315,7 +321,8 @@ procedure(_MkPattern(g_pat t_flags t_ctx n_opts "gttx")  ; -> Pattern
     ;   (Pattern) - 非串模式或编译失败时 error() 中断，否则返回新实例
     let((faithful span full g)
         unless(stringp(g_pat)
-            error("%A: pattern must be a string, got %A" t_ctx g_pat)
+            ycException:::ArgumentError("%A: pattern must be a string, got %A"
+                t_ctx g_pat)->raise(?context nil)
         )
         faithful = _CompileChecked(strcat(t_flags g_pat) t_ctx n_opts)
         span = _CompileChecked(lsprintf("%s\\A(?:%s)" t_flags g_pat) t_ctx n_opts)
@@ -341,14 +348,17 @@ procedure(_AsPat(g_pat t_flags t_ctx n_opts "gttx")  ; -> Pattern
         _MkPattern(g_pat t_flags t_ctx n_opts)
         let((pat)
             when(n_opts != 0
-                error("%A: cannot pass compile options with a compiled pattern" t_ctx)
+                ycException:::ArgumentError("%A: cannot pass compile options with a compiled pattern"
+                    t_ctx)->raise(?context nil)
             )
             unless(t_flags == ""
-                error("%A: cannot pass flags with a compiled pattern" t_ctx)
+                ycException:::ArgumentError("%A: cannot pass flags with a compiled pattern"
+                    t_ctx)->raise(?context nil)
             )
             pat = errset(g_pat->pattern() nil)
             unless(pat && stringp(car(pat))
-                error("%A: expected string pattern or Pattern, got %A" t_ctx g_pat)
+                ycException:::ArgumentError("%A: expected string pattern or Pattern, got %A"
+                    t_ctx g_pat)->raise(?context nil)
             )
             g_pat
         )
