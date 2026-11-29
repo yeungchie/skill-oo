@@ -346,7 +346,7 @@ procedure(_InstallSegment(self "g")  ; -> t
                     _SegSegIntersection(self->_data->start self->_data->end
                         o->start() o->end() eps2))
                 (t
-                    error("ycGeom::Segment->intersection: expected a Line or Segment, got %A"
+                    _ArgFail("ycGeom::Segment->intersection: expected a Line or Segment, got %A"
                         o))
             )
         )

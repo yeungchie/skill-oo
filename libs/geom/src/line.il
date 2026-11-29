@@ -187,7 +187,7 @@ procedure(_InstallLine(self "g")  ; -> t
                 (_SegmentP(o)
                     _LineSegmentIntersection(self o eps2))
                 (t
-                    error("ycGeom::Line->intersection: expected a Line or Segment, got %A"
+                    _ArgFail("ycGeom::Line->intersection: expected a Line or Segment, got %A"
                         o))
             )
         )
@@ -235,7 +235,7 @@ procedure(Line(l_data "l")  ; -> Line
         p1 = _Nth1(1 pts)
         p2 = _Nth1(2 pts)
         when(p1->equals(p2 ?eps _Eps(nil))
-            error("ycGeom::Line: construction points must differ")
+            _ArgFail("ycGeom::Line: construction points must differ")
         )
         a2 = p2->y() - p1->y()
         b2 = p1->x() - p2->x()

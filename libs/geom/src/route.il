@@ -132,7 +132,7 @@ procedure(_InstallRoute(self "g")  ; -> t
         ; **返回**
         ;   (Polygon) - 仅闭合折线；开放或非法自交 error
         unless(self->_data->closed
-            error("ycGeom::Route->toPolygon: open route cannot become a Polygon")
+            _ValueFail("ycGeom::Route->toPolygon: open route cannot become a Polygon")
         )
         Polygon(self->_data->points)
     )
@@ -198,11 +198,11 @@ procedure(Route(l_points \@key (eps nil) "lg")  ; -> Route
         pts = _AsPointList(l_points "ycGeom::Route")
         len = length(pts)
         unless(len >= 1
-            error("ycGeom::Route: at least 2 points are required")
+            _ValueFail("ycGeom::Route: at least 2 points are required")
         )
         eps2 = _Eps(eps)
         when(len == 1
-            error("ycGeom::Route: at least 2 points are required")
+            _ValueFail("ycGeom::Route: at least 2 points are required")
         )
         isClosed = _SamePoint(car(pts) _Nth1(len pts) eps2)
         when(isClosed
@@ -212,11 +212,11 @@ procedure(Route(l_points \@key (eps nil) "lg")  ; -> Route
             pts = car(acc)
             len = length(pts)
             unless(len >= 3
-                error("ycGeom::Route: closed route needs at least 3 distinct points")
+                _ValueFail("ycGeom::Route: closed route needs at least 3 distinct points")
             )
         )
         unless(isClosed || len >= 2
-            error("ycGeom::Route: at least 2 points are required")
+            _ValueFail("ycGeom::Route: at least 2 points are required")
         )
         for(i2 1 len
             cur = _Nth1(i2 pts)
@@ -225,7 +225,7 @@ procedure(Route(l_points \@key (eps nil) "lg")  ; -> Route
             )
             when(prev && _Near(prev->x() cur->x() eps2)
                 && _Near(prev->y() cur->y() eps2)
-                error("ycGeom::Route: consecutive duplicate point at index %d" i2)
+                _ValueFail("ycGeom::Route: consecutive duplicate point at index %d" i2)
             )
         )
         makeInstance('Route ?_data makeInstance('_RouteData

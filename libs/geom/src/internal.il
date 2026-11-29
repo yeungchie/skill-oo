@@ -11,7 +11,7 @@ procedure(_Eps(g_eps "g")  ; -> float
     cond(
         (g_eps == nil 1e-9)
         (numberp(g_eps) && g_eps > 0.0 float(g_eps))
-        (t error("ycGeom: ?eps must be a positive number, got %A" g_eps))
+        (t _RangeFail("ycGeom: ?eps must be a positive number, got %A" g_eps))
     )
 )
 
@@ -34,7 +34,7 @@ procedure(_Grid(g_grid "g")  ; -> float | nil
     cond(
         (g_grid == nil nil)
         (numberp(g_grid) && g_grid > 0.0 float(g_grid))
-        (t error("ycGeom: ?grid must be a positive number, got %A" g_grid))
+        (t _RangeFail("ycGeom: ?grid must be a positive number, got %A" g_grid))
     )
 )
 
@@ -229,7 +229,7 @@ procedure(_AsPoint(g_x t_ctx "gt")  ; -> Point
         (_PairP(g_x) _PointAt(car(g_x) cadr(g_x)))
         ((listp(g_x) && length(g_x) == 1)
             _AsPoint(car(g_x) t_ctx))
-        (t error("%s: expected a Point or (x y) list, got %A" t_ctx g_x))
+        (t _ArgFail("%s: expected a Point or (x y) list, got %A" t_ctx g_x))
     )
 )
 
@@ -245,7 +245,7 @@ procedure(_AsPointList(l_data t_ctx "lt")  ; -> list[Point]
     let((res2 rest)
         when(l_data
             unless(listp(l_data)
-                error("%s: expected a point list, got %A" t_ctx l_data)
+                _ArgFail("%s: expected a point list, got %A" t_ctx l_data)
             )
             if(length(l_data) == 1
                     && listp(car(l_data))
@@ -268,7 +268,7 @@ procedure(_AsPointList(l_data t_ctx "lt")  ; -> list[Point]
                             rest = cdr(rest)
                         )
                         (t
-                            error("%s: expected a Point or (x y) list, got %A"
+                            _ArgFail("%s: expected a Point or (x y) list, got %A"
                                 t_ctx car(rest))
                         )
                     )
@@ -295,7 +295,7 @@ procedure(_TwoPoints(l_data t_ctx "lt")  ; -> list[Point]
                 car(pts2)
             )
             (t
-                error("%s: expected a two-point list, got %A"
+                _ArgFail("%s: expected a two-point list, got %A"
                     t_ctx l_data)
             )
         )
@@ -314,7 +314,7 @@ procedure(_AsPolygonList(l_data t_ctx "lt")  ; -> list[Polygon]
     let((res2 pts2 nested poly2)
         when(l_data
             unless(listp(l_data)
-                error("%s: expected a Polygon list, got %A" t_ctx l_data)
+                _ArgFail("%s: expected a Polygon list, got %A" t_ctx l_data)
             )
             foreach(item l_data
                 cond(
@@ -348,7 +348,7 @@ procedure(_AsPolygonList(l_data t_ctx "lt")  ; -> list[Polygon]
                                         res2 = tconc(res2 Polygon(pts2))
                                     )
                                     (t
-                                        error("%s: expected a Polygon, Rect, Region, or point list, got %A"
+                                        _ArgFail("%s: expected a Polygon, Rect, Region, or point list, got %A"
                                             t_ctx item)
                                     )
                                 )
@@ -361,14 +361,14 @@ procedure(_AsPolygonList(l_data t_ctx "lt")  ; -> list[Polygon]
                                         res2 = tconc(res2 poly3)
                                     )
                                 else
-                                    error("%s: expected a Polygon, Rect, Region, or point list, got %A"
+                                    _ArgFail("%s: expected a Polygon, Rect, Region, or point list, got %A"
                                         t_ctx item)
                                 )
                             )
                         )
                     )
                     (t
-                        error("%s: expected a Polygon, Rect, Region, or point list, got %A"
+                        _ArgFail("%s: expected a Polygon, Rect, Region, or point list, got %A"
                             t_ctx item)
                     )
                 )
@@ -390,7 +390,7 @@ procedure(_AsSegment(g_x t_ctx "gt")  ; -> Segment
     cond(
         (_SegmentP(g_x) g_x)
         (listp(g_x) Segment(g_x))
-        (t error("%s: expected a Segment or two-point array, got %A" t_ctx g_x))
+        (t _ArgFail("%s: expected a Segment or two-point array, got %A" t_ctx g_x))
     )
 )
 
@@ -406,7 +406,7 @@ procedure(_AsLine(g_x t_ctx "gt")  ; -> Line
     cond(
         (_LineP(g_x) g_x)
         (listp(g_x) Line(g_x))
-        (t error("%s: expected a Line or two-point array, got %A" t_ctx g_x))
+        (t _ArgFail("%s: expected a Line or two-point array, got %A" t_ctx g_x))
     )
 )
 
@@ -423,42 +423,42 @@ procedure(_AsLineOrSegment(g_x g_as t_ctx "ggt")  ; -> Line | Segment
     let((asText)
         when(g_as
             unless(symbolp(g_as)
-                error("%s: ?as must be 'Line or 'Segment, got %A" t_ctx g_as)
+                _ArgFail("%s: ?as must be 'Line or 'Segment, got %A" t_ctx g_as)
             )
             asText = symbolToString(g_as)
             unless(member(asText '("Line" "Segment"))
-                error("%s: ?as must be 'Line or 'Segment, got %A" t_ctx g_as)
+                _ArgFail("%s: ?as must be 'Line or 'Segment, got %A" t_ctx g_as)
             )
         )
         cond(
             (_LineP(g_x)
                 when(g_as && asText != "Line"
-                    error("%s: expected %s, got %A" t_ctx asText g_x)
+                    _ArgFail("%s: expected %s, got %A" t_ctx asText g_x)
                 )
                 g_x
             )
             (_SegmentP(g_x)
                 when(g_as && asText != "Segment"
-                    error("%s: expected %s, got %A" t_ctx asText g_x)
+                    _ArgFail("%s: expected %s, got %A" t_ctx asText g_x)
                 )
                 g_x
             )
             (listp(g_x)
                 when(g_as == nil
-                    error("%s: ?as is required for array input ('Line or 'Segment)"
+                    _ArgFail("%s: ?as is required for array input ('Line or 'Segment)"
                         t_ctx)
                 )
                 cond(
                     ((asText == "Line") _AsLine(g_x t_ctx))
                     ((asText == "Segment") _AsSegment(g_x t_ctx))
                     (t
-                        error("%s: ?as must be 'Line or 'Segment, got %A"
+                        _ArgFail("%s: ?as must be 'Line or 'Segment, got %A"
                             t_ctx g_as)
                     )
                 )
             )
             (t
-                error("%s: expected a Line, Segment, or two-point array, got %A"
+                _ArgFail("%s: expected a Line, Segment, or two-point array, got %A"
                     t_ctx g_x)
             )
         )
@@ -495,7 +495,7 @@ procedure(_AsPolygon(g_x t_ctx "gt")  ; -> Polygon
     cond(
         (_PolygonP(g_x) g_x)
         (listp(g_x) Polygon(g_x))
-        (t error("%s: expected a Polygon or point list, got %A" t_ctx g_x))
+        (t _ArgFail("%s: expected a Polygon or point list, got %A" t_ctx g_x))
     )
 )
 
@@ -531,7 +531,7 @@ procedure(_AsPolygons(g_x t_ctx "gt")  ; -> list[Polygon]
                             )
                             ((length(pts) >= 3) list(Polygon(pts)))
                             (t
-                                error("%s: expected a Region, Polygon, Rect, or point list, got %A"
+                                _ArgFail("%s: expected a Region, Polygon, Rect, or point list, got %A"
                                     t_ctx g_x)
                             )
                         )
@@ -542,13 +542,13 @@ procedure(_AsPolygons(g_x t_ctx "gt")  ; -> list[Polygon]
                         then
                             car(res)
                         else
-                            error("%s: expected a Region, Polygon, Rect, or point list, got %A"
+                            _ArgFail("%s: expected a Region, Polygon, Rect, or point list, got %A"
                                 t_ctx g_x)
                         )
                     )
                 )
             )
-            (t error("%s: expected a Region, Polygon, Rect, or point list, got %A" t_ctx g_x))
+            (t _ArgFail("%s: expected a Region, Polygon, Rect, or point list, got %A" t_ctx g_x))
         )
     )
 )
@@ -584,12 +584,12 @@ procedure(_ConvertToGeomObject(g_value t_ctx g_as "gtg")  ; -> any
     ;   (any) - Point/Segment/Line/Rect/Polygon/Region
     let((kind asText actual pts2 res2)
         when(g_as && !symbolp(g_as)
-            error("%s: ?as must be a symbol, got %A" t_ctx g_as)
+            _ArgFail("%s: ?as must be a symbol, got %A" t_ctx g_as)
         )
         when(g_as
             asText = symbolToString(g_as)
             unless(member(asText '("Point" "Segment" "Line" "Rect" "Polygon" "Region"))
-                error("%s: ?as must be Point, Segment, Line, Rect, Polygon, or Region, got %A"
+                _ArgFail("%s: ?as must be Point, Segment, Line, Rect, Polygon, or Region, got %A"
                     t_ctx g_as)
             )
         )
@@ -608,7 +608,7 @@ procedure(_ConvertToGeomObject(g_value t_ctx g_as "gtg")  ; -> any
                         ((actual == "Region") Region(g_value->toSkill()))
                     )
                 else
-                    error("%s: expected %s, got %A" t_ctx asText g_value)
+                    _ArgFail("%s: expected %s, got %A" t_ctx asText g_value)
                 )
             )
             ((asText == "Point") _AsPoint(g_value t_ctx))
@@ -630,7 +630,7 @@ procedure(_ConvertToGeomObject(g_value t_ctx g_as "gtg")  ; -> any
                             cond(
                                 ((length(pts2) == 1) car(pts2))
                                 ((length(pts2) == 2)
-                                    error("%s: ambiguous two-point array; specify ?as 'Segment, 'Line, 'Rect, or 'Region"
+                                    _ArgFail("%s: ambiguous two-point array; specify ?as 'Segment, 'Line, 'Rect, or 'Region"
                                         t_ctx)
                                 )
                                 (t Polygon(pts2))
@@ -642,7 +642,7 @@ procedure(_ConvertToGeomObject(g_value t_ctx g_as "gtg")  ; -> any
                             then
                                 car(res2)
                             else
-                                error("%s: expected a geometry object or coordinate array, got %A"
+                                _ArgFail("%s: expected a geometry object or coordinate array, got %A"
                                     t_ctx g_value)
                             )
                         )
@@ -674,7 +674,7 @@ procedure(_BoundaryMode(g_boundary "g")  ; -> str
     ; **返回**
     ;   (str) - 规范值；非法值 error
     unless(stringp(g_boundary) && (g_boundary == "inside" || g_boundary == "outside")
-        error("ycGeom: ?boundary must be \"inside\" or \"outside\", got %A" g_boundary)
+        _ArgFail("ycGeom: ?boundary must be \"inside\" or \"outside\", got %A" g_boundary)
     )
     g_boundary
 )
@@ -689,7 +689,7 @@ procedure(_Flag(g_value t_name "gt")  ; -> t | nil
     ; **返回**
     ;   (t|nil) - 原值；非 t/nil 时 error
     unless(g_value == t || g_value == nil
-        error("ycGeom: ?%s must be t or nil, got %A" t_name g_value)
+        _ArgFail("ycGeom: ?%s must be t or nil, got %A" t_name g_value)
     )
     g_value
 )
@@ -1188,7 +1188,7 @@ procedure(_Rings(l_pts "l")  ; -> list[list[Point]]
             while(cur
                 nei = adj[_PtKey(cur)]
                 unless(nei
-                    error("ycGeom: cannot close polygon ring")
+                    _ArgFail("ycGeom: cannot close polygon ring")
                 )
                 next = car(nei)
                 adj[_PtKey(cur)] = cdr(nei)

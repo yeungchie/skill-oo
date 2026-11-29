@@ -36,15 +36,15 @@ procedure(_SizeDirs(g_dir "g")  ; -> list[sym]
             (_SizeDirP(g_dir) list(g_dir))
             (listp(g_dir)
                 unless(g_dir
-                    error("ycGeom: ?dir must not be an empty list")
+                    _ArgFail("ycGeom: ?dir must not be an empty list")
                 )
                 foreach(item g_dir
                     unless(_SizeDirP(item)
-                        error("ycGeom: invalid ?dir element %A" item)
+                        _ArgFail("ycGeom: invalid ?dir element %A" item)
                     )
                 )
                 when(member('all g_dir) && length(g_dir) > 1
-                    error("ycGeom: ?dir 'all cannot be combined with other directions")
+                    _ArgFail("ycGeom: ?dir 'all cannot be combined with other directions")
                 )
                 foreach(item g_dir
                     unless(member(item res)
@@ -53,7 +53,7 @@ procedure(_SizeDirs(g_dir "g")  ; -> list[sym]
                 )
                 car(res)
             )
-            (t error("ycGeom: ?dir must be a direction or list, got %A" g_dir))
+            (t _ArgFail("ycGeom: ?dir must be a direction or list, got %A" g_dir))
         )
     )
 )
@@ -67,7 +67,7 @@ procedure(_SizeCorner(g_corner "g")  ; -> sym
     ; **返回**
     ;   (sym) - miter/round/bevel/none
     unless(symbolp(g_corner) && member(g_corner '(miter round bevel none))
-        error("ycGeom: ?corner must be miter, round, bevel, or none, got %A"
+        _ArgFail("ycGeom: ?corner must be miter, round, bevel, or none, got %A"
             g_corner)
     )
     g_corner
@@ -84,7 +84,7 @@ procedure(_SizeMiterLimit(g_value "g")  ; -> float
     cond(
         (g_value == nil 4.0)
         (numberp(g_value) && g_value > 0.0 float(g_value))
-        (t error("ycGeom: ?miterLimit must be a positive number, got %A"
+        (t _RangeFail("ycGeom: ?miterLimit must be a positive number, got %A"
             g_value))
     )
 )
@@ -100,7 +100,7 @@ procedure(_SizeRoundSegments(g_value "g")  ; -> int
     cond(
         (g_value == nil 8)
         (fixp(g_value) && g_value > 0 g_value)
-        (t error("ycGeom: ?roundSegments must be a positive integer, got %A"
+        (t _RangeFail("ycGeom: ?roundSegments must be a positive integer, got %A"
             g_value))
     )
 )
@@ -121,7 +121,7 @@ procedure(_SizeCheck(n_value g_dir g_ratio g_corner g_limit g_segments t_ctx "ng
     ;   (list) - (方向列表 倍率标志)
     let((dirs ratioMode)
         unless(numberp(n_value)
-            error("%s: value must be a number, got %A" t_ctx n_value)
+            _ArgFail("%s: value must be a number, got %A" t_ctx n_value)
         )
         dirs = _SizeDirs(g_dir)
         ratioMode = _Flag(g_ratio "ratio")
@@ -129,7 +129,7 @@ procedure(_SizeCheck(n_value g_dir g_ratio g_corner g_limit g_segments t_ctx "ng
         _SizeMiterLimit(g_limit)
         _SizeRoundSegments(g_segments)
         when(ratioMode && n_value <= 0.0
-            error("%s: ratio value must be positive, got %A" t_ctx n_value)
+            _RangeFail("%s: ratio value must be positive, got %A" t_ctx n_value)
         )
         list(dirs ratioMode)
     )

@@ -493,6 +493,13 @@ let((rad cosV sinV acc poly back)
     _Assert(back  "polygon: closed ring toPath at 1e8 offset")
 )
 
+_AssertErrorClass(lambda(() ycGeom::Polygon(list(1:2 3:4))) 'ycException::ValueError
+    "polygon: too few points is ValueError")
+_AssertErrorClass(lambda(() ycGeom::Polygon(list(1 2))) 'ycException::ArgumentError
+    "polygon: non-point element is ArgumentError")
+_AssertErrorClass(lambda(() ycGeom::Path(list(0:0 1:1) ?width -1)) 'ycException::RangeError
+    "path: negative width is RangeError")
+
 _TestChildDone = t
 
 ; END

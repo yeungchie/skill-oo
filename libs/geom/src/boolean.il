@@ -22,7 +22,7 @@ procedure(_SnapRing(l_pts g_grid n_eps "lgn")  ; -> list[Point]
         clean = _RingPointsClean(car(res) n_eps)
         unless(length(clean) >= 3
                 && abs(_SignedArea(clean)) > _AreaTol(clean n_eps)
-            error("ycGeom: grid snapping collapsed polygon topology")
+            _InternalFail("ycGeom: grid snapping collapsed polygon topology")
         )
         clean
     )
@@ -441,7 +441,7 @@ procedure(_TraceLoops(l_edges n_eps "ln")  ; -> list[list[Point]]
                 ring = tconc(ring cur)
                 cands = adj[_PtKey(cur)]
                 unless(cands
-                    error("ycGeom: boolean trace lost its boundary")
+                    _InternalFail("ycGeom: boolean trace lost its boundary")
                 )
                 next = _ChooseNext(prev cur cands n_eps)
                 adj[_PtKey(cur)] = _RemoveEdge(cands cur next)
@@ -503,7 +503,7 @@ procedure(_Boolean(l_a l_b s_op g_grid n_eps "llsgn")  ; -> list[Polygon]
     ;   (list[Polygon]) - 结果多边形；空结果 nil
     let((gridv epsv ra rb edges kept loops res reg)
         unless(s_op == 'union || s_op == 'intersection || s_op == 'difference || s_op == 'xor
-            error("ycGeom: unknown operation %A" s_op)
+            _ArgFail("ycGeom: unknown operation %A" s_op)
         )
         foreach(p l_a
             _AsPolygon(p "ycGeom::Boolean")
@@ -623,7 +623,7 @@ procedure(_NestLoops(l_loops n_eps "ln")  ; -> list
                     )
                 )
                 unless(owner
-                    error("ycGeom: hole has no containing outer loop")
+                    _ArgFail("ycGeom: hole has no containing outer loop")
                 )
                 new = nil
                 for(k2 1 length(groups)
@@ -783,7 +783,7 @@ procedure(_SpliceHole(l_outer l_hole n_eps g_blocked "llng")  ; -> list[Point]
         h2 = car(h)
         hit = _AxisHit(l_outer h2 n_eps g_blocked)
         unless(hit
-            error("ycGeom: no axis-aligned bridge for hole")
+            _ArgFail("ycGeom: no axis-aligned bridge for hole")
         )
         x2 = car(hit)
         ei = cadr(hit)
@@ -877,11 +877,11 @@ procedure(Boolean(S_op l_a l_b \@key (grid nil) (eps nil) "Sllgg")  ; -> list | 
             ("not"  'difference)
             ("xor"  'xor)
             (t
-                error("ycGeom::Boolean: unknown operation %A; expected or, and, not, or xor" S_op)
+                _ArgFail("ycGeom::Boolean: unknown operation %A; expected or, and, not, or xor" S_op)
             )
         )
         unless(l_b || op == 'union
-            error("ycGeom::Boolean: l_b may be nil only when the operation is or")
+            _ArgFail("ycGeom::Boolean: l_b may be nil only when the operation is or")
         )
         grid = _Grid(grid)
         eps = _Eps(eps)

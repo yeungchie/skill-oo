@@ -6,6 +6,12 @@ unless(findNamespace("ycGeom")
 ; 外部引用」取舍，避免名单退化成随意子集。新增顶层符号须同步加进本表。
 addToNamespace("ycGeom"
     mapcar('symbolToString '(
+        ; error.il
+        _ArgFail  ; proc
+        _RangeFail  ; proc
+        _ValueFail  ; proc
+        _InternalFail  ; proc
+
         ; point.il
         Point  ; proc, class
         _PointData  ; class

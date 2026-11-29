@@ -481,7 +481,7 @@ procedure(_InstallPolygonToPath(self "g")  ; -> t
                     nil
                 )
                 (t
-                    error("ycGeom::Polygon->toPath: ?orient must be horizontal, vertical, h, or v, got %A" orient)
+                    _ArgFail("ycGeom::Polygon->toPath: ?orient must be horizontal, vertical, h, or v, got %A" orient)
                 )
             )
 

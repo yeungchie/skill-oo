@@ -93,11 +93,11 @@ procedure(_InstallPath(self "g")  ; -> t
                 pts len seg i a b prev v next
                 piece dx dy dlen dir)
             unless(symbolp(cap) && member(cap '(butt square round))
-                error("ycGeom::Path->toRegion: ?cap must be butt, square, or round, got %A"
+                _ArgFail("ycGeom::Path->toRegion: ?cap must be butt, square, or round, got %A"
                     cap)
             )
             unless(symbolp(join) && member(join '(miter round bevel))
-                error("ycGeom::Path->toRegion: ?join must be miter, round, or bevel, got %A"
+                _ArgFail("ycGeom::Path->toRegion: ?join must be miter, round, or bevel, got %A"
                     join)
             )
             half = self->_data->width / 2.0
@@ -170,7 +170,7 @@ procedure(_InstallPath(self "g")  ; -> t
             )
 
             unless(pieces
-                error("ycGeom::Path->toRegion: stroke degraded to an empty region")
+                _ValueFail("ycGeom::Path->toRegion: stroke degraded to an empty region")
             )
             Region(car(pieces) ?normalize t ?grid grid2 ?eps eps2)
         )
@@ -254,11 +254,11 @@ procedure(_InstallPath(self "g")  ; -> t
         let((pts src res len eps2 tol closed i j a b c d
                 cross dot l1 l2 idx p edge2)
             unless(fixp(edge) && edge >= 1
-                error("ycGeom::Path->toLegalPathPoints: ?edge must be a positive integer, got %A"
+                _RangeFail("ycGeom::Path->toLegalPathPoints: ?edge must be a positive integer, got %A"
                     edge)
             )
             unless(numberp(ratio) && ratio > 0.0 && ratio < 1.0
-                error("ycGeom::Path->toLegalPathPoints: ?ratio must be in (0,1), got %A"
+                _RangeFail("ycGeom::Path->toLegalPathPoints: ?ratio must be in (0,1), got %A"
                     ratio)
             )
             eps2 = _Eps(eps)
@@ -270,7 +270,7 @@ procedure(_InstallPath(self "g")  ; -> t
             ; 避免同一个关键字在两类路径上给出不一致的契约。
             edge2 = if(closed len (len - 1))
             when(edge > edge2
-                error("ycGeom::Path->toLegalPathPoints: ?edge %d out of range 1..%d"
+                _ArgFail("ycGeom::Path->toLegalPathPoints: ?edge %d out of range 1..%d"
                     edge edge2)
             )
 
@@ -284,7 +284,7 @@ procedure(_InstallPath(self "g")  ; -> t
                         c = _Nth1(j2 pts)
                         d = _Nth1(if(j2 == len 1 (j2 + 1)) pts)
                         when(_SegmentsCross(a b c d eps2)
-                            error("ycGeom::Path->toLegalPathPoints: path self-intersects; a single native path cannot represent it, use toRegion()")
+                            _ValueFail("ycGeom::Path->toLegalPathPoints: path self-intersects; a single native path cannot represent it, use toRegion()")
                         )
                     )
                 )
@@ -305,7 +305,7 @@ procedure(_InstallPath(self "g")  ; -> t
                 when(l1 > 0.0 && l2 > 0.0
                     && abs(cross / (l1 * l2)) <= tol
                     && dot < 0.0
-                    error("ycGeom::Path->toLegalPathPoints: path doubles back at a vertex; use toRegion()")
+                    _ValueFail("ycGeom::Path->toLegalPathPoints: path doubles back at a vertex; use toRegion()")
                 )
             )
 
@@ -389,7 +389,7 @@ procedure(Path(g_data \@key width (eps nil) "ggg")  ; -> Path
     let((route2 width2)
         when(listp(g_data) && length(g_data) == 2 && numberp(cadr(g_data))
             when(width != nil
-                error("ycGeom::Path: width given both in state list and ?width")
+                _ArgFail("ycGeom::Path: width given both in state list and ?width")
             )
             width = cadr(g_data)
             g_data = car(g_data)
@@ -399,10 +399,10 @@ procedure(Path(g_data \@key width (eps nil) "ggg")  ; -> Path
                 route2 = g_data)
             (listp(g_data)
                 route2 = Route(g_data ?eps eps))
-            (t error("ycGeom::Path: expected a Route or point list, got %A" g_data))
+            (t _ArgFail("ycGeom::Path: expected a Route or point list, got %A" g_data))
         )
         unless(numberp(width) && width > 0.0
-            error("ycGeom::Path: ?width must be a positive number, got %A" width)
+            _RangeFail("ycGeom::Path: ?width must be a positive number, got %A" width)
         )
         width2 = float(width)
         makeInstance('Path ?_data makeInstance('_PathData

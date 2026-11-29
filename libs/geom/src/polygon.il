@@ -61,17 +61,17 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
             edges a b c d seam ei ej
             ex0 ey0 ex1 ey1)
         unless(listp(l_points)
-            error("ycGeom::Polygon: expected a list of Points, got %A" l_points)
+            _ArgFail("ycGeom::Polygon: expected a list of Points, got %A" l_points)
         )
         len = length(l_points)
         unless(len >= 3
-            error("ycGeom::Polygon: at least 3 points are required")
+            _ValueFail("ycGeom::Polygon: at least 3 points are required")
         )
         idx = 0
         foreach(p l_points
             idx++
             unless(_PointP(p)
-                error("ycGeom::Polygon: element %d is not a Point: %A" idx p)
+                _ArgFail("ycGeom::Polygon: element %d is not a Point: %A" idx p)
             )
         )
         ; 连续重复点：沿链遍历，最后补首尾相接的一对
@@ -82,7 +82,7 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
         while(rest
             cur = car(rest)
             when(_Near(prev->x() cur->x() n_eps) && _Near(prev->y() cur->y() n_eps)
-                error("ycGeom::Polygon: consecutive duplicate point at index %d"
+                _ValueFail("ycGeom::Polygon: consecutive duplicate point at index %d"
                     idx + 1)
             )
             prev = cur
@@ -90,10 +90,10 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
             idx++
         )
         when(_Near(prev->x() first->x() n_eps) && _Near(prev->y() first->y() n_eps)
-            error("ycGeom::Polygon: consecutive duplicate point at index 1")
+            _ValueFail("ycGeom::Polygon: consecutive duplicate point at index 1")
         )
         when(abs(_SignedArea(l_points)) <= _AreaTol(l_points n_eps)
-            error("ycGeom::Polygon: zero-area point sequence")
+            _ValueFail("ycGeom::Polygon: zero-area point sequence")
         )
         seams = _SeamKeys(l_points)
         ; 端点重合与线段相交的有效容差约 max(eps, 1e-15 * 坐标量级)；
@@ -113,7 +113,7 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
             seam = seams[_EdgeKey(a b)] == 2
             when(seam
                 unless(_Near(a->x() b->x() n_eps) || _Near(a->y() b->y() n_eps)
-                    error("ycGeom::Polygon: seam must be horizontal or vertical")
+                    _ValueFail("ycGeom::Polygon: seam must be horizontal or vertical")
                 )
             )
             unless(seam
@@ -152,7 +152,7 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
                         _SamePoint(b d n_eps)
                     )
                         when(_SegmentsCross(a b c d n_eps)
-                            error("ycGeom::Polygon: non-seam edges intersect")
+                            _ValueFail("ycGeom::Polygon: non-seam edges intersect")
                         )
                     )
                 )
@@ -315,7 +315,7 @@ procedure(_InstallPolygon(self "g")  ; -> t
             )
             a2 = a2 / 2.0
             when(abs(a2) <= _AreaTol(self->_data->points _Eps(nil))
-                error("ycGeom::Polygon->centroid: zero-area polygon")
+                _ValueFail("ycGeom::Polygon->centroid: zero-area polygon")
             )
             Point(list(ox + cx / (6.0 * a2)
                 oy + cy / (6.0 * a2)))

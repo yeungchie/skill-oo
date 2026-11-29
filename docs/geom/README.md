@@ -13,7 +13,7 @@ Cadence SKILL++ 的平面几何库：点、线段、直线、矩形、keyhole �
 - `Polygon` 只保存闭合点列；构造时按默认容差规范化非连续顶点，近重合点合并，切割线端点由计算产生时也能稳定识别；连续重复点仍非法；洞用水平或垂直切割线并入外环。
 - `perimeter()` 默认扣除切割线，`?includeSeams t` 时按完整点列环计算。
 - `Region` 表示 0..n 个多边形的并集，默认归一化为互不重叠的多边形集合。
-- `?eps` 默认 `1e-9`；比较同时吸收坐标量级的机器精度相对误差；`?grid` 为正数或 nil；参数类型不符或取值非法时以 `error()` 中断。
+- `?eps` 默认 `1e-9`；比较同时吸收坐标量级的机器精度相对误差；`?grid` 为正数或 nil；参数类型不符或取值非法时抛出类型化的 `ycException` 错误。
 - 布尔分类的两侧采样距离随最近邻边收缩，窄缝不会被跨过；缝隙小到与容差同量级时用 `?grid`。
 - `ConvertToGeomObject` 统一接收已有图形对象或坐标数组；已有对象按其 `toSkill()` 重建新对象返回，两点数组有歧义时必须用 `?as` 指定类型。
 - 对象按不可变值使用；运算返回新对象，不修改输入。
@@ -87,7 +87,7 @@ ycGeom::Point(l_data)
 
 **描述**
 
-构造不可变平面点；只接受一个 `(x y)` 坐标列表（`1:2` 与 `list(1 2)` 等价）。传入多个位置参数或非法坐标以 `error()` 中断。
+构造不可变平面点；只接受一个 `(x y)` 坐标列表（`1:2` 与 `list(1 2)` 等价）。传入多个位置参数或非法坐标抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -241,7 +241,7 @@ ycGeom::Segment(l_data)
 
 **描述**
 
-构造不可变线段；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。零长度合法，非法参数以 `error()` 中断。
+构造不可变线段；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。零长度合法，非法参数抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -449,7 +449,7 @@ Segment->intersection(
 => Point | Segment | nil
 ```
 
-计算与 `Line` 或 `Segment` 的交点：唯一交点返回 `Point`；共线重叠返回重叠部分 `Segment`；零长度线段按点处理；平行或无交返回 nil；其他对象类型以 `error()` 中断。`g_other` 为两点数组时必须用 `?as` 指定按直线还是线段解释；对象输入若带 `?as`，必须与对象类型一致。
+计算与 `Line` 或 `Segment` 的交点：唯一交点返回 `Point`；共线重叠返回重叠部分 `Segment`；零长度线段按点处理；平行或无交返回 nil；其他对象类型抛出类型化的 `ycException` 错误。`g_other` 为两点数组时必须用 `?as` 指定按直线还是线段解释；对象输入若带 `?as`，必须与对象类型一致。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -509,17 +509,17 @@ ycGeom::Line(l_data)
 
 **描述**
 
-构造不可变无限直线；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。两点重合或非法参数以 `error()` 中断。
+构造不可变无限直线；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。两点重合或非法参数抛出类型化的 `ycException` 错误。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| l_data | list | | 两点列表或嵌套列表；每点为 `Point` 或 `(x y)`；两点重合时以 `error()` 中断 |
+| l_data | list | | 两点列表或嵌套列表；每点为 `Point` 或 `(x y)`；两点重合时抛出类型化的 `ycException` 错误 |
 
 **返回值**
 
-`Line` — 新直线；构造点重合时以 `error()` 中断。
+`Line` — 新直线；构造点重合时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -708,7 +708,7 @@ Line->intersection(
 => Point | Segment | nil
 ```
 
-计算与 `Line` 或 `Segment` 的交点：唯一交点返回 `Point`；与线段共线时返回重叠 `Segment`；两条直线平行或重合返回 nil；其他对象类型以 `error()` 中断。`g_other` 为两点数组时必须用 `?as` 指定按直线还是线段解释；对象输入若带 `?as`，必须与对象类型一致。
+计算与 `Line` 或 `Segment` 的交点：唯一交点返回 `Point`；与线段共线时返回重叠 `Segment`；两条直线平行或重合返回 nil；其他对象类型抛出类型化的 `ycException` 错误。`g_other` 为两点数组时必须用 `?as` 指定按直线还是线段解释；对象输入若带 `?as`，必须与对象类型一致。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -754,7 +754,7 @@ ycGeom::Rect(l_data)
 
 **描述**
 
-构造不可变轴对齐矩形；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套，并自动规范化为 `xmin`/`ymin`/`xmax`/`ymax`。零宽或零高合法；非法参数以 `error()` 中断。
+构造不可变轴对齐矩形；只接受一个列表，列表元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套，并自动规范化为 `xmin`/`ymin`/`xmax`/`ymax`。零宽或零高合法；非法参数抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -927,7 +927,7 @@ Rect->size(
 | `'down` | 选择下方（y 最小）方向的边 |
 | `'all` | 四个方向全部选择 |
 
-`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型以 `error()` 中断。
+`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型抛出类型化的 `ycException` 错误。
 
 `?corner` 的有效值：
 
@@ -938,7 +938,7 @@ Rect->size(
 | `'bevel` | 斜切帽 |
 | `'none` | 不补帽，只保留边带 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ```lisp
 rect = ycGeom::Rect(list(0:0 10:10))
@@ -1002,7 +1002,7 @@ Rect->contains(
 | `"inside"` | 边界上的点视为在内部 |
 | `"outside"` | 边界上的点视为在外部 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ```lisp
 ycGeom::Rect(list(0:0 10:4))->contains(ycGeom::Point(5:2))
@@ -1182,7 +1182,7 @@ ycGeom::Polygon(l_points)
 
 **描述**
 
-构造不可变 keyhole 多边形；只接受一个列表，元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。构造时按默认容差规范化非连续顶点，近重合点合并到同一代表点，再识别切割边；切割边以同一无向边往返出现两次表示，且必须是水平或垂直方向；连续重复点与其他非法点列以 `error()` 中断。
+构造不可变 keyhole 多边形；只接受一个列表，元素为 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持任意层嵌套。构造时按默认容差规范化非连续顶点，近重合点合并到同一代表点，再识别切割边；切割边以同一无向边往返出现两次表示，且必须是水平或垂直方向；连续重复点与其他非法点列抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1192,7 +1192,7 @@ ycGeom::Polygon(l_points)
 
 **返回值**
 
-`Polygon` — 规范化并复制点列的新多边形；非法点列以 `error()` 中断。
+`Polygon` — 规范化并复制点列的新多边形；非法点列抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1313,7 +1313,7 @@ Polygon->contains(
 | `"inside"` | 边界上的点视为在内部 |
 | `"outside"` | 边界上的点视为在外部 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ```lisp
 p = ycGeom::Polygon('((0 0) (4 0) (4 4) (0 4)))
@@ -1460,7 +1460,7 @@ Polygon->size(
 | `'down` | 选择下方（y 最小）方向的边 |
 | `'all` | 四个方向全部选择 |
 
-`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型以 `error()` 中断。
+`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型抛出类型化的 `ycException` 错误。
 
 `?corner` 的有效值：
 
@@ -1471,7 +1471,7 @@ Polygon->size(
 | `'bevel` | 斜切帽 |
 | `'none` | 不补帽，只保留边带 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ![?dir 方向涨缩示意](img/size.svg)
 
@@ -1504,7 +1504,7 @@ Polygon->or(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；非法类型以 `error()` 中断 |
+| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；非法类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1528,7 +1528,7 @@ Polygon->and(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1552,7 +1552,7 @@ Polygon->not(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1576,7 +1576,7 @@ Polygon->xor(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Polygon / Rect / Region / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1656,7 +1656,7 @@ ycGeom::Region(
 
 **描述**
 
-构造不可变区域，空区域合法；只接受一个列表，元素可为 Polygon、Rect、Region 或点列，点列中的点必须是 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持嵌套列表。默认归一化为互不重叠的多边形集合；非法参数以 `error()` 中断。
+构造不可变区域，空区域合法；只接受一个列表，元素可为 Polygon、Rect、Region 或点列，点列中的点必须是 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；支持嵌套列表。默认归一化为互不重叠的多边形集合；非法参数抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1669,7 +1669,7 @@ ycGeom::Region(
 
 **返回值**
 
-`Region` — 新区域；非法参数以 `error()` 中断。
+`Region` — 新区域；非法参数抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1773,7 +1773,7 @@ Region->contains(
 | `"inside"` | 边界上的点视为在内部 |
 | `"outside"` | 边界上的点视为在外部 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ```lisp
 ycGeom::Region(list(ycGeom::Polygon('((0 0) (4 0) (4 4) (0 4)))))->contains(ycGeom::Point(2:2))
@@ -1881,7 +1881,7 @@ Region->size(
 | `'down` | 选择下方（y 最小）方向的边 |
 | `'all` | 四个方向全部选择 |
 
-`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型以 `error()` 中断。
+`?dir` 可传方向列表组合选择，但不能与 `'all` 混用；空列表、未知符号或非法类型抛出类型化的 `ycException` 错误。
 
 `?corner` 的有效值：
 
@@ -1892,7 +1892,7 @@ Region->size(
 | `'bevel` | 斜切帽 |
 | `'none` | 不补帽，只保留边带 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 ```lisp
 a = ycGeom::Polygon('((0 0) (10 0) (10 10) (0 10)))
@@ -1916,7 +1916,7 @@ Region->or(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1942,7 +1942,7 @@ Region->and(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1968,7 +1968,7 @@ Region->not(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -1994,7 +1994,7 @@ Region->xor(
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型以 `error()` 中断 |
+| g_other | Region / Polygon / Rect / list | | 另一二维图形或点列；其他类型抛出类型化的 `ycException` 错误 |
 | ?grid n_grid | num / nil | nil | 布尔网格；默认 nil |
 | ?eps n_eps | num / nil | 1e-9 | 容差；默认 `1e-9` |
 
@@ -2024,7 +2024,7 @@ ycGeom::Route(
 => ycGeom::Route
 ```
 
-构造不可变零宽度折线。首尾点重合时视为闭合，内部去掉重复尾点；闭合折线至少需要 3 个不同点，开放折线至少需要 2 个点。除末点重复首点外，相邻重复点会以 `error()` 中断。
+构造不可变零宽度折线。首尾点重合时视为闭合，内部去掉重复尾点；闭合折线至少需要 3 个不同点，开放折线至少需要 2 个点。除末点重复首点外，相邻重复点会抛出类型化的 `ycException` 错误。
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -2132,7 +2132,7 @@ Route->toPolygon()
 => ycGeom::Polygon
 ```
 
-把闭合折线转为多边形；开放折线或无法构成合法多边形的点列以 `error()` 中断。
+把闭合折线转为多边形；开放折线或无法构成合法多边形的点列抛出类型化的 `ycException` 错误。
 
 ```lisp
 ycGeom::Route(list(0:0 10:0 10:10 0:0))->toPolygon()->area()
@@ -2411,7 +2411,7 @@ Path->toLegalPathPoints(
 => list[list[float]]
 ```
 
-返回本机可创建为单个 path 图形的点列。闭合路径的接缝落在拐角时，把接缝移到指定边的内部，使首末两段共线同向；结果仍是单个图形，但多一个共线点。开放路径或接缝已经共线时原样返回。该方法只保证点列本身不自交；应配 `butt` 端帽与 `miter` 拐角创建，使用圆帽/方帽时形状不再等价。中心线仍有其他自交或反向折返时以 `error()` 中断；`?edge` 超出当前路径的边数时也以 `error()` 中断（开放路径按 1..点数减一 校验）。
+返回本机可创建为单个 path 图形的点列。闭合路径的接缝落在拐角时，把接缝移到指定边的内部，使首末两段共线同向；结果仍是单个图形，但多一个共线点。开放路径或接缝已经共线时原样返回。该方法只保证点列本身不自交；应配 `butt` 端帽与 `miter` 拐角创建，使用圆帽/方帽时形状不再等价。中心线仍有其他自交或反向折返时抛出类型化的 `ycException` 错误；`?edge` 超出当前路径的边数时也抛出类型化的 `ycException` 错误（开放路径按 1..点数减一 校验）。
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -2452,7 +2452,7 @@ ycGeom::ConvertToGeomObject(
 
 **描述**
 
-把图形对象或原始坐标数组统一转换为几何对象。已有图形对象用其 `toSkill()` 构造新的同类对象返回（值等价，非同一实例）；指定 `?as` 时对象类型必须与目标一致，否则以 `error()` 中断。数组中的点必须是 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；按 `?as` 指定类型构造，未指定时只接受无歧义的结构；`nil` 与空列表按空 `Region` 处理。两点数组同时可能表示线段、直线、矩形或区域，必须用 `?as` 明确目标，否则以 `error()` 中断。
+把图形对象或原始坐标数组统一转换为几何对象。已有图形对象用其 `toSkill()` 构造新的同类对象返回（值等价，非同一实例）；指定 `?as` 时对象类型必须与目标一致，否则抛出类型化的 `ycException` 错误。数组中的点必须是 `Point` 或 `(x y)` 列表，不接受扁平数值坐标；按 `?as` 指定类型构造，未指定时只接受无歧义的结构；`nil` 与空列表按空 `Region` 处理。两点数组同时可能表示线段、直线、矩形或区域，必须用 `?as` 明确目标，否则抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -2474,7 +2474,7 @@ ycGeom::ConvertToGeomObject(
 
 **返回值**
 
-`Point` / `Segment` / `Line` / `Rect` / `Polygon` / `Region` — 按对象或数组构造的新对象；无法确定时以 `error()` 中断。
+`Point` / `Segment` / `Line` / `Rect` / `Polygon` / `Region` — 按对象或数组构造的新对象；无法确定时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -2489,7 +2489,7 @@ ycGeom::ConvertToGeomObject(list(0:0 1:0 1:1 0:1))->area()
 ; => 1.0
 
 ycGeom::ConvertToGeomObject(list(0:0 1:1))
-; => 以 error() 中断（两点数组有歧义，需指定 ?as）
+; => 抛出 ycException::ArgumentError（两点数组有歧义，需指定 ?as）
 ```
 
 ### ycGeom::Boolean <sub>`function`</sub>
@@ -2507,7 +2507,7 @@ ycGeom::Boolean(
 
 **描述**
 
-纯数据布尔运算。与 `Polygon`、`Rect`、`Region` 的同名方法共用同一引擎与同一结果，只是不做对象包装：两侧参数都是点列，返回值也是点列，可直接落盘、传出或再交给 `ycGeom::Region()` 回构。运算名放在首位，符号或字符串写法都接受且不分大小写（`'or`、`"or"`、`"OR"` 等价）。输入接受单个多边形的点列、两点矩形对角，以及点列列表（`Region->toSkill()` 形式）；两点按对角矩形解释，三点及以上按多边形解释。点列列表形式的操作数会先把成员按 `or` 合并成一个整体再参与运算——成员重叠按并集计算，不会退化成奇偶规则。`l_b` 传 `nil` 表示 B 为空集，只有 `or` 允许（结果就是对 A 自身求并），其余运算传 `nil` 以 `error()` 中断。带宽度对象没有点列形式，`Path` 需先经 `->toRegion()->toSkill()` 转换。运算类型非法、点列结构非法或参数类型不符时以 `error()` 中断。
+纯数据布尔运算。与 `Polygon`、`Rect`、`Region` 的同名方法共用同一引擎与同一结果，只是不做对象包装：两侧参数都是点列，返回值也是点列，可直接落盘、传出或再交给 `ycGeom::Region()` 回构。运算名放在首位，符号或字符串写法都接受且不分大小写（`'or`、`"or"`、`"OR"` 等价）。输入接受单个多边形的点列、两点矩形对角，以及点列列表（`Region->toSkill()` 形式）；两点按对角矩形解释，三点及以上按多边形解释。点列列表形式的操作数会先把成员按 `or` 合并成一个整体再参与运算——成员重叠按并集计算，不会退化成奇偶规则。`l_b` 传 `nil` 表示 B 为空集，只有 `or` 允许（结果就是对 A 自身求并），其余运算传 `nil` 抛出类型化的 `ycException` 错误。带宽度对象没有点列形式，`Path` 需先经 `->toRegion()->toSkill()` 转换。运算类型非法、点列结构非法或参数类型不符时抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -2516,7 +2516,7 @@ ycGeom::Boolean(
 | S_op | sym / str | | 布尔运算类型 |
 | l_a | list | | A 的点列 |
 | l_b | list | | B 的点列，结构要求与 `l_a` 相同；`nil` 只在 `or` 时表示空集 |
-| ?grid n_grid | num / nil | nil | 可选，顶点吸附网格；吸附导致拓扑塌缩时以 `error()` 中断 |
+| ?grid n_grid | num / nil | nil | 可选，顶点吸附网格；吸附导致拓扑塌缩时抛出类型化的 `ycException` 错误 |
 | ?eps n_eps | num / nil | 1e-9 | 可选，几何容差 |
 
 `S_op` 的有效值：
@@ -2600,7 +2600,7 @@ ycGeom::Region(list(ycGeom::Polygon('((0 0) (4 0) (4 4) (0 4)))))->toSkill()
 外环若干点 -> 水平/垂直切割线进入内环 -> 内环一圈 -> 沿切割线返回 -> 外环剩余点
 ```
 
-切割边通过同一无向边出现两次识别，不写入对象状态。切割线只能是水平或垂直方向，斜线切割以 `error()` 中断。外环与洞环应反向绕行；布尔运算输出保证这一点，并优先使用水平切割线。
+切割边通过同一无向边出现两次识别，不写入对象状态。切割线只能是水平或垂直方向，斜线切割抛出类型化的 `ycException` 错误。外环与洞环应反向绕行；布尔运算输出保证这一点，并优先使用水平切割线。
 
 ![keyhole 多边形的外环、洞与水平切割线](img/keyhole.svg)
 
@@ -2631,7 +2631,7 @@ hole->perimeter()
 - 默认 `?normalize t` 会把输入合并、裁剪为互不重叠的多边形集合。
 - `?normalize nil` 信任输入已互不重叠，跳过归一化；此时面积按各块面积求和。
 - 布尔运算不受上述归一化选项影响：两侧操作数的成员在运算前一律按 `or` 合并，因此成员重叠也按并集计算，不会退化成奇偶规则；`ycGeom::Boolean()` 与同名方法走的是同一条管线、同一结果。
-- `?grid` 把输入和输出顶点吸附到网格；吸附导致拓扑塌缩时以 `error()` 中断。
+- `?grid` 把输入和输出顶点吸附到网格；吸附导致拓扑塌缩时抛出类型化的 `ycException` 错误。
 - `Polygon`、`Rect`、`Region` 可互相参与 `or`/`and`/`not`/`xor`；右操作数也接受点列，结果统一为 `Region`。纯数据场景用 `ycGeom::Boolean()`，参数与结果都是点列。布尔上下文中的两点列表按对角矩形解释，三点及以上按多边形解释。退化 `Rect`（宽/高为 0 或面积低于按尺度计算的退化阈值）与空 `Region` 按空集处理。
 - 默认归一化、布尔与 `size` 输出的多边形均已去除共线中间点；切割边端点保留。
 
@@ -2653,5 +2653,16 @@ ycGeom::Region(list(a))->and(ycGeom::Region(list(b)))->area()
 ycGeom::Rect(list(0:0 4:4))->or(b)->area()
 ; => 28.0
 ```
+
+## 错误类
+
+几何错误按语义映射到 `ycException` 标准类别：
+
+| 类别 | 触发场景 |
+| --- | --- |
+| `ycException::ArgumentError` | 参数类型、形状或选项值非法 |
+| `ycException::RangeError` | 宽度、比例、容差、网格等数值超出允许范围 |
+| `ycException::ValueError` | 几何值不成立（点数不足、重复点、零面积、自交、开放路径无法成面等） |
+| `ycException::InternalError` | 布尔运算等内部不变量被破坏 |
 
 [返回首页](../../README.md)
