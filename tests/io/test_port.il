@@ -148,8 +148,8 @@ let((p2 a b c)
     _AssertError(lambda(() p2->fscanf("%d" list("a")))
         "fscanf: variables must be symbols")
     _AssertErrorClass(lambda(() p2->fscanf("%q" list('a)))
-        'ycIO::Error
-        "fscanf: invalid format is typed as IO error")
+        'ycException::ReadError
+        "fscanf: invalid format is typed as ReadError")
     p2->close()
 
     p2 = ycIO::Open(_IOTmp("seek.txt") ?mode "w")

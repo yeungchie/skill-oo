@@ -1,6 +1,6 @@
 ; --- 空表与基本行 ---
 _Assert(ycCsv::Encode(ycCsv::Table(nil)) == ""  "encode: empty table")
-_Assert(classp(ycCsv::EncodeError("x") 'ycCodec::EncodeError)
+_Assert(classp(ycCsv::EncodeError("x") 'ycException::EncodeError)
     "encode: EncodeError inherits the codec base")
 _Assert(ycCsv::Encode(ycCsv::Table(list(list("a" "b")))) == "a,b\n"  "encode: one row")
 _Assert(ycCsv::Encode(ycCsv::Table(list(list("a" "b"))) ?finalNewline nil) == "a,b"  "encode: no final newline")

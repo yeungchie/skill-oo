@@ -198,14 +198,14 @@ ycIni::Encode("not a table")
 错误类继承关系：
 
 ```text
-ycCodec::DecodeError
+ycException::DecodeError
 └── ycIni::DecodeError
 
-ycCodec::EncodeError
+ycException::EncodeError
 └── ycIni::EncodeError
 ```
 
-`ycIni::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 INI 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+`ycIni::DecodeError`（继承 `ycException::DecodeError`）覆盖 INI 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 
 ```lisp
 ycTry(
@@ -219,7 +219,7 @@ ycTry(
 ; => 2
 ```
 
-`ycIni::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时的不可表示值、非法键/节名、重复键与不支持的嵌套/列表。
+`ycIni::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时的不可表示值、非法键/节名、重复键与不支持的嵌套/列表。
 
 ```lisp
 v = makeTable("iniErr")

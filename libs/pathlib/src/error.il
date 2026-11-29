@@ -1,13 +1,4 @@
-useNamespace("ycPathLib")
-
-
-ycExceptionDef(IOError ycException:::IOError ?source "ycPathLib::IOError")
-    ; IOError：文件系统访问、读写与目录枚举失败。
-    ;
-    ; **返回**
-    ;   (IOError) - 构造器 ycPathLib::IOError(t_fmt ...) 返回错误对象
-
-
-unuseNamespace("ycPathLib")
+; ycPathLib 不再定义模块级错误类，文件系统错误统一使用 ycException::IOError 的具体子类。
+; 本文件保留为占位，不参与加载。
 
 ; END

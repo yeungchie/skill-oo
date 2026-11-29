@@ -213,12 +213,12 @@ procedure(_emit(t_method s_level t_fmt l_args)  ; -> Logger
             )
             when(self->_data->port
                 unless(errset(fprintf(self->_data->port "%s\n" line) nil)
-                    ycLog::IOError("ycLog::Logger->%s: cannot write log file %A"
+                    ycException:::WriteError("ycLog::Logger->%s: cannot write log file %A"
                         t_method self->_data->file)->raise(?context nil)
                 )
                 when(self->_data->flush
                     unless(errset(drain(self->_data->port) nil)
-                        ycLog::IOError("ycLog::Logger->%s: cannot flush log file %A"
+                        ycException:::FlushError("ycLog::Logger->%s: cannot flush log file %A"
                             t_method self->_data->file)->raise(?context nil)
                     )
                 )
@@ -359,7 +359,7 @@ procedure(Logger(t_name \@key (level 'info) (file nil) (console t) (append t) (f
     ;
     ; **返回**
     ;   (Logger) - 新日志器；参数非法抛出 ycException::ArgumentError，ycDateTime 未加载抛出
-    ;              ycException::DependencyError，文件打不开抛出 ycLog::IOError
+    ;              ycException::DependencyError，文件打不开抛出 ycException::OpenError
     let((port)
         unless(_LevelParts(level)
             ycException:::ArgumentError("ycLog::Logger: unknown level %A, expected debug, info, warn or error"
@@ -398,7 +398,7 @@ procedure(Logger(t_name \@key (level 'info) (file nil) (console t) (append t) (f
         when(file
             port = outfile(file if(append "a" "w"))
             unless(port
-                ycLog::IOError("ycLog::Logger: cannot open log file %A"
+                ycException:::OpenError("ycLog::Logger: cannot open log file %A"
                     file)->raise(?context nil)
             )
         )

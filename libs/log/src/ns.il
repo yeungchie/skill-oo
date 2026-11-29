@@ -3,9 +3,6 @@ unless(findNamespace("ycLog")
 )
 addToNamespace("ycLog"
     mapcar('symbolToString '(
-        ; error.il
-        IOError  ; proc, class
-
         ; logger.il
         Logger  ; proc, class
         _LoggerData  ; class

@@ -10,7 +10,6 @@
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()
     dir->join("src" "ns.il")->load()
-    dir->join("src" "error.il")->load()
 )
 
 let((dir)

@@ -206,7 +206,7 @@ let((v arr a b)
             && e->details()["column"] > 0
             "decode: DecodeError details carry line and column")
     )
-    _AssertErrorClass(lambda(() ycToml::Decode("a = 1\ntrailing\n")) 'ycCodec::DecodeError  "decode: DecodeError inherits ycCodec::DecodeError")
+    _AssertErrorClass(lambda(() ycToml::Decode("a = 1\ntrailing\n")) 'ycException::DecodeError  "decode: DecodeError inherits ycException::DecodeError")
 )
 _TestChildDone = t
 

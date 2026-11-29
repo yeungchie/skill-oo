@@ -3,10 +3,6 @@ unless(findNamespace("ycCodec")
 )
 addToNamespace("ycCodec"
     mapcar('symbolToString '(
-        ; error.il
-        DecodeError  ; proc, class
-        EncodeError  ; proc, class
-
         ; sentinel.il
         Type  ; proc, class
         _TypeData  ; class

@@ -152,7 +152,7 @@ let((v item)
     )
     _AssertErrorMsg(lambda(() ycIni::Decode("a = 1\nbad\n")) "ycIni::Decode:"  "decode: error context")
     _AssertErrorMsg(lambda(() ycIni::Decode("a = 1" ?delimiter "::")) "delimiter"  "decode: delimiter error message")
-    _AssertErrorClass(lambda(() ycIni::Decode("a = 1\nbad\n")) 'ycCodec::DecodeError  "decode: DecodeError inherits ycCodec::DecodeError")
+    _AssertErrorClass(lambda(() ycIni::Decode("a = 1\nbad\n")) 'ycException::DecodeError  "decode: DecodeError inherits ycException::DecodeError")
 )
 _TestChildDone = t
 

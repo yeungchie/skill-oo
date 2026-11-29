@@ -112,70 +112,8 @@ ycCodec::Null->toSkill()                       ; => 'unbound
 
 容器缺键的缺省标记（`Type` 唯一实例）：解码出的 table 以它为缺省值；编码时作为值出现即抛出对应格式的 `EncodeError`。
 
-### ycCodec::DecodeError <sub>`function`</sub> <sub>`class`</sub>
-
-```text
-ycCodec::DecodeError(
-    t_fmt
-    [ ?source g_source ]
-    [ ?cause g_cause ]
-    [ ?details g_details ]
-    [ g_args ... ]
-)
-=> ycCodec::DecodeError
-```
-
-各格式解码错误的统一基类（继承 `ycException::DecodeError`）：`ycJson::DecodeError`、`ycYaml::DecodeError`、`ycCsv::DecodeError`、`ycToml::DecodeError`、`ycIni::DecodeError` 均直接继承本类，可按本类统一捕获；需要区分格式时再用 `className` 分支。构造参数与 `DecodeError` 相同。
-
-**例程**
-
-```lisp
-ycTry(
-    ycYaml::Decode("a: [1, 2\n")
-    ?except(e)
-        ycErrorCase(e
-            (ycCodec::DecodeError symbolToString(className(e)))
-            (t "other")
-        )
-)
-; => "ycYaml::DecodeError"
-```
-
-### ycCodec::EncodeError <sub>`function`</sub> <sub>`class`</sub>
-
-```text
-ycCodec::EncodeError(
-    t_fmt
-    [ ?source g_source ]
-    [ ?cause g_cause ]
-    [ ?details g_details ]
-    [ g_args ... ]
-)
-=> ycCodec::EncodeError
-```
-
-各格式编码错误的统一基类（继承 `ycException::EncodeError`）：格式模块的 `EncodeError` 应直接继承本类，便于按本类统一捕获。构造参数与 `EncodeError` 相同。
-
-**例程**
-
-```lisp
-e = ycCodec::EncodeError("cannot dump value")
-classp(e 'ycException::EncodeError)
-; => t
-```
-
 ## 错误类
 
-本模块定义 `ycCodec::DecodeError` 与 `ycCodec::EncodeError`，供各编解码格式继承。
-
-错误类继承关系：
-
-```text
-ycException::DecodeError
-└── ycCodec::DecodeError
-
-ycException::EncodeError
-└── ycCodec::EncodeError
-```
+本模块不定义错误类。各编解码格式的 `DecodeError` / `EncodeError` 直接继承 `ycException::DecodeError` / `ycException::EncodeError`，可按 `ycException` 中的基础类统一捕获；需要区分格式时再用 `className` 分支。
 
 [返回首页](../../../README.md)

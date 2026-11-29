@@ -305,7 +305,7 @@ _AssertError(lambda(() ycYaml::Decode("1" ?format 1))  "error: format type")
 _AssertError(lambda(() ycYaml::Decode("1" ?maxDepth "x"))  "limit: maxDepth type")
 _AssertError(lambda(() ycYaml::Decode("1" ?maxDepth 1.5))  "limit: maxDepth float")
 _Assert(ycYaml::Decode("[]" ?format "yaml") == nil  "format: yaml alias is default")
-_AssertErrorClass(lambda(() ycYaml::Decode("a: [1, 2\n")) 'ycCodec::DecodeError  "error: DecodeError inherits ycCodec::DecodeError")
+_AssertErrorClass(lambda(() ycYaml::Decode("a: [1, 2\n")) 'ycException::DecodeError  "error: DecodeError inherits ycException::DecodeError")
 _TestChildDone = t
 
 ; END

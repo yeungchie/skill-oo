@@ -3,7 +3,13 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-loadi("skill-oo/libs/load.il")
+unless(and(
+        findNamespace("ycPathLib")
+        findSymbol("Path" ?namespace "ycPathLib")
+        fboundp(findSymbol("Path" ?namespace "ycPathLib"))
+    )
+    loadi("skill-oo/libs/load.il")
+)
 
 let((res path dir)
     res = errset(get_filename(piport) nil)

@@ -570,14 +570,14 @@ ycCsv::Encode(ycCsv::Table(list(list("a"))) ?eol "\r")
 错误类继承关系：
 
 ```text
-ycCodec::DecodeError
+ycException::DecodeError
 └── ycCsv::DecodeError
 
-ycCodec::EncodeError
+ycException::EncodeError
 └── ycCsv::EncodeError
 ```
 
-`ycCsv::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 CSV/TSV 解码的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+`ycCsv::DecodeError`（继承 `ycException::DecodeError`）覆盖 CSV/TSV 解码的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 
 ```lisp
 ycTry(
@@ -591,10 +591,10 @@ ycTry(
 ; => 2
 ```
 
-`ycCsv::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时的行宽不一致等不可表示情况。
+`ycCsv::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时的行宽不一致等不可表示情况。
 
 ```lisp
-classp(ycCsv::EncodeError("x") 'ycCodec::EncodeError)
+classp(ycCsv::EncodeError("x") 'ycException::EncodeError)
 ; => t
 ```
 

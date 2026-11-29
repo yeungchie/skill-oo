@@ -172,7 +172,7 @@ _AssertErrorClass(lambda(() ycJson::Decode("1" ?format 5)) 'ycException::TypeErr
 
 _Assert(ycJson::Decode("1 // c" ?format "jsonc") == 1  "decode: jsonc format dispatch")
 _AssertErrorMsg(lambda(() ycJson::Decode("1" ?format "xml")) "unknown format"  "decode: unknown format errors")
-_AssertErrorClass(lambda(() ycJson::Decode("x")) 'ycCodec::DecodeError  "decode: DecodeError inherits ycCodec::DecodeError")
+_AssertErrorClass(lambda(() ycJson::Decode("x")) 'ycException::DecodeError  "decode: DecodeError inherits ycException::DecodeError")
 _TestChildDone = t
 
 ; END

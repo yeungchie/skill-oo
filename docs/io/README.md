@@ -66,7 +66,7 @@ ycIO::Open(
 
 **描述**
 
-打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径抛出 `ycException::ArgumentError`；目标无法打开（含目录、缺失文件）时以 `ycIO::Error` 抛出。
+打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径抛出 `ycException::ArgumentError`；目标为目录、符号链接断裂、缺失或无法打开时分别抛出 `ycException::NotAFileError`、`BrokenSymlinkError`、`PathNotFoundError` 或 `OpenError`。
 
 **参数**
 
@@ -87,7 +87,7 @@ ycIO::Open(
 
 **返回值**
 
-`ycIO::Port` — 新的端口包装；参数错误抛出 `ycException::ArgumentError`，状态错误抛出 `ycException::StateError`，IO 失败以 `ycIO::Error` 抛出。
+`ycIO::Port` — 新的端口包装；参数错误抛出 `ycException::ArgumentError`，状态错误抛出 `ycException::StateError`，IO 失败抛出 `ycException::IOError` 的具体子类。
 
 **例程**
 
@@ -820,19 +820,14 @@ w->close()
 
 ## 错误类
 
-错误类继承关系：
+文件错误统一使用 `ycException::IOError` 的具体子类：
 
-```text
-ycException::IOError
-└── ycIO::Error
-```
-
-`ycIO::Error` 继承 `ycException::IOError`，覆盖文件打开与真实的读写/定位失败：
-
-- `Open`：目标无法打开（含目录、缺失文件）。
-- `fscanf`：格式读取失败。
-- `seek` / `tell`：原生定位失败。
-- `readLine` / `readAll` / `write` / `flush`：底层读写失败。
+- `Open`：目录、符号链接断裂、缺失或无法打开，分别抛出 `NotAFileError`、`BrokenSymlinkError`、`PathNotFoundError`、`OpenError`。
+- `fscanf`：底层读取失败抛出 `ReadError`。
+- `seek` / `tell`：原生定位失败抛出 `SeekError`。
+- `readLine` / `readAll`：底层读取失败抛出 `ReadError`。
+- `write`：底层写入失败抛出 `WriteError`。
+- `flush`：刷新失败抛出 `FlushError`。
 
 参数类型错误抛出 `ycException::TypeError`；空路径、非法模式、非法 `?whence` 抛出 `ycException::ArgumentError`；已关闭端口、非读/写端口抛出 `ycException::StateError`。
 
@@ -841,7 +836,7 @@ ycTry(
     ycIO::Open("./missing.txt")
     ?except(e)
         ycErrorCase(e
-            (ycIO::Error "io error")
+            (ycException::OpenError "open error")
             (t "other error")
         )
 )

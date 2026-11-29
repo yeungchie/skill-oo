@@ -227,14 +227,14 @@ ycJson::Encode(list(ycCodec::Null) ?format "jsonl")
 错误类继承关系：
 
 ```text
-ycCodec::DecodeError
+ycException::DecodeError
 └── ycJson::DecodeError
 
-ycCodec::EncodeError
+ycException::EncodeError
 └── ycJson::EncodeError
 ```
 
-`ycJson::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 JSON / JSONC / JSONL 的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+`ycJson::DecodeError`（继承 `ycException::DecodeError`）覆盖 JSON / JSONC / JSONL 的语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 
 ```lisp
 ycTry(
@@ -249,7 +249,7 @@ ycTry(
 ; => 2
 ```
 
-`ycJson::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时不可表示的值、非字符串键、重复键与嵌套过深。
+`ycJson::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时不可表示的值、非字符串键、重复键与嵌套过深。
 
 ```lisp
 ycTry(

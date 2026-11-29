@@ -162,13 +162,13 @@ procedure(_InstallGlob(self "g")  ; -> any
     ; **返回**
     ;   (any) - 返回最后一条安装赋值的结果，调用方忽略
 
-procedure(_error(t_method t_formatString \@key (errorClass 'ycPathLib::IOError) \@rest l_args "ttgg")  ; -> never
+procedure(_error(t_method t_formatString \@key (errorClass 'ycException::OperationError) \@rest l_args "ttgg")  ; -> never
     ; 按统一格式抛出错误：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
     ;   t_method        (str) - 出错的方法名
     ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
-    ;   ?errorClass     (sym) - 错误类，默认 ycPathLib::IOError
+    ;   ?errorClass     (sym) - 错误类，默认 ycException::OperationError
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
@@ -184,7 +184,8 @@ self->iterdir = lambda(()  ; -> list[Path] | nil
     ; 列出直接子项的 Path 列表（不含 "."/".."）。
     ;
     ; **返回**
-    ;   (list[Path]|nil) - 空目录返回 nil；非目录抛出 ycPathLib::IOError；含点开头名与子目录，顺序未定义
+    ;   (list[Path]|nil) - 空目录返回 nil；非目录抛出 ycException::NotADirectoryError /
+    ;                      BrokenSymlinkError / PathNotFoundError；含点开头名与子目录，顺序未定义
     let((str)
         str = self->str()
         unless(self->isDir()

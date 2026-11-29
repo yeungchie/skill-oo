@@ -215,7 +215,7 @@ _AssertError(lambda(() ycCsv::Decode("" ?header list("a" "a")))  "decode: duplic
 _AssertError(lambda(() ycCsv::Decode("" ?header list("a" 1)))  "decode: header list non-string errors")
 _AssertError(lambda(() ycCsv::Decode("" ?header list("a" 1.5)))  "decode: header list flonum errors")
 _AssertError(lambda(() ycCsv::Decode("" ?header list("a" 'b)))  "decode: header list symbol errors")
-_AssertErrorClass(lambda(() ycCsv::Decode("\"a\"x\n")) 'ycCodec::DecodeError  "decode: DecodeError inherits ycCodec::DecodeError")
+_AssertErrorClass(lambda(() ycCsv::Decode("\"a\"x\n")) 'ycException::DecodeError  "decode: DecodeError inherits ycException::DecodeError")
 
 _TestChildDone = t
 

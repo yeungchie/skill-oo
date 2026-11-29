@@ -3,9 +3,6 @@ unless(findNamespace("ycIO")
 )
 addToNamespace("ycIO"
     mapcar('symbolToString '(
-        ; error.il
-        Error  ; proc, class
-
         ; port.il
         _PortData  ; class
         Port  ; class

@@ -307,21 +307,14 @@ lg->info("console only")
 
 ## 错误类
 
-错误类继承关系：
-
-```text
-ycException::IOError
-└── ycLog::IOError
-```
-
-`ycLog::IOError`（继承 `ycException::IOError`）覆盖日志文件打开、追加写入与刷新失败。
+日志文件错误统一使用 `ycException::IOError` 的具体子类：打开失败抛出 `OpenError`，追加写入失败抛出 `WriteError`，刷新失败抛出 `FlushError`。
 
 ```lisp
 ycTry(
     ycLog::Logger("x" ?file "./no/such/x.log")
     ?except(e)
         ycErrorCase(e
-            (ycLog::IOError "io error")
+            (ycException::OpenError "open error")
             (t "other")
         )
 )

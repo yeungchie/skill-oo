@@ -1,13 +1,4 @@
-useNamespace("ycLog")
-
-
-ycExceptionDef(IOError ycException:::IOError ?source "ycLog::IOError")
-    ; IOError：日志文件打开、追加或刷新失败。
-    ;
-    ; **返回**
-    ;   (IOError) - 构造器 ycLog::IOError(t_fmt ...) 返回错误对象
-
-
-unuseNamespace("ycLog")
+; ycLog 不再定义模块级错误类，日志文件错误统一使用 ycException::IOError 的具体子类。
+; 本文件保留为占位，不参与加载。
 
 ; END

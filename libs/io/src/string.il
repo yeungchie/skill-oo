@@ -113,11 +113,11 @@ procedure(_MakeStringInputPort(t_text "t")  ; -> Port
     ;   t_text  (str) - 输入字符串
     ;
     ; **返回**
-    ;   (Port) - 只读 Port；无法创建时抛出 ycIO::Error
+    ;   (Port) - 只读 Port；无法创建时抛出 ycException::OpenError
     let((port2)
         port2 = instring(t_text)
         unless(port2
-            ycIO::Error("ycIO::StringPort: cannot open string input port")->raise(?context nil)
+            ycException:::OpenError("ycIO::StringPort: cannot open string input port")->raise(?context nil)
         )
         makeInstance('Port ?_data makeInstance('_PortData
             ?port port2
@@ -132,11 +132,11 @@ procedure(_MakeStringOutputPort()  ; -> Port
     ; 创建内部只写 Port。
     ;
     ; **返回**
-    ;   (Port) - 只写 Port；无法创建时抛出 ycIO::Error
+    ;   (Port) - 只写 Port；无法创建时抛出 ycException::OpenError
     let((port2)
         port2 = outstring()
         unless(port2
-            ycIO::Error("ycIO::StringPort: cannot open string output port")->raise(?context nil)
+            ycException:::OpenError("ycIO::StringPort: cannot open string output port")->raise(?context nil)
         )
         makeInstance('Port ?_data makeInstance('_PortData
             ?port port2
@@ -350,7 +350,7 @@ procedure(FromString(t_text "t")  ; -> StringPort
     ;   t_text  (str) - 输入字符串
     ;
     ; **返回**
-    ;   (StringPort) - 只读字符串端口；无法创建时抛出 ycIO::Error
+    ;   (StringPort) - 只读字符串端口；无法创建时抛出 ycException::OpenError
     let((port2)
         port2 = _MakeStringInputPort(t_text)
         makeInstance('StringPort ?_data makeInstance('_StringPortData
@@ -367,7 +367,7 @@ procedure(ToString()  ; -> StringPort
     ; 创建只写字符串端口。
     ;
     ; **返回**
-    ;   (StringPort) - 只写字符串端口；无法创建时抛出 ycIO::Error
+    ;   (StringPort) - 只写字符串端口；无法创建时抛出 ycException::OpenError
     let((port2)
         port2 = _MakeStringOutputPort()
         makeInstance('StringPort ?_data makeInstance('_StringPortData

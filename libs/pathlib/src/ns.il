@@ -3,9 +3,6 @@ unless(findNamespace("ycPathLib")
 )
 addToNamespace("ycPathLib"
     mapcar('symbolToString '(
-        ; error.il
-        IOError  ; proc, class
-
         ; path.il
         Path  ; proc, class
         _PathData  ; class

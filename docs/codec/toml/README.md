@@ -248,14 +248,14 @@ ycToml::Encode(list(1 2))
 错误类继承关系：
 
 ```text
-ycCodec::DecodeError
+ycException::DecodeError
 └── ycToml::DecodeError
 
-ycCodec::EncodeError
+ycException::EncodeError
 └── ycToml::EncodeError
 ```
 
-`ycToml::DecodeError`（继承 `ycCodec::DecodeError`）覆盖 TOML 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
+`ycToml::DecodeError`（继承 `ycException::DecodeError`）覆盖 TOML 语法与内容错误；`details` 表携带 `line` 与 `column`（均从 1 起，列按字节计）。
 
 ```lisp
 ycTry(
@@ -269,7 +269,7 @@ ycTry(
 ; => 2
 ```
 
-`ycToml::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时的不可表示值、非字符串键、非法 UTF-8、重复键与嵌套过深。
+`ycToml::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时的不可表示值、非字符串键、非法 UTF-8、重复键与嵌套过深。
 
 ```lisp
 ycTry(

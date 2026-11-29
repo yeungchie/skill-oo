@@ -40,7 +40,7 @@ self->readJson = lambda((\@rest l_args "g")  ; -> any | list
     ;
     ; **返回**
     ;   (any|list) - ycJson::Decode 的返回值（jsonl 为 list）；ycJson 未加载抛出 ycException::DependencyError，
-    ;                文件错误抛出 ycPathLib::IOError，解码失败抛出 ycJson::DecodeError
+    ;                文件错误抛出 ycException::IOError 子类，解码失败抛出 ycJson::DecodeError
     unless(fboundp('ycJson:::Decode)
         _error("readJson" "ycJson is not loaded - load it first")
     )
@@ -55,7 +55,7 @@ self->readYaml = lambda((\@rest l_args "g")  ; -> any | list
     ;
     ; **返回**
     ;   (any|list) - ycYaml::Decode 的返回值（yaml-stream 为 list）；ycYaml 未加载抛出 ycException::DependencyError，
-    ;                文件错误抛出 ycPathLib::IOError，解码失败抛出 ycYaml::DecodeError
+    ;                文件错误抛出 ycException::IOError 子类，解码失败抛出 ycYaml::DecodeError
     unless(fboundp('ycYaml:::Decode)
         _error("readYaml" "ycYaml is not loaded - load it first")
     )
@@ -70,7 +70,7 @@ self->readCsv = lambda((\@rest l_args "g")  ; -> Table
     ;
     ; **返回**
     ;   (Table) - ycCsv::Table；ycCsv 未加载抛出 ycException::DependencyError，
-    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycCsv::DecodeError
+    ;             文件错误抛出 ycException::IOError 子类，解码失败抛出 ycCsv::DecodeError
     unless(fboundp('ycCsv:::Decode)
         _error("readCsv" "ycCsv is not loaded - load it first")
     )
@@ -85,7 +85,7 @@ self->readToml = lambda((\@rest l_args "g")  ; -> table
     ;
     ; **返回**
     ;   (table) - ycToml::Decode 的根 table；ycToml 未加载抛出 ycException::DependencyError，
-    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycToml::DecodeError
+    ;             文件错误抛出 ycException::IOError 子类，解码失败抛出 ycToml::DecodeError
     unless(fboundp('ycToml:::Decode)
         _error("readToml" "ycToml is not loaded - load it first")
     )
@@ -100,7 +100,7 @@ self->readIni = lambda((\@rest l_args "g")  ; -> table
     ;
     ; **返回**
     ;   (table) - ycIni::Decode 的根 table；ycIni 未加载抛出 ycException::DependencyError，
-    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycIni::DecodeError
+    ;             文件错误抛出 ycException::IOError 子类，解码失败抛出 ycIni::DecodeError
     unless(fboundp('ycIni:::Decode)
         _error("readIni" "ycIni is not loaded - load it first")
     )

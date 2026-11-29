@@ -914,25 +914,18 @@ ycException::Error
 
 ```text
 ycException::DecodeError
-└── ycCodec::DecodeError
-    ├── ycJson::DecodeError
-    ├── ycYaml::DecodeError
-    ├── ycCsv::DecodeError
-    ├── ycToml::DecodeError
-    └── ycIni::DecodeError
+├── ycJson::DecodeError
+├── ycYaml::DecodeError
+├── ycCsv::DecodeError
+├── ycToml::DecodeError
+└── ycIni::DecodeError
 
 ycException::EncodeError
-└── ycCodec::EncodeError
-    ├── ycJson::EncodeError
-    ├── ycYaml::EncodeError
-    ├── ycCsv::EncodeError
-    ├── ycToml::EncodeError
-    └── ycIni::EncodeError
-
-ycException::IOError
-├── ycIO::Error
-├── ycPathLib::IOError
-└── ycLog::IOError
+├── ycJson::EncodeError
+├── ycYaml::EncodeError
+├── ycCsv::EncodeError
+├── ycToml::EncodeError
+└── ycIni::EncodeError
 
 ycException::Error
 ├── ycSQLite::Error

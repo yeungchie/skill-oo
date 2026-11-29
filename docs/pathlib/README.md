@@ -1688,18 +1688,13 @@ ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 
 ## 错误类
 
-错误类继承关系：
+文件系统错误统一使用 `ycException::IOError` 的具体子类：
 
-```text
-ycException::IOError
-└── ycPathLib::IOError
-```
-
-`ycPathLib::IOError`（继承 `ycException::IOError`）覆盖真实文件系统失败：
-
-- `size` / `mtime` / `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标缺失、类型不符、父目录缺失、权限不足或底层操作失败。
-- `open` / `readText` / `writeText` / `load` / `loadi`：打开、读取、写入或载入失败。
-- `iterdir`：目标不是目录；`glob` / `rglob`：遍历目录失败。
+- `size` / `mtime`：目标不存在抛出 `PathNotFoundError`，符号链接断裂抛出 `BrokenSymlinkError`。
+- `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标类型不符、已存在、目录非空、父目录缺失或底层操作失败，分别抛出 `NotAFileError` / `NotADirectoryError` / `AlreadyExistsError` / `DirectoryNotEmptyError` / `PathNotFoundError` / `OperationError`。
+- `open` / `readText` / `writeText`：目录、缺失、不可读、不可写、打开、读取或写入失败，分别抛出 `NotAFileError` / `PathNotFoundError` / `NotReadableError` / `NotWritableError` / `OpenError` / `ReadError` / `WriteError`。
+- `load` / `loadi`：目标为目录或缺失，分别抛出 `NotAFileError` / `PathNotFoundError`。
+- `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotADirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
 
 纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
 
@@ -1707,7 +1702,7 @@ ycException::IOError
 ycTry(
     ycPathLib::Path("./missing.txt")->size()
     ?except(e)
-        classp(e 'ycPathLib::IOError)
+        classp(e 'ycException::PathNotFoundError)
 )
 ; => t
 ```
