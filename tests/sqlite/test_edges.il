@@ -107,6 +107,8 @@ let((db wrapper c r row alist seq blob emptyResult count)
         "edges: row toAlist pairs columns with values")
     _AssertError(lambda(() ycSQLite::Row("x" list("a")))
         "edges: row values must be a list")
+    _AssertErrorClass(lambda(() ycSQLite::Row(list("a") list(1))) 'ycException::ArgumentError
+        "edges: row column type is ArgumentError")
     _AssertError(lambda(() ycSQLite::Row(list(1) list(2)))
         "edges: row columns must be strings")
     _AssertError(lambda(() ycSQLite::Row(list(1) list("a" "b")))

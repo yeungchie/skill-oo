@@ -78,16 +78,16 @@ procedure(_ParseVersion(t_text t_context "tt")  ; -> list
     ;   (list[str list[int]]) - 原始版本串与前三个数值分量；格式非法时 error() 中断
     let((line text parts)
         unless(stringp(t_text)
-            error("%s: version output must be a string, got %A"
+            _DependencyFail("%s: version output must be a string, got %A"
                 t_context t_text)
         )
         line = car(_SplitLines(t_text))
         unless(line
-            error("%s: --version returned no output" t_context)
+            _InternalFail("%s: --version returned no output" t_context)
         )
         text = car(_SplitBy(line " "))
         unless(pcreMatchp("^[0-9]+\\.[0-9]+\\.[0-9]+" text)
-            error("%s: unsupported version output %A" t_context line)
+            _DependencyFail("%s: unsupported version output %A" t_context line)
         )
         parts = _SplitBy(text ".")
         list(text list(
@@ -108,11 +108,11 @@ procedure(_CheckCommandList(l_cmd "l")  ; -> list[str]
     ; **返回**
     ;   (list[str]) - 原列表；类型非法时 error() 中断
     unless(l_cmd && listp(l_cmd)
-        error("ycSQLite::Client: command must be a non-empty list of strings")
+        _ArgFail("ycSQLite::Client: command must be a non-empty list of strings")
     )
     for(i 1 length(l_cmd)
         unless(stringp(nth(i - 1 l_cmd))
-            error("ycSQLite::Client: command element %d must be a string, got %A"
+            _ArgFail("ycSQLite::Client: command element %d must be a string, got %A"
                 i nth(i - 1 l_cmd))
         )
     )
@@ -398,7 +398,7 @@ procedure(_InstallClient(self "g")  ; -> t
         ; **返回**
         ;   (list[str]) - stdbuf、基础命令、-batch 与路径
         unless(stringp(t_path) && t_path != ""
-            error("%A->sessionCommand: path must be a non-empty string"
+            _ArgFail("%A->sessionCommand: path must be a non-empty string"
                 className(self))
         )
         append(
@@ -424,27 +424,27 @@ procedure(Client(\@key (command nil) (executable nil) (unsetEnv nil) (timeout ni
     ;   (Client) - 未验证的客户端对象
     let((cmd)
         when(command && executable
-            error("ycSQLite::Client: ?command and ?executable are mutually exclusive")
+            _ArgFail("ycSQLite::Client: ?command and ?executable are mutually exclusive")
         )
         unless(executable == nil || stringp(executable)
-            error("ycSQLite::Client: ?executable must be a string or nil, got %A"
+            _ArgFail("ycSQLite::Client: ?executable must be a string or nil, got %A"
                 executable)
         )
         when(unsetEnv
             unless(listp(unsetEnv)
-                error("ycSQLite::Client: ?unsetEnv must be a list of strings, got %A"
+                _ArgFail("ycSQLite::Client: ?unsetEnv must be a list of strings, got %A"
                     unsetEnv)
             )
             for(i 1 length(unsetEnv)
                 unless(stringp(nth(i - 1 unsetEnv))
-                    error("ycSQLite::Client: ?unsetEnv element %d must be a string"
+                    _ArgFail("ycSQLite::Client: ?unsetEnv element %d must be a string"
                         i)
                 )
             )
         )
         when(timeout
             unless(fixp(timeout) && timeout > 0
-                error("ycSQLite::Client: ?timeout must be a positive integer or nil")
+                _RangeFail("ycSQLite::Client: ?timeout must be a positive integer or nil")
             )
         )
         cmd = if(command

@@ -39,10 +39,10 @@ procedure(_CheckHex(t_hex "t")  ; -> str
     ; **返回**
     ;   (str) - 原串；奇数长度或含非十六进制字符时 error() 中断
     unless(stringp(t_hex)
-        error("ycSQLite::Blob: ?hex must be a string, got %A" t_hex)
+        _ArgFail("ycSQLite::Blob: ?hex must be a string, got %A" t_hex)
     )
     unless(remainder(length(t_hex) 2) == 0
-        error("ycSQLite::Blob: hex length must be even, got %d" length(t_hex))
+        _ArgFail("ycSQLite::Blob: hex length must be even, got %d" length(t_hex))
     )
     for(i 1 length(t_hex)
         _HexValue(substring(t_hex i 1) "ycSQLite::Blob")

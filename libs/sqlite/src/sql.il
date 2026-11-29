@@ -17,7 +17,7 @@ procedure(_HexValue(t_ch t_context "tt")  ; -> int
             (65 <= code && code <= 70 code - 55)
             (97 <= code && code <= 102 code - 87)
             (t
-                error("%s: invalid hex digit %A" t_context t_ch)
+                _ArgFail("%s: invalid hex digit %A" t_context t_ch)
             )
         )
     )
@@ -35,11 +35,11 @@ procedure(_HexDecode(t_hex t_context "tt")  ; -> str
     ;   (str) - 字节串；长度非法时 error() 中断
     let((len res hi lo)
         unless(stringp(t_hex)
-            error("%s: hex text must be a string, got %A" t_context t_hex)
+            _ArgFail("%s: hex text must be a string, got %A" t_context t_hex)
         )
         len = length(t_hex)
         unless(remainder(len 2) == 0
-            error("%s: hex length must be even, got %d" t_context len)
+            _ArgFail("%s: hex length must be even, got %d" t_context len)
         )
         if(len == 0
         then
@@ -82,11 +82,11 @@ procedure(_StrPos(t_text t_sub "tt")  ; -> int | nil
     ;   (int|nil) - 起点；未找到为 nil
     let((len subLen i found)
         unless(stringp(t_text) && stringp(t_sub)
-            error("ycSQLite::Database: text and substring must be strings")
+            _ArgFail("ycSQLite::Database: text and substring must be strings")
         )
         subLen = length(t_sub)
         when(subLen == 0
-            error("ycSQLite::Database: substring must not be empty")
+            _ArgFail("ycSQLite::Database: substring must not be empty")
         )
         len = length(t_text)
         i = 1
@@ -131,7 +131,7 @@ procedure(_QuoteIdentifier(t_name "t")  ; -> str
     ; **返回**
     ;   (str) - 双引号包裹的标识符；双引号按 SQLite 规则双写
     unless(stringp(t_name)
-        error("ycSQLite::Database: identifier must be a string, got %A"
+        _ArgFail("ycSQLite::Database: identifier must be a string, got %A"
             t_name)
     )
     strcat("\"" pcreReplace(pcreCompile("\"") t_name "\"\"" 0) "\"")
@@ -157,7 +157,7 @@ procedure(_SqlLiteral(g_value "g")  ; -> str
             strcat("X'" g_value->hex() "'")
         )
         (t
-            error("ycSQLite::Database: unsupported parameter type %A"
+            _ArgFail("ycSQLite::Database: unsupported parameter type %A"
                 g_value)
         )
     )
@@ -174,10 +174,10 @@ procedure(_BindSql(t_sql l_params "tl")  ; -> str
     ; **返回**
     ;   (str) - 替换后的 SQL；参数数量/类型或引号状态非法时 error() 中断
     unless(stringp(t_sql)
-        error("ycSQLite::Database: SQL must be a string, got %A" t_sql)
+        _ArgFail("ycSQLite::Database: SQL must be a string, got %A" t_sql)
     )
     unless(l_params == nil || listp(l_params)
-        error("ycSQLite::Database: parameters must be a list or nil, got %A"
+        _ArgFail("ycSQLite::Database: parameters must be a list or nil, got %A"
             l_params)
     )
     let((len i c nxt state rest out)
@@ -220,7 +220,7 @@ procedure(_BindSql(t_sql l_params "tl")  ; -> str
                         )
                         (c == "?"
                             unless(rest
-                                error("ycSQLite::Database: not enough parameters for SQL")
+                                _ArgFail("ycSQLite::Database: not enough parameters for SQL")
                             )
                             out = strcat(out _SqlLiteral(car(rest)))
                             rest = cdr(rest)
@@ -290,10 +290,10 @@ procedure(_BindSql(t_sql l_params "tl")  ; -> str
             i++
         )
         unless(state == 'normal || state == 'lineComment
-            error("ycSQLite::Database: unterminated SQL quote or comment")
+            _ArgFail("ycSQLite::Database: unterminated SQL quote or comment")
         )
         when(rest
-            error("ycSQLite::Database: too many parameters for SQL")
+            _ArgFail("ycSQLite::Database: too many parameters for SQL")
         )
         out
     )
@@ -311,11 +311,11 @@ procedure(_SplitBy(t_text t_sep "tt")  ; -> list[str]
     ;   (list[str]) - 字段列表；空输入返回 ("")
     let((len sepLen i start res)
         unless(stringp(t_text) && stringp(t_sep)
-            error("ycSQLite::Database: text and separator must be strings")
+            _ArgFail("ycSQLite::Database: text and separator must be strings")
         )
         sepLen = length(t_sep)
         when(sepLen == 0
-            error("ycSQLite::Database: separator must not be empty")
+            _ArgFail("ycSQLite::Database: separator must not be empty")
         )
         len = length(t_text)
         if(len == 0
@@ -351,7 +351,7 @@ procedure(_SqlScan(t_sql t_context "tt")  ; -> list[str|nil int t|nil]
     ;   语句数与「是否存在语句边界的行首点命令」标志；
     ;   引号或注释未闭合时 error() 中断
     unless(stringp(t_sql)
-        error("%s: SQL must be a string, got %A" t_context t_sql)
+        _ArgFail("%s: SQL must be a string, got %A" t_context t_sql)
     )
     let((len i c nxt state word keyword count content bol dot)
         len = length(t_sql)
@@ -459,7 +459,7 @@ procedure(_SqlScan(t_sql t_context "tt")  ; -> list[str|nil int t|nil]
             i++
         )
         unless(state == 'normal || state == 'lineComment
-            error("%s: unterminated SQL quote or comment" t_context)
+            _ArgFail("%s: unterminated SQL quote or comment" t_context)
         )
         when(word
             when(!keyword && count == 0
@@ -482,7 +482,7 @@ procedure(_CheckNoDotCommands(t_sql t_context "tt")  ; -> t
     ; **返回**
     ;   (t) - 无点命令；否则 error() 中断
     when(caddr(_SqlScan(t_sql t_context))
-        error("%s: dot commands are not allowed in SQL" t_context)
+        _ArgFail("%s: dot commands are not allowed in SQL" t_context)
     )
     t
 )
@@ -498,17 +498,17 @@ procedure(_CheckQuery(t_sql "t")  ; -> t
     ;   (t) - 合法；否则 error() 中断
     let((scan keyword count)
         unless(stringp(t_sql)
-            error("ycSQLite::Database->query: SQL must be a string, got %A"
+            _ArgFail("ycSQLite::Database->query: SQL must be a string, got %A"
                 t_sql)
         )
         scan = _SqlScan(t_sql "ycSQLite::Database->query")
         keyword = car(scan)
         count = cadr(scan)
         unless(count <= 1
-            error("ycSQLite::Database->query: SQL must contain a single statement")
+            _ArgFail("ycSQLite::Database->query: SQL must contain a single statement")
         )
         unless(keyword && pcreMatchp("^(select|with|values)$" keyword)
-            error("ycSQLite::Database->query: SQL must start with SELECT, WITH, or VALUES")
+            _ArgFail("ycSQLite::Database->query: SQL must start with SELECT, WITH, or VALUES")
         )
         t
     )
@@ -541,7 +541,7 @@ procedure(_EncodedSelect(l_columns "l")  ; -> str
     ;   (str) - SQL 语句
     let((exprs)
         unless(l_columns && listp(l_columns)
-            error("ycSQLite::Database->query: columns must be a non-nil list")
+            _ArgFail("ycSQLite::Database->query: columns must be a non-nil list")
         )
         foreach(name l_columns
             exprs = tconc(exprs _EncodedColumn(name))
@@ -584,12 +584,12 @@ procedure(_ParseHeader(t_text t_context "tt")  ; -> list[str]
     let((rows header)
         rows = ycCsv:::Decode(t_text ?header nil)->rows()
         unless(rows
-            error("%s: SQLite returned an empty result header" t_context)
+            _InternalFail("%s: SQLite returned an empty result header" t_context)
         )
         header = car(rows)
         for(i 1 length(header)
             unless(stringp(nth(i - 1 header))
-                error("%s: invalid column name at position %d" t_context i)
+                _ArgFail("%s: invalid column name at position %d" t_context i)
             )
         )
         header
@@ -609,11 +609,11 @@ procedure(_ParseTableInfo(t_text t_context "tt")  ; -> list[str]
     let((rows names)
         rows = ycCsv:::Decode(t_text ?header nil)->rows()
         unless(rows
-            error("%s: SQLite returned no column metadata" t_context)
+            _InternalFail("%s: SQLite returned no column metadata" t_context)
         )
         foreach(row rows
             unless(2 <= length(row) && stringp(nth(1 row))
-                error("%s: malformed table_info row %A" t_context row)
+                _InternalFail("%s: malformed table_info row %A" t_context row)
             )
             names = tconc(names nth(1 row))
         )
@@ -639,7 +639,7 @@ procedure(_DecodeValue(t_type t_hex t_context "ttt")  ; -> any
         ("text" _HexDecode(t_hex t_context))
         ("blob" Blob(t_hex))
         (t
-            error("%s: unknown SQLite type %A" t_context t_type)
+            _InternalFail("%s: unknown SQLite type %A" t_context t_type)
         )
     )
 )
@@ -660,14 +660,14 @@ procedure(_ParseRows(t_text l_columns t_context "tlt")  ; -> list[Row]
             let((fields values pos field)
                 fields = _SplitBy(line "|")
                 unless(length(fields) == length(l_columns)
-                    error("%s: row has %d fields but %d columns"
+                    _ArgFail("%s: row has %d fields but %d columns"
                         t_context length(fields) length(l_columns))
                 )
                 for(i 1 length(fields)
                     field = nth(i - 1 fields)
                     pos = _StrPos(field ":")
                     unless(pos
-                        error("%s: malformed encoded field %A"
+                        _InternalFail("%s: malformed encoded field %A"
                             t_context field)
                     )
                     values = tconc(values _DecodeValue(
@@ -696,15 +696,15 @@ procedure(_ParseChanges(t_text t_context "tt")  ; -> list
     let((lines fields changes lastId total)
         lines = _SplitLines(t_text)
         unless(lines
-            error("%s: missing changes() output" t_context)
+            _ArgFail("%s: missing changes() output" t_context)
         )
         fields = _SplitBy(car(lines) "|")
         unless(length(fields) == 3
-            error("%s: malformed changes() output %A" t_context car(lines))
+            _InternalFail("%s: malformed changes() output %A" t_context car(lines))
         )
         changes = _ParseInteger(nth(0 fields) t_context)
         unless(fixp(changes)
-            error("%s: changes() is not a fixnum" t_context)
+            _InternalFail("%s: changes() is not a fixnum" t_context)
         )
         lastId = _ParseInteger(nth(1 fields) t_context)
         total = _ParseInteger(nth(2 fields) t_context)

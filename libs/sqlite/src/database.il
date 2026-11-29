@@ -74,20 +74,15 @@ procedure(_DbError(g_obj t_method t_format \@key (errorClass 'ycSQLite::Error) \
     ;   g_obj     (Database) - 数据库对象
     ;   t_method  (str) - 方法名
     ;   t_format  (str) - 消息格式
-    ;   ?errorClass (sym|nil) - 错误类；nil 表示保持原生 error()，默认 ycSQLite::Error
+    ;   ?errorClass (sym) - 错误类，默认 ycSQLite::Error
     ;   l_args    (list) - 格式参数
     ;
     ; **返回**
-    ;   (never) - 总是抛出错误；state 类错误由调用方用 ?errorClass nil 保持原生
+    ;   (never) - 总是抛出错误；状态/用法错误由调用方指定具体类别
     let((msg)
         msg = lsprintf("%A->%s: %s" className(g_obj) t_method
             apply('lsprintf t_format l_args))
-        if(errorClass
-        then
-            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
-        else
-            error("%s" msg)
-        )
+        ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
     )
 )
 
@@ -104,7 +99,7 @@ procedure(_CheckDatabase(g_obj g_data t_method "ggt")  ; -> t
     ;   (t) - 打开时返回 t；已关闭时 error() 中断
     when(g_data->closed
         _DbError(g_obj t_method "database is closed: %s" g_data->path
-            ?errorClass nil)
+            ?errorClass 'ycException::StateError)
     )
     t
 )
@@ -566,24 +561,24 @@ procedure(_InstallDatabase(self "g")  ; -> t
                 "execute")
             lines = _SplitLines(text)
             unless(2 <= length(lines)
-                error("ycSQLite::Database->execute: unexpected session output %A"
+                _InternalFail("ycSQLite::Database->execute: unexpected session output %A"
                     text)
             )
             baselineText = car(lines)
             unless(pcreMatchp("^[0-9]+$" baselineText)
-                error("ycSQLite::Database->execute: invalid total_changes() output %A"
+                _ArgFail("ycSQLite::Database->execute: invalid total_changes() output %A"
                     baselineText)
             )
             baseline = _ParseInteger(baselineText
                 "ycSQLite::Database->execute")
             unless(fixp(baseline)
-                error("ycSQLite::Database->execute: total_changes() exceeds the fixnum range; reopen the database to reset it")
+                _RangeFail("ycSQLite::Database->execute: total_changes() exceeds the fixnum range; reopen the database to reset it")
             )
             parsed = _ParseChanges(
                 car(reverse(lines)) "ycSQLite::Database->execute")
             total = nth(2 parsed)
             unless(fixp(total)
-                error("ycSQLite::Database->execute: total_changes() exceeds the fixnum range; reopen the database to reset it")
+                _RangeFail("ycSQLite::Database->execute: total_changes() exceeds the fixnum range; reopen the database to reset it")
             )
             delta = total - baseline
             Result(
@@ -714,23 +709,23 @@ procedure(Open(t_path \@key (timeout nil) (busyTimeout nil) (foreignKeys 'ycLang
     ;   (Database) - 数据库对象；配置或会话失败时 error() 中断
     let((client2 limit)
         unless(stringp(t_path) && t_path != ""
-            error("ycSQLite::Open: path must be a non-empty string")
+            _ArgFail("ycSQLite::Open: path must be a non-empty string")
         )
         when(timeout
             unless(fixp(timeout) && timeout > 0
-                error("ycSQLite::Open: ?timeout must be a positive integer or nil")
+                _RangeFail("ycSQLite::Open: ?timeout must be a positive integer or nil")
             )
         )
         when(busyTimeout
             unless(fixp(busyTimeout) && busyTimeout >= 0
-                error("ycSQLite::Open: ?busyTimeout must be a non-negative integer or nil")
+                _RangeFail("ycSQLite::Open: ?busyTimeout must be a non-negative integer or nil")
             )
         )
         when(foreignKeys == 'ycLang:::NoneArg
             foreignKeys = t
         )
         unless(foreignKeys == t || foreignKeys == nil
-            error("ycSQLite::Open: ?foreignKeys must be t or nil")
+            _ArgFail("ycSQLite::Open: ?foreignKeys must be t or nil")
         )
         client2 = DefaultClient()
         client2->validate()

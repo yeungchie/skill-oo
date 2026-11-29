@@ -8,6 +8,10 @@ addToNamespace("ycSQLite"
         BusyError  ; proc, class
         ConstraintError  ; proc, class
         SessionError  ; proc, class
+        _ArgFail  ; proc
+        _RangeFail  ; proc
+        _InternalFail  ; proc
+        _DependencyFail  ; proc
         _ClassifyDbMessage  ; proc
 
         ; sql.il

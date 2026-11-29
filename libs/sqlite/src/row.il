@@ -41,18 +41,18 @@ procedure(_CheckRowParts(l_values l_columns "ll")  ; -> t
     ; **返回**
     ;   (t) - 合法；类型或宽度不匹配时 error() 中断
     unless(listp(l_values)
-        error("ycSQLite::Row: values must be a list, got %A" l_values)
+        _ArgFail("ycSQLite::Row: values must be a list, got %A" l_values)
     )
     unless(listp(l_columns)
-        error("ycSQLite::Row: columns must be a list, got %A" l_columns)
+        _ArgFail("ycSQLite::Row: columns must be a list, got %A" l_columns)
     )
     unless(length(l_values) == length(l_columns)
-        error("ycSQLite::Row: values and columns differ in size (%d vs %d)"
+        _ArgFail("ycSQLite::Row: values and columns differ in size (%d vs %d)"
             length(l_values) length(l_columns))
     )
     for(i 1 length(l_columns)
         unless(stringp(nth(i - 1 l_columns))
-            error("ycSQLite::Row: column %d must be a string, got %A"
+            _ArgFail("ycSQLite::Row: column %d must be a string, got %A"
                 i nth(i - 1 l_columns))
         )
     )
@@ -93,7 +93,7 @@ procedure(_InstallRow(self "g")  ; -> t
         cond(
             (fixp(g_key)
                 when(g_key < 0 || g_key >= length(self->_data->values)
-                    error("%A->get: index %d out of range (size %d)"
+                    _RangeFail("%A->get: index %d out of range (size %d)"
                         className(self) g_key length(self->_data->values))
                 )
                 nth(g_key self->_data->values)
@@ -102,13 +102,13 @@ procedure(_InstallRow(self "g")  ; -> t
                 let((idx)
                     idx = self->_data->index[g_key]
                     when(idx == nil
-                        error("%A->get: unknown column name %A" className(self) g_key)
+                        _ArgFail("%A->get: unknown column name %A" className(self) g_key)
                     )
                     nth(idx self->_data->values)
                 )
             )
             (t
-                error("%A->get: key must be an integer or string, got %A"
+                _ArgFail("%A->get: key must be an integer or string, got %A"
                     className(self) g_key)
             )
         )

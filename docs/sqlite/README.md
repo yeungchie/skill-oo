@@ -76,7 +76,7 @@ ycSQLite::Open(
 
 **描述**
 
-打开数据库并启动长驻会话。`t_path` 是文件路径时使用文件数据库；文件不存在时会创建。`":memory:"` 是 SQLite 的特殊路径，表示只在当前 `Database` 会话内存在的内存数据库：不会生成文件，`close()` 后其中的表和数据全部消失。需要临时计算、演示或验证 SQL 时使用它；需要长期保存数据时使用普通文件路径。外键约束默认开启；声明了 `references` 的表会按 SQLite 外键规则校验。批量导入或兼容旧数据时可传 `?foreignKeys nil` 关闭。客户端使用 `DefaultClient()`；未配置或验证失败时以 `error()` 中断。
+打开数据库并启动长驻会话。`t_path` 是文件路径时使用文件数据库；文件不存在时会创建。`":memory:"` 是 SQLite 的特殊路径，表示只在当前 `Database` 会话内存在的内存数据库：不会生成文件，`close()` 后其中的表和数据全部消失。需要临时计算、演示或验证 SQL 时使用它；需要长期保存数据时使用普通文件路径。外键约束默认开启；声明了 `references` 的表会按 SQLite 外键规则校验。批量导入或兼容旧数据时可传 `?foreignKeys nil` 关闭。客户端使用 `DefaultClient()`；未配置或验证失败时抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -111,7 +111,7 @@ fk = ycSQLite::Open(":memory:")
 fk->execute("create table parent(id integer primary key);")
 fk->execute("create table child(pid integer references parent(id));")
 fk->execute("insert into child(pid) values (1);")
-; => 以 error() 中断（外键约束失败）
+; => 抛出 ycSQLite::ConstraintError（外键约束失败）
 fk->close()
 
 ; 批量导入或兼容旧数据时，可显式关闭
@@ -198,7 +198,7 @@ db->close()
 => t
 ```
 
-关闭会话；可重复调用。关闭后再查询或执行以 `error()` 中断。
+关闭会话；可重复调用。关闭后再查询或执行抛出类型化的 `ycException` 错误。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -217,7 +217,7 @@ db->query(
 => ycSQLite::Result
 ```
 
-执行只读查询。SQL 必须是单条语句，且以 `SELECT`、`WITH` 或 `VALUES` 开头；前导注释允许出现，分号可以出现在字符串字面量或注释里，但第一条语句结束后不能再有其他语句。违反时以 `error()` 中断，后续语句不会执行。`WITH` 与 `VALUES` 需要客户端支持；旧客户端会直接返回语法错误。结果列名与行内容会被完整返回。
+执行只读查询。SQL 必须是单条语句，且以 `SELECT`、`WITH` 或 `VALUES` 开头；前导注释允许出现，分号可以出现在字符串字面量或注释里，但第一条语句结束后不能再有其他语句。违反时抛出类型化的 `ycException` 错误，后续语句不会执行。`WITH` 与 `VALUES` 需要客户端支持；旧客户端会直接返回语法错误。结果列名与行内容会被完整返回。
 
 ```lisp
 ; 建表：a 是整数列，b 是文本列
@@ -233,7 +233,7 @@ db->query("select a, b from t;")->toList()
 
 ; 多语句会被拒绝，后面的 DELETE 不会执行
 db->query("select 1; delete from t;")
-; => 以 error() 中断（只允许单条查询语句）
+; => 抛出 ycException::ArgumentError（只允许单条查询语句）
 db->close()
 ```
 
@@ -247,7 +247,7 @@ db->execute(
 => ycSQLite::Result
 ```
 
-执行一条或多条 DDL/DML 并返回本次调用改动的数据行数与最近插入 rowid。`t_sql` 可以包含多条以分号分隔的语句；`changes` 是这些语句改动的数据行总数，`CREATE`、`DROP`、`ALTER`、`PRAGMA` 等非 DML 语句与没有匹配行的 DML 不计数。`lastInsertRowid` 是会话中最近一次 `INSERT` 生成的 rowid。SQL 不得包含独占行首的客户端点命令；违反时以 `error()` 中断，语句不会发送。字符串、标识符与注释内的 `.` 不受限制。参数数量或类型不匹配、SQL 执行失败时以 `error()` 中断；会话累计改动数超出 fixnum 范围时同样以 `error()` 中断，重新打开数据库可重置计数。
+执行一条或多条 DDL/DML 并返回本次调用改动的数据行数与最近插入 rowid。`t_sql` 可以包含多条以分号分隔的语句；`changes` 是这些语句改动的数据行总数，`CREATE`、`DROP`、`ALTER`、`PRAGMA` 等非 DML 语句与没有匹配行的 DML 不计数。`lastInsertRowid` 是会话中最近一次 `INSERT` 生成的 rowid。SQL 不得包含独占行首的客户端点命令；违反时抛出类型化的 `ycException` 错误，语句不会发送。字符串、标识符与注释内的 `.` 不受限制。参数数量或类型不匹配、SQL 执行失败时抛出类型化的 `ycException` 错误；会话累计改动数超出 fixnum 范围时同样抛出类型化的 `ycException` 错误，重新打开数据库可重置计数。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -275,7 +275,7 @@ db->executeScript(t_sql)
 => t
 ```
 
-执行多语句脚本，不返回结果集。SQL 不得包含独占行首的客户端点命令；违反时以 `error()` 中断，脚本不会发送。字符串、标识符与注释内的 `.` 不受限制。
+执行多语句脚本，不返回结果集。SQL 不得包含独占行首的客户端点命令；违反时抛出类型化的 `ycException` 错误，脚本不会发送。字符串、标识符与注释内的 `.` 不受限制。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -339,7 +339,7 @@ db->columns(t_table)
 => ycSQLite::Result
 ```
 
-返回表的 `PRAGMA table_info` 结果；列名与值均为字符串。表不存在时以 `error()` 中断。
+返回表的 `PRAGMA table_info` 结果；列名与值均为字符串。表不存在时抛出类型化的 `ycException` 错误。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -478,7 +478,7 @@ r->changes()
 => int
 ```
 
-返回所属 `execute` 调用改动的数据行总数；一次调用包含多条语句时累加各语句的结果，非 DML 语句不计数。触发器与级联外键产生的数据行改动也计入。该值来自会话的改动计数，事务中随后回滚的改动同样计入，因此它表示执行过的 DML 行数，而不是最终落盘的行数。会话累计改动数超出 fixnum 表示范围时无法计算差值，以 `error()` 中断。查询结果上的 `changes` 恒为 `0`。
+返回所属 `execute` 调用改动的数据行总数；一次调用包含多条语句时累加各语句的结果，非 DML 语句不计数。触发器与级联外键产生的数据行改动也计入。该值来自会话的改动计数，事务中随后回滚的改动同样计入，因此它表示执行过的 DML 行数，而不是最终落盘的行数。会话累计改动数超出 fixnum 表示范围时无法计算差值，抛出类型化的 `ycException` 错误。查询结果上的 `changes` 恒为 `0`。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -555,7 +555,7 @@ row->get(g_key)
 => any
 ```
 
-按 0-based 索引或列名读取值；索引越界或列名不存在时以 `error()` 中断。
+按 0-based 索引或列名读取值；索引越界或列名不存在时抛出类型化的 `ycException` 错误。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
@@ -633,7 +633,7 @@ ycSQLite::Blob(
 
 **描述**
 
-由十六进制文本构造不可变 BLOB。文本长度必须为偶数且只含十六进制字符；非法输入以 `error()` 中断。
+由十六进制文本构造不可变 BLOB。文本长度必须为偶数且只含十六进制字符；非法输入抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -886,7 +886,7 @@ ycSQLite::Configure(
 
 **描述**
 
-设置并验证全局默认客户端。`?client` 直接使用已构造对象；其余参数创建新客户端。未提供任何参数时使用环境变量或默认客户端配置。验证失败时以 `error()` 中断。
+设置并验证全局默认客户端。`?client` 直接使用已构造对象；其余参数创建新客户端。未提供任何参数时使用环境变量或默认客户端配置。验证失败时抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -995,7 +995,7 @@ info->version()
 | `ycSQLite::SessionError` | 长驻会话启动失败、提前结束或等待超时 |
 | `ycSQLite::Error` | 其他 SQL 运行时错误 |
 
-参数类型、空路径、已关闭会话、点命令与内部输出格式等调用方式或状态错误仍以原生 `error()` 中断，不归入上述类别。
+参数类型、空路径、点命令等调用方式错误抛出 `ycException::ArgumentError`；已关闭会话抛出 `ycException::StateError`；内部输出格式异常抛出 `ycException::InternalError`。
 
 ```lisp
 db = ycSQLite::Open(":memory:")

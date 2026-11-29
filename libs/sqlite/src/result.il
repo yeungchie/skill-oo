@@ -126,29 +126,29 @@ procedure(_CheckResultParts(l_columns l_rows n_changes "lln")  ; -> t
     ;   (t) - 合法；否则 error() 中断
     when(l_columns
         unless(listp(l_columns)
-            error("ycSQLite::Result: columns must be a list or nil, got %A"
+            _ArgFail("ycSQLite::Result: columns must be a list or nil, got %A"
                 l_columns)
         )
         for(i 1 length(l_columns)
             unless(stringp(nth(i - 1 l_columns))
-                error("ycSQLite::Result: column %d must be a string, got %A"
+                _ArgFail("ycSQLite::Result: column %d must be a string, got %A"
                     i nth(i - 1 l_columns))
             )
         )
     )
     when(l_rows
         unless(listp(l_rows)
-            error("ycSQLite::Result: rows must be a list or nil, got %A" l_rows)
+            _ArgFail("ycSQLite::Result: rows must be a list or nil, got %A" l_rows)
         )
         for(i 1 length(l_rows)
             unless(className(nth(i - 1 l_rows)) == 'ycSQLite::Row
-                error("ycSQLite::Result: row %d must be ycSQLite::Row, got %A"
+                _ArgFail("ycSQLite::Result: row %d must be ycSQLite::Row, got %A"
                     i nth(i - 1 l_rows))
             )
         )
     )
     unless(fixp(n_changes) && n_changes >= 0
-        error("ycSQLite::Result: changes must be a non-negative integer, got %A"
+        _RangeFail("ycSQLite::Result: changes must be a non-negative integer, got %A"
             n_changes)
     )
     t
