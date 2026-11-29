@@ -85,7 +85,7 @@ defmethod(initializeInstance (self(Elapsed))
     ;   (t) - 安装完成后返回 t
     let((_start_ts _end_ts _second _humanReadable)
         procedure(_error(t_method t_formatString \@rest l_args "ttg")  ; -> never
-            ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+            ; 按统一格式抛出状态错误：消息形如 <类名>-><方法名>: <说明>。
             ;
             ; **参数**
             ;   t_method        (str) - 出错的方法名
@@ -93,8 +93,9 @@ defmethod(initializeInstance (self(Elapsed))
             ;   l_args          (list) - 变参：格式串实参
             ;
             ; **返回**
-            ;   (never) - 总是调用 error()，不返回
-            error("%A->%s: %s" className(self) t_method apply('lsprintf t_formatString l_args))
+            ;   (never) - 总是抛出 ycException::StateError，不返回
+            ycException:::StateError("%A->%s: %s" className(self) t_method
+                apply('lsprintf t_formatString l_args))->raise(?context nil)
         )
         self->mark = lambda(()  ; -> str | nil
             ; 记录时间点：首次调用记开始时间，再次调用记结束时间，此后无效果。

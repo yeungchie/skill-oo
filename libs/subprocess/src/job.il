@@ -53,12 +53,12 @@ procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; 
     ;   (t|nil) - 正常结束（退出码 0）返回 t；退出码非零返回 nil；超时 error
     let((job wait_interval code)
         unless(timeout == nil || (fixp(timeout) && timeout > 0)
-            error("ycSubProcess::Run: ?timeout must be a positive integer, got %A"
-                timeout)
+            ycException:::RangeError("ycSubProcess::Run: ?timeout must be a positive integer, got %A"
+                timeout)->raise(?context nil)
         )
         unless(interval == nil || (fixp(interval) && interval > 0)
-            error("ycSubProcess::Run: ?interval must be a positive integer, got %A"
-                interval)
+            ycException:::RangeError("ycSubProcess::Run: ?interval must be a positive integer, got %A"
+                interval)->raise(?context nil)
         )
         wait_interval = if(interval interval 30)
         job = apply('CreateJob g_arg ?verbose t l_args)->start()
@@ -103,12 +103,12 @@ procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gg
     ;   (returncode:int, stdout:str, stderr:str) - 固定三元列表：退出码、标准输出、标准错误；超时 error
     let((job wait_interval code)
         unless(timeout == nil || (fixp(timeout) && timeout > 0)
-            error("ycSubProcess::RunWithRead: ?timeout must be a positive integer, got %A"
-                timeout)
+            ycException:::RangeError("ycSubProcess::RunWithRead: ?timeout must be a positive integer, got %A"
+                timeout)->raise(?context nil)
         )
         unless(interval == nil || (fixp(interval) && interval > 0)
-            error("ycSubProcess::RunWithRead: ?interval must be a positive integer, got %A"
-                interval)
+            ycException:::RangeError("ycSubProcess::RunWithRead: ?interval must be a positive integer, got %A"
+                interval)->raise(?context nil)
         )
         wait_interval = if(interval interval 30)
         job = apply('CreateJob g_arg l_args)->start()
@@ -316,7 +316,8 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
     ; **返回**
     ;   (t) - 安装完成后返回 t
     unless(stringp(command)
-        error("%A: ?command must be a string, got %A" className(self) command)
+        ycException:::ArgumentError("%A: ?command must be a string, got %A"
+            className(self) command)->raise(?context nil)
     )
     let((data outLineBuf errLineBuf)
         outLineBuf = ""
@@ -366,13 +367,13 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ;   (Stream) - 标准错误输出流
             data->stderr
         )
-        procedure(_error(t_method t_formatString \@key (errorClass nil) \@rest l_args "ttgg")  ; -> never
-            ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+        procedure(_error(t_method t_formatString \@key (errorClass 'ycException::StateError) \@rest l_args "ttgg")  ; -> never
+            ; 按统一格式抛出错误：消息形如 <类名>-><方法名>: <说明>。
             ;
             ; **参数**
             ;   t_method        (str) - 出错的方法名
             ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
-            ;   ?errorClass     (sym|nil) - 错误类；nil 表示保持原生 error()，默认 nil
+            ;   ?errorClass     (sym) - 错误类，默认 ycException::StateError
             ;   l_args          (list) - 变参：格式串实参
             ;
             ; **返回**
@@ -380,12 +381,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             let((msg)
                 msg = lsprintf("%A->%s: %s" className(self) t_method
                     apply('lsprintf t_formatString l_args))
-                if(errorClass
-                then
-                    ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
-                else
-                    error("%s" msg)
-                )
+                ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
             )
         )
         procedure(_checkStarted(t_method "t")

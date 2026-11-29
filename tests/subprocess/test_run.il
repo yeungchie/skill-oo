@@ -68,6 +68,8 @@ _AssertErrorClassMsg(lambda(() ycSubProcess::Run("sleep" 3 ?timeout 1))
     'ycSubProcess::TimeoutError
     "timed out"
     "Run raises a typed timeout error")
+_AssertErrorClass(lambda(() ycSubProcess::Run("true" ?timeout 0)) 'ycException::RangeError
+    "Run rejects a zero timeout with RangeError")
 
 _AssertErrorClassMsg(lambda(() ycSubProcess::RunWithRead("sleep" 3 ?timeout 1))
     'ycSubProcess::TimeoutError

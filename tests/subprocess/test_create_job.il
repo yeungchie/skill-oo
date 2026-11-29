@@ -99,6 +99,8 @@ let((st)
 
 let((st)
     st = makeInstance('ycSubProcess::Stream)
+    _AssertErrorClass(lambda(() st->readLine(?timeout -1)) 'ycException::ArgumentError
+        "Stream rejects a negative timeout with ArgumentError")
     _Assert(st->lines() == 0 "lines of an empty Stream is 0")
     _Assert(st->peek() == nil "peek on an empty Stream returns nil")
     _AssertErrorMsg(

@@ -12,8 +12,8 @@ Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按�
 + `read()` 与 `readLine()` 默认用 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，正数则最多等待指定秒数（约 20 ms 轮询，实际返回可能多出一个轮询周期）。
 + 回调通过 `AsyncJob->callback` 的七个槽设置：`stdout`/`stderr` 接收原始数据块，`stdoutLine`/`stderrLine` 接收完整行，`beforeBegin`/`afterBegin`/`post` 处理生命周期；所有回调签名均为 `callback(g_job, g_data)`。
 + 单参数形式的命令串交给 shell 解释（引号、`$` 展开、管道、重定向照常生效）；多参数形式按参数列表拼接，每个参数自动加引号保护，空格与元字符不再被解释。
-+ 输出缓冲依赖 `ycQueue`；未加载时构造任务会以 `error()` 中断并提示 `ycQueue is not loaded`。
-+ `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时以 `error()` 中断并提示 `ycString is not loaded`。
++ 输出缓冲依赖 `ycQueue`；未加载时构造任务会抛出类型化的 `ycException` 错误并提示 `ycQueue is not loaded`。
++ `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时抛出类型化的 `ycException` 错误并提示 `ycString is not loaded`。
 + `send()` 写入的数据直接送达子进程标准输入、不经 shell。
 + 例程中 `; =>` 表示返回值，括注「示例值」者为示意。
 
@@ -232,7 +232,7 @@ ycSubProcess::AsyncJob(
 
 **描述**
 
-异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」。`?command` 缺省或不是字符串时以 `error()` 中断，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
+异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」。`?command` 缺省或不是字符串时抛出类型化的 `ycException` 错误，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
 
 **参数**
 
@@ -409,7 +409,7 @@ aj->start()
 => ycSubProcess::AsyncJob
 ```
 
-运行任务，启动进程；已启动时以 `error()` 中断。命令串中的 `"`、`\`、`$` 会先补一层转义再交给进程接口，接口剥离后 shell 仍收到原文（引号与变量展开语义不变）。
+运行任务，启动进程；已启动时抛出类型化的 `ycException` 错误。命令串中的 `"`、`\`、`$` 会先补一层转义再交给进程接口，接口剥离后 shell 仍收到原文（引号与变量展开语义不变）。
 
 ```lisp
 aj = ycSubProcess::CreateJob("cat")
@@ -427,7 +427,7 @@ aj->wait(
 => ycSubProcess::AsyncJob
 ```
 
-等待任务完成；任务未启动时以 `error()` 中断。超时返回后任务并未结束：`returncode()` 仍为 `nil`，`state()` 也不会是 `'dead`；该方法不终止进程，需要终止请调用 `kill()`。
+等待任务完成；任务未启动时抛出类型化的 `ycException` 错误。超时返回后任务并未结束：`returncode()` 仍为 `nil`，`state()` 也不会是 `'dead`；该方法不终止进程，需要终止请调用 `kill()`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -450,7 +450,7 @@ aj->await(
 
 自动启动并等待完成，返回标准输出内容。永不超时：任务未结束就一直等待下去。
 
-任务处于 `'stopped` 时无法等到结束，会以 `error()` 中断，需先 `continue()` 继续或 `kill()` 终止。
+任务处于 `'stopped` 时无法等到结束，会抛出类型化的 `ycException` 错误，需先 `continue()` 继续或 `kill()` 终止。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -476,7 +476,7 @@ aj->kill()
 => t | nil
 ```
 
-强制终止任务；任务未启动时以 `error()` 中断。
+强制终止任务；任务未启动时抛出类型化的 `ycException` 错误。
 
 ```lisp
 ycSubProcess::CreateJob("sleep" "5")->start()->kill()
@@ -513,7 +513,7 @@ aj->stop()
 => t | nil
 ```
 
-暂停任务，类似 Ctrl+Z；任务未启动时以 `error()` 中断。
+暂停任务，类似 Ctrl+Z；任务未启动时抛出类型化的 `ycException` 错误。
 
 ```lisp
 aj = ycSubProcess::CreateJob("sleep" "5")->start()->wait(1)
@@ -529,7 +529,7 @@ aj->continue()
 => t | nil
 ```
 
-继续执行已暂停的任务；任务未启动时以 `error()` 中断。
+继续执行已暂停的任务；任务未启动时抛出类型化的 `ycException` 错误。
 
 ```lisp
 aj = ycSubProcess::CreateJob("sleep" "5")->start()->wait(1)
@@ -550,7 +550,7 @@ aj->send(
 => ycSubProcess::AsyncJob
 ```
 
-向标准输入写入内容；任务未启动或进程已退出时以 `error()` 中断。
+向标准输入写入内容；任务未启动或进程已退出时抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -582,7 +582,7 @@ aj->close()
 => t | nil
 ```
 
-关闭标准输入通道，类似 `Ctrl + D`；任务未启动时以 `error()` 中断。
+关闭标准输入通道，类似 `Ctrl + D`；任务未启动时抛出类型化的 `ycException` 错误。
 
 ```lisp
 aj = ycSubProcess::CreateJob("cat")->start()
@@ -600,7 +600,7 @@ aj->signal(
 => t | nil
 ```
 
-发送信号；任务未启动时以 `error()` 中断。
+发送信号；任务未启动时抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 说明 |
 | --- | --- | --- |
@@ -788,7 +788,7 @@ aj->stdout()->peek(
 => str | nil
 ```
 
-获取指定索引的数据但不移除；索引 0 起算，负值从末尾算。空流或索引越界时返回 nil；非整数索引以 `error()` 中断。
+获取指定索引的数据但不移除；索引 0 起算，负值从末尾算。空流或索引越界时返回 nil；非整数索引抛出类型化的 `ycException` 错误。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -817,7 +817,7 @@ aj->stdout()->read(
 => str | nil
 ```
 
-获取并移除一条原始数据；它可能是一行、多行，或半行。默认 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，无数据立即返回 nil；正数最多等待指定秒数，超时仍返回 nil；负数或非数值以 `error()` 中断。手工创建且没有关联任务的 `Stream` 没有可等待的数据源，立即返回 nil。按行读取拆分后剩下的数据会作为一条原始数据返回。
+获取并移除一条原始数据；它可能是一行、多行，或半行。默认 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，无数据立即返回 nil；正数最多等待指定秒数，超时仍返回 nil；负数或非数值抛出类型化的 `ycException` 错误。手工创建且没有关联任务的 `Stream` 没有可等待的数据源，立即返回 nil。按行读取拆分后剩下的数据会作为一条原始数据返回。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -843,7 +843,7 @@ aj->stdout()->readLine(
 => str | nil
 ```
 
-读取第一行并移除；一行指到第一个换行符为止，返回值包含该换行符。末尾没有换行符的残行也算一行。默认 `?timeout nil` 一直等待到出现换行或数据源结束；`?timeout 0` 只看当前数据，当前没有换行时立即返回 nil 且已有数据保持不变；正数最多等待指定秒数；负数或非数值以 `error()` 中断。进程已经结束时，直接把剩余残行作为最后一行返回；没有数据则返回 nil。手工创建且没有关联任务的 `Stream` 没有可等待的数据源，立即返回 nil。
+读取第一行并移除；一行指到第一个换行符为止，返回值包含该换行符。末尾没有换行符的残行也算一行。默认 `?timeout nil` 一直等待到出现换行或数据源结束；`?timeout 0` 只看当前数据，当前没有换行时立即返回 nil 且已有数据保持不变；正数最多等待指定秒数；负数或非数值抛出类型化的 `ycException` 错误。进程已经结束时，直接把剩余残行作为最后一行返回；没有数据则返回 nil。手工创建且没有关联任务的 `Stream` 没有可等待的数据源，立即返回 nil。
 
 按行读取会拆开原始数据块，拆出的剩余部分会留在流首；因此下一次 `text()`、`peek()`、`size()` 或 `read()` 都能看到它。
 
@@ -869,7 +869,7 @@ aj->stdout()->readLine()
 aj->kill()
 ```
 
-> 请求等待时，如果任务处于暂停状态且没有完整行，会以 `error()` 中断；先 `continue()` 或 `kill()` 再读取。
+> 请求等待时，如果任务处于暂停状态且没有完整行，会抛出类型化的 `ycException` 错误；先 `continue()` 或 `kill()` 再读取。
 
 #### peekLine <sub>`method`</sub>
 
@@ -972,7 +972,7 @@ aj->elapsed()->getSeconds()
 
 获取流逝时间，单位 **秒**。
 
-当开始和结束时间未标记时会以 `error()` 中断。
+当开始和结束时间未标记时会抛出类型化的 `ycException` 错误。
 
 ```lisp
 aj->elapsed()->getSeconds()
@@ -986,7 +986,7 @@ aj->elapsed()->humanReadable()
 => str
 ```
 
-以人类可读格式返回耗时信息；起止时间未标记时经 `getSeconds()` 以 `error()` 中断。
+以人类可读格式返回耗时信息；起止时间未标记时经 `getSeconds()` 抛出类型化的 `ycException` 错误。
 
 返回的格式有如下几种情况：
 
@@ -1012,7 +1012,7 @@ aj->elapsed()->humanReadable()
 - `ycSubProcess::ProcessError`：`await(?check t)` 遇到非零退出码，或进程结束但退出码不可用。
 - `ycSubProcess::Error`：上述两类之外的子进程运行时错误基类。
 
-任务未启动、重复启动、已暂停、已过期等调用方式或状态错误仍以原生 `error()` 中断；回调抛出的错误只打印，不改变任务结果。
+任务未启动、重复启动、已暂停、已过期等调用方式或状态错误抛出 `ycException::StateError` 或 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；回调抛出的错误只打印，不改变任务结果。
 
 ```lisp
 ycTry(

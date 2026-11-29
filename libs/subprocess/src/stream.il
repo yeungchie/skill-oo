@@ -43,7 +43,8 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
     ; **返回**
     ;   (t) - 安装完成后返回 t
     unless(fboundp('ycQueue:::FIFO)
-        error("%A: ycQueue is not loaded - load it first" className(self))
+        ycException:::DependencyError("%A: ycQueue is not loaded - load it first"
+            className(self))->raise(?context nil)
     )
     let((queue front)
         queue = ycQueue:::FIFO()
@@ -58,8 +59,8 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
             ; **返回**
             ;   (t) - 合法时返回 t；负数中断
             unless(g_timeout == nil || (numberp(g_timeout) && g_timeout >= 0)
-                error("%A->%s: ?timeout must be nil or a non-negative number, got %A"
-                    className(self) t_method g_timeout)
+                ycException:::ArgumentError("%A->%s: ?timeout must be nil or a non-negative number, got %A"
+                    className(self) t_method g_timeout)->raise(?context nil)
             )
             t
         )
@@ -73,8 +74,8 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
             ;   (t) - 已加载
             unless(fboundp('ycString:::Split) && fboundp('ycString:::Count)
                 && fboundp('ycString:::EndsWith)
-                error("%A->%s: ycString is not loaded - load it first"
-                    className(self) t_method)
+                ycException:::DependencyError("%A->%s: ycString is not loaded - load it first"
+                    className(self) t_method)->raise(?context nil)
             )
             t
         )
@@ -101,8 +102,8 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
                 cond(
                     ((state == 'active) t)
                     ((state == 'stopped)
-                        error("%A->%s: job is stopped and cannot produce more data; continue() or kill() it first"
-                            className(self) t_method)
+                        ycException:::StateError("%A->%s: job is stopped and cannot produce more data; continue() or kill() it first"
+                            className(self) t_method)->raise(?context nil)
                     )
                     ((state == 'dead && owner->returncode() == nil) t)
                     (t nil)
@@ -158,8 +159,8 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
                 len = length(t_text)
                 cut = index(t_text "\n")
                 unless(cut
-                    error("%A->readLine: internal error - split called without a newline"
-                        className(self))
+                    ycException:::InternalError("%A->readLine: internal error - split called without a newline"
+                        className(self))->raise(?context nil)
                 )
                 pos = len - length(cut) + 1
                 ; index 返回从换行符起的子串，用长度差反推它前面的字符数。
