@@ -57,10 +57,10 @@ procedure(Width(t_str \@key (strict t) (ambiguous 1) "tgx")  ; -> int
     ; **返回**
     ;   (int) - 显示列宽；空串为 0
     unless(ambiguous == 1 || ambiguous == 2
-        error("ycUtf8::Width: ambiguous must be 1 or 2")
+        ycException:::ArgumentError("ycUtf8::Width: ambiguous must be 1 or 2")->raise(?context nil)
     )
     unless(stringp(t_str)
-        error("ycUtf8::Width: expects a string")
+        ycException:::ArgumentError("ycUtf8::Width: expects a string")->raise(?context nil)
     )
     let((res i sum)
         i = 1
@@ -84,13 +84,13 @@ procedure(CharWidth(n_cp \@key (ambiguous 1) "xx")  ; -> int
     ; **返回**
     ;   (int) - 0 / 1 / 2
     unless(ambiguous == 1 || ambiguous == 2
-        error("ycUtf8::CharWidth: ambiguous must be 1 or 2")
+        ycException:::ArgumentError("ycUtf8::CharWidth: ambiguous must be 1 or 2")->raise(?context nil)
     )
     unless(fixp(n_cp) && n_cp >= 0 && n_cp <= 1114111
-        error("ycUtf8::CharWidth: invalid codepoint (%A)" n_cp)
+        ycException:::ArgumentError("ycUtf8::CharWidth: invalid codepoint (%A)" n_cp)->raise(?context nil)
     )
     when(n_cp >= 55296 && n_cp <= 57343
-        error("ycUtf8::CharWidth: invalid codepoint (%A)" n_cp)
+        ycException:::ArgumentError("ycUtf8::CharWidth: invalid codepoint (%A)" n_cp)->raise(?context nil)
     )
     _WidthOf(n_cp ambiguous)
 )

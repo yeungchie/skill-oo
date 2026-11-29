@@ -36,6 +36,8 @@ _AssertError(lambda(() ycUtf8::Encode(list(55296)))  "encode: surrogate")
 _AssertError(lambda(() ycUtf8::Encode(list(1114112)))  "encode: above max")
 _AssertError(lambda(() ycUtf8::Encode(list(97.5)))  "encode: float")
 _AssertErrorMsg(lambda(() ycUtf8::Encode(list(97 "x"))) "ycUtf8::Encode: invalid codepoint at index 2"  "encode: element index")
+_AssertErrorClass(lambda(() ycUtf8::Encode(list(97 "x"))) 'ycException::EncodeError
+    "encode: invalid codepoint is EncodeError")
 _AssertError(lambda(() ycUtf8::Encode("abc"))  "encode: non-list")
 _Assert(
     ycUtf8::Decode(ycUtf8::Encode(list(127 128 2047 2048 65535 65536 1114111 128512)))

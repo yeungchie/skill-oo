@@ -88,7 +88,7 @@ procedure(_Read(t_s n_i g_strict t_ctx "txgt")  ; -> list
         cond(
             (car(res) res)
             (g_strict
-                error("%s: invalid UTF-8 at byte %d" t_ctx n_i)
+                ycException:::DecodeError("%s: invalid UTF-8 at byte %d" t_ctx n_i)->raise(?context nil)
             )
             (t list(65533 n_i + 1))
         )
@@ -151,7 +151,7 @@ procedure(Decode(t_str \@key (strict t) "tg")  ; -> list | nil
     ; **返回**
     ;   (list|nil) - 码点列表；空串为 nil
     unless(stringp(t_str)
-        error("ycUtf8::Decode: expects a string")
+        ycException:::ArgumentError("ycUtf8::Decode: expects a string")->raise(?context nil)
     )
     let((res p i)
         i = 1
@@ -173,20 +173,20 @@ procedure(Encode(l_cps "l")  ; -> str
     ; **返回**
     ;   (str) - UTF-8 字节串；nil 回 ""
     unless(listp(l_cps)
-        error("ycUtf8::Encode: expects a list")
+        ycException:::ArgumentError("ycUtf8::Encode: expects a list")->raise(?context nil)
     )
     let((p idx cp)
         idx = 0
         foreach(cp2 l_cps
             idx++
             unless(fixp(cp2) && cp2 >= 0 && cp2 <= 1114111
-                error("ycUtf8::Encode: invalid codepoint at index %d (%A)" idx cp2)
+                ycException:::EncodeError("ycUtf8::Encode: invalid codepoint at index %d (%A)" idx cp2)->raise(?context nil)
             )
             when(cp2 >= 55296 && cp2 <= 57343
-                error("ycUtf8::Encode: invalid codepoint at index %d (%A)" idx cp2)
+                ycException:::EncodeError("ycUtf8::Encode: invalid codepoint at index %d (%A)" idx cp2)->raise(?context nil)
             )
             when(cp2 == 0
-                error("ycUtf8::Encode: codepoint at index %d (%A) cannot be represented in a SKILL string" idx cp2)
+                ycException:::EncodeError("ycUtf8::Encode: codepoint at index %d (%A) cannot be represented in a SKILL string" idx cp2)->raise(?context nil)
             )
             p = tconc(p _EncCp(cp2))
         )
@@ -204,7 +204,7 @@ procedure(CharCount(t_str \@key (strict t) "tg")  ; -> int
     ; **返回**
     ;   (int) - 码点个数；空串为 0
     unless(stringp(t_str)
-        error("ycUtf8::CharCount: expects a string")
+        ycException:::ArgumentError("ycUtf8::CharCount: expects a string")->raise(?context nil)
     )
     let((res i n)
         i = 1
@@ -230,13 +230,13 @@ procedure(Slice(t_str n_start n_len \@key (strict t) "txxg")  ; -> str | nil
     ; **返回**
     ;   (str|nil) - 切片结果；起点超过码点总数时为 nil
     unless(stringp(t_str)
-        error("ycUtf8::Slice: expects a string")
+        ycException:::ArgumentError("ycUtf8::Slice: expects a string")->raise(?context nil)
     )
     unless(fixp(n_start) && n_start >= 1
-        error("ycUtf8::Slice: start must be an integer >= 1")
+        ycException:::RangeError("ycUtf8::Slice: start must be an integer >= 1")->raise(?context nil)
     )
     unless(fixp(n_len) && n_len >= 0
-        error("ycUtf8::Slice: length must be an integer >= 0")
+        ycException:::RangeError("ycUtf8::Slice: length must be an integer >= 0")->raise(?context nil)
     )
     let((res p i total seen take)
         total = length(t_str)
@@ -269,7 +269,7 @@ procedure(IsValid(t_str "t")  ; -> t | nil
     ; **返回**
     ;   (t|nil) - 合法回 t；非法回 nil
     unless(stringp(t_str)
-        error("ycUtf8::IsValid: expects a string")
+        ycException:::ArgumentError("ycUtf8::IsValid: expects a string")->raise(?context nil)
     )
     let((res i ok)
         i = 1

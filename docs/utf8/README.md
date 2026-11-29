@@ -7,7 +7,7 @@ Cadence SKILL++ 的 UTF-8 工具库：字节串与码点互转、按码点计数
 ## 概要
 
 + 按 UTF-8 **码点**处理字符；所有位置参数使用 1-based 索引，与 `substring` / `getchar` 一致。
-+ 默认严格校验 UTF-8：遇非法序列以 `error()` 中断；`?strict nil` 时逐字节替换为 U+FFFD 继续处理。
++ 默认严格校验 UTF-8：遇非法序列抛出 `ycException::DecodeError`；`?strict nil` 时逐字节替换为 U+FFFD 继续处理。
 + 显示宽度按 Unicode East Asian Width 计算；汉字与全角字符恒为 2 列。
 + 记法约定：例程注释中 `; =>` 标记返回值，`; *Error*` 标记错误消息。
 + 宽度数据基于 Unicode 15.0.0，随库发布，运行期无外部依赖。
@@ -46,14 +46,14 @@ ycUtf8::Decode(
 
 **描述**
 
-将 UTF-8 字节串解码为码点列表。默认严格模式：遇非法序列（孤立续字节、截断、过长编码、代理区、超 U+10FFFF）以 `error()` 中断，消息含首次出错字节的位置；`?strict nil` 时逐个非法字节替换为 U+FFFD 并前进一字节。
+将 UTF-8 字节串解码为码点列表。默认严格模式：遇非法序列（孤立续字节、截断、过长编码、代理区、超 U+10FFFF）抛出 `ycException::DecodeError`，消息含首次出错字节的位置；`?strict nil` 时逐个非法字节替换为 U+FFFD 并前进一字节。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_str | str |  | UTF-8 字节串 |
-| ?strict g_strict | any | t | 非 nil 时非法序列以 `error()` 中断；`nil` 时逐字节替换为 U+FFFD |
+| ?strict g_strict | any | t | 非 nil 时非法序列抛出 `ycException::DecodeError`；`nil` 时逐字节替换为 U+FFFD |
 
 **返回值**
 
@@ -80,7 +80,7 @@ ycUtf8::Encode(l_cps)
 
 **描述**
 
-将码点列表编码为 UTF-8 字节串。每个元素须为 0..0x10FFFF 的非代理区整数；U+0000 不可表示（SKILL 字符串无法承载 NUL 字节）。非整数、负数、代理区、超上限与 U+0000 均以 `error()` 中断，消息含 1-based 元素下标。
+将码点列表编码为 UTF-8 字节串。每个元素须为 0..0x10FFFF 的非代理区整数；U+0000 不可表示（SKILL 字符串无法承载 NUL 字节）。非整数、负数、代理区、超上限与 U+0000 均抛出 `ycException::EncodeError`，消息含 1-based 元素下标。
 
 **参数**
 
@@ -123,7 +123,7 @@ ycUtf8::CharCount(
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_str | str |  | UTF-8 字节串 |
-| ?strict g_strict | any | t | 非 nil 时非法序列以 `error()` 中断；`nil` 时逐字节替换为 U+FFFD |
+| ?strict g_strict | any | t | 非 nil 时非法序列抛出 `ycException::DecodeError`；`nil` 时逐字节替换为 U+FFFD |
 
 **返回值**
 
@@ -160,7 +160,7 @@ ycUtf8::Slice(
 | t_str | str |  | UTF-8 字节串 |
 | n_start | int |  | 1-based 码点起点（>= 1） |
 | n_len | int |  | 切取的码点长度（>= 0） |
-| ?strict g_strict | any | t | 非 nil 时非法序列以 `error()` 中断；`nil` 时以 U+FFFD 替换 |
+| ?strict g_strict | any | t | 非 nil 时非法序列抛出 `ycException::DecodeError`；`nil` 时以 U+FFFD 替换 |
 
 **返回值**
 
@@ -203,7 +203,7 @@ ycUtf8::Width(
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | t_str | str |  | UTF-8 字节串 |
-| ?strict g_strict | any | t | 非 nil 时非法序列以 `error()` 中断；`nil` 时以 U+FFFD 替换 |
+| ?strict g_strict | any | t | 非 nil 时非法序列抛出 `ycException::DecodeError`；`nil` 时以 U+FFFD 替换 |
 | ?ambiguous n_ambiguous | int | 1 | East Asian Ambiguous 的宽度（1 或 2） |
 
 
@@ -214,7 +214,7 @@ ycUtf8::Width(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他值以 `error()` 中断。
+其他值抛出 `ycException::ArgumentError`。
 
 **返回值**
 
@@ -244,7 +244,7 @@ ycUtf8::CharWidth(
 
 **描述**
 
-单个码点的显示宽度（0 / 1 / 2，规则同[宽度规则](#宽度规则)）。码点须为 0..0x10FFFF 的非代理区整数，否则以 `error()` 中断。
+单个码点的显示宽度（0 / 1 / 2，规则同[宽度规则](#宽度规则)）。码点须为 0..0x10FFFF 的非代理区整数，否则抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -261,7 +261,7 @@ ycUtf8::CharWidth(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他值以 `error()` 中断。
+其他值抛出 `ycException::ArgumentError`。
 
 **返回值**
 

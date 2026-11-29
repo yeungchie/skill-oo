@@ -17,6 +17,8 @@ _Assert(ycUtf8::Decode(strcat(intToChar(239) intToChar(187) intToChar(191))) == 
 
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(128))))  "decode: stray continuation")
 _AssertErrorMsg(lambda(() ycUtf8::Decode(strcat("a" intToChar(128)))) "ycUtf8::Decode: invalid UTF-8 at byte 2"  "decode: error position")
+_AssertErrorClass(lambda(() ycUtf8::Decode(strcat("a" intToChar(128)))) 'ycException::DecodeError
+    "decode: invalid UTF-8 is DecodeError")
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(228) intToChar(184))))  "decode: truncated")
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(192) intToChar(128))))  "decode: overlong")
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(224) intToChar(128) intToChar(128))))  "decode: overlong 3-byte")
@@ -55,6 +57,8 @@ _Assert(ycUtf8::Slice("a中b" 1 0) == ""  "slice: zero length")
 _Assert(ycUtf8::Slice("a中b" 4 1) == nil  "slice: start beyond")
 _Assert(ycUtf8::Slice("" 1 0) == nil  "slice: empty string")
 _AssertErrorMsg(lambda(() ycUtf8::Slice("a" 0 1)) "ycUtf8::Slice: start must be an integer >= 1"  "slice: start zero errors")
+_AssertErrorClass(lambda(() ycUtf8::Slice("a" 0 1)) 'ycException::RangeError
+    "slice: start zero is RangeError")
 _AssertErrorMsg(lambda(() ycUtf8::Slice("a" 1 -1)) "ycUtf8::Slice: length must be an integer >= 0"  "slice: negative length errors")
 _AssertErrorMsg(lambda(() ycUtf8::Slice(123 1 1)) "argument #1 should be a string"  "slice: non-string")
 _Assert(
