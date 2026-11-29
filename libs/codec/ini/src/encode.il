@@ -69,7 +69,7 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (delimiter nil) (finalN
     ;   ?finalNewline (t|nil) - 非空输出末尾是否补换行；默认 t
     ;
     ; **返回**
-    ;   (str) - INI 文本；不可表示或根不是 table 时以 error() 中断
+    ;   (str) - INI 文本；不可表示抛出 ycIni::EncodeError；根不是 table 抛出 ycException::ArgumentError
     unless(tablep(g_val)
         ycException:::ArgumentError("ycIni::Encode: root value must be a table")->raise(?context nil)
     )

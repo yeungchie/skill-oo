@@ -22,7 +22,8 @@ procedure(_GroupAt(self n_i n_g "gxx")  ; -> str
     ;   n_g  (int) - 捕获组总数（Matched 组值列表的长度）
     ;
     ; **返回**
-    ;   (str) - 0 返回整体串，其余返回对应组值（非参与组为 ""）；n_i < 1 或 > n_g 时 error() 中断
+    ;   (str) - 0 返回整体串，其余返回对应组值（非参与组为 ""）；
+    ;           n_i < 1 或 > n_g 时抛出 ycException::ArgumentError
     cond(
         (n_i == 0
             _GroupWhole(self)
@@ -104,7 +105,7 @@ procedure(_AnchorAt(g_pat n_off "gx")  ; -> compiled
     ;
     ; **返回**
     ;   (compiled) - n_off 为 0 时复用 span 对象；否则以 (?<=\A[\s\S]{n_off})(?:…) 编译；
-    ;                n_off > 65535 或编译失败时 error() 中断
+    ;                n_off > 65535 时抛出 ycException::RangeError，编译失败抛出 ycException::ParseError
     when(n_off > 65535
         ycException:::RangeError("ycRegEx: anchor offset %d exceeds the 65535-byte limit"
             n_off)->raise(?context nil)
@@ -693,11 +694,11 @@ self->span = lambda((\@rest l_args "g")  ; -> (int, int)
     ; 返回匹配区间 (start end) 的 0-based 字节位（end 开区间）。
     ;
     ; **参数**
-    ;   l_args  (list) - 变参：组选择参数（span(g) 预留），传入任意参数即 _error() 中断
+    ;   l_args  (list) - 变参：组选择参数（span(g) 预留），传入任意参数即抛出 ycException::NotSupportedError
     ;
     ; **返回**
     ;   (int, int) - (start end) 字节位；位置由构造方给出，缺失时走慢路径回填
-    ;                无命中走 _error() 中断
+    ;                无命中抛出 ycException::InternalError
     let((rec)
         when(l_args
             _error('ycException:::NotSupportedError "span" "group arguments are not supported yet (reserved)")
@@ -720,7 +721,8 @@ self->start = lambda((\@rest l_args "g")  ; -> int
     ; 返回匹配起始字节位（0-based）。
     ;
     ; **参数**
-    ;   l_args  (list) - 变参：组选择参数（start(g) 预留），传入任意参数即 _error() 中断
+    ;   l_args  (list) - 变参：组选择参数（start(g) 预留），传入任意参数即抛出
+    ;                    ycException::NotSupportedError
     ;
     ; **返回**
     ;   (int) - span() 的 start；位置惰性时首次调用走慢路径回填
@@ -734,7 +736,8 @@ self->end = lambda((\@rest l_args "g")  ; -> int
     ; 返回匹配结束字节位（0-based，开区间）。
     ;
     ; **参数**
-    ;   l_args  (list) - 变参：组选择参数（end(g) 预留），传入任意参数即 _error() 中断
+    ;   l_args  (list) - 变参：组选择参数（end(g) 预留），传入任意参数即抛出
+    ;                    ycException::NotSupportedError
     ;
     ; **返回**
     ;   (int) - span() 的 end（start + 整体串字节长）；位置惰性时首次调用走慢路径回填
@@ -753,8 +756,8 @@ self->group = lambda((\@rest l_args "g")  ; -> str | list[str]
     ;
     ; **返回**
     ;   (str|list[str]) - 无参返回整体串，单参返回该组串，多参返回组值列表；
-    ;                     非参与组为 ""；序号越界或组名不存在走 error() 中断；
-    ;                     既非整数也非字符串的参数走 _error() 中断
+    ;                     非参与组为 ""；序号越界或组名不存在抛出 ycException::ArgumentError；
+    ;                     既非整数也非字符串的参数抛出 ycException::ArgumentError
     let((g2 sel loaded names)
         g2 = length(self->_data->groups)
         sel = nil
@@ -824,7 +827,8 @@ self->groupdict = lambda((\@key empty("") "g")  ; -> table | nil
     ;
     ; **返回**
     ;   (table|nil) - 组名 -> 组值；模式无命名组时 nil；
-    ;                 组名映射不可用时以 error() 中断
+    ;                 组名映射不可用时抛出对应的解析异常（ycException::DependencyError、
+    ;                 ycException::InternalError 或 ycException::RangeError）
     let((names res g2 val name)
         names = self->_data->pattern->groupindex()
         when(names
@@ -847,7 +851,8 @@ self->expand = lambda((t_tpl "t")  ; -> str
     ;
     ; **返回**
     ;   (str) - 在全主题串上按匹配偏移重挂锚状态后由 pcreSubstitute 展开的结果；
-    ;           t_tpl 非串、状态重挂失败或模板非法走 _error() 中断
+    ;           t_tpl 非串抛出 ycException::ArgumentError，状态重挂失败抛出 ycException::InternalError，
+    ;           模板非法抛出 ycException::ParseError
     let((sp ok obj res2)
         unless(stringp(t_tpl)
             _error('ycException:::ArgumentError "expand" "expected string template, got %A" t_tpl)

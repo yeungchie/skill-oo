@@ -268,7 +268,8 @@ self->groupindex = lambda(()  ; -> table | nil
     ;
     ; **返回**
     ;   (table|nil) - 组名 -> 组号；模式无命名组时 nil；
-    ;                 解析失败或组号越界以 error() 中断
+    ;                 解析失败抛出 ycException::DependencyError 或 ycException::InternalError，
+    ;                 组号越界抛出 ycException::RangeError
     _GroupIndex(self->_data->pattern self->_data->compileOpts self->_data->nGroups
         "ycRegEx::Pattern->groupindex")
 )

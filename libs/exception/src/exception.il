@@ -323,7 +323,7 @@ procedure(New(s_class t_fmt l_args g_source g_cause \@key (details nil))  ; -> E
     ;   ?details (table|nil) - 结构化详情表
     ;
     ; **返回**
-    ;   (Error) - 指定类的新实例；参数非法或类不是 Error 子类时以 error() 中断
+    ;   (Error) - 指定类的新实例；参数非法或类不是 Error 子类时抛出 ycException::ArgumentError
     let((res err msg)
         unless(symbolp(s_class) && s_class != t
             _Fail("ycException::New: class must be a symbol other than t, got %A"
@@ -383,7 +383,7 @@ procedure(Raise(g_err \@key (context '_Unset))  ; -> never
     ;   ?context (str|nil)   - 覆盖上下文；省略时沿用已有上下文或自动取调用者
     ;
     ; **返回**
-    ;   (never) - 总是抛出错误对象，不返回；参数非法时以 error() 中断
+    ;   (never) - 总是抛出错误对象，不返回；参数非法时抛出 ycException::ArgumentError
     unless(classp(g_err 'Error)
         _Fail("ycException::Raise: expected a ycException::Error, got %A"
             g_err)
@@ -462,12 +462,12 @@ procedure(_Throw(g_err)  ; -> never
     ;   g_err  (Error) - 待抛出的错误对象
     ;
     ; **返回**
-    ;   (never) - 总是抛出，不返回；参数非法时以 error() 中断
+    ;   (never) - 总是抛出，不返回；参数非法时抛出 ycException::ArgumentError
     unless(classp(g_err 'Error)
         _Fail("ycException: _Throw: expected a ycException::Error, got %A"
             g_err)
     )
-    ; 先记录再抛出；顶层 error() 中断后仍可查询完整错误数据。
+    ; 先记录再抛出；顶层无 ycTry 时退化为原生 error() 输出，之后仍可查询完整错误数据。
     _LastRaisedError = g_err
     if(boundp('_TryDepth) && fixp(_TryDepth) && _TryDepth > 0
     then

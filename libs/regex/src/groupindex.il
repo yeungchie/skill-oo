@@ -23,7 +23,7 @@ procedure(_GroupIndexPython(t_ctx "t")  ; -> str
     ;   t_ctx  (str) - 出错上下文名（拼入错误消息）
     ;
     ; **返回**
-    ;   (str) - 命令名；不可用时 error() 中断
+    ;   (str) - 命令名；不可用时抛出 ycException::DependencyError
     let((hit res)
         hit = _GroupIndexProbe["python"]
         unless(hit
@@ -51,7 +51,8 @@ procedure(_GroupIndexFetch(t_pat g_nac n_g t_ctx "tgxt")  ; -> table | nil
     ;
     ; **返回**
     ;   (table|nil) - 组名 -> 组号；无命名组时 nil；
-    ;                 解析失败、返回数据异常或组号超出 n_g 时 error() 中断
+    ;                 解析失败抛出 ycException::DependencyError，返回数据异常抛出
+    ;                 ycException::InternalError，组号超出 n_g 抛出 ycException::RangeError
     let((tool eof cmd res dec names msg max name)
         ; 读期求值：把本文件所在目录烧成字面量，运行时调用不会取到调用者的文件。
         tool = #.ycPathLib::CurrentFile()->parent()->join("groupindex.py")->absolute()->str()
@@ -121,7 +122,8 @@ procedure(_GroupIndex(t_pat n_opts n_g t_ctx "txxt")  ; -> table | nil
     ;
     ; **返回**
     ;   (table|nil) - 组名 -> 组号；模式无命名组时 nil（不启动解析）；
-    ;                 解析失败或组号越界以 error() 中断
+    ;                 解析失败抛出 ycException::DependencyError 或 ycException::InternalError，
+    ;                 组号越界抛出 ycException::RangeError
     when(index(t_pat "(?P<")
         let((nac key hit)
             nac = _HasBit(n_opts pcreGenCompileOptBits('?no_auto_capture t))

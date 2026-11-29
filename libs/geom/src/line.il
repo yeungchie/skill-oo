@@ -229,7 +229,7 @@ procedure(Line(l_data "l")  ; -> Line
     ;   l_data  (list) - 两点列表、包一层的两点列表或 Point 列表
     ;
     ; **返回**
-    ;   (Line) - 规范化 a*x+b*y+c=0；重合点或格式不合法 error
+    ;   (Line) - 规范化 a*x+b*y+c=0；重合点或格式不合法抛出 ycException::ArgumentError
     let((pts p1 p2 a2 b2 c2 norm)
         pts = _TwoPoints(l_data "ycGeom::Line")
         p1 = _Nth1(1 pts)

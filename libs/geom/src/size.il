@@ -29,7 +29,7 @@ procedure(_SizeDirs(g_dir "g")  ; -> list[sym]
     ;   g_dir  (sym|list) - 方向或方向列表
     ;
     ; **返回**
-    ;   (list[sym]) - 去重后的方向；非法值 error
+    ;   (list[sym]) - 去重后的方向；非法值抛出 ycException::ArgumentError
     let((res)
         cond(
             (g_dir == 'all list('left 'right 'up 'down))

@@ -217,7 +217,7 @@ procedure(LIFO(\@key (maxLimit nil) "g")  ; -> LIFO
     ;   ?maxLimit  (int|nil) - 容量上限，nil 表示不限制；默认 nil
     ;
     ; **返回**
-    ;   (LIFO) - 新队列实例；?maxLimit 非法时以 error() 中断
+    ;   (LIFO) - 新队列实例；?maxLimit 非法时抛出 ycException::ArgumentError
     makeInstance('LIFO ?maxLimit maxLimit)
 )
 

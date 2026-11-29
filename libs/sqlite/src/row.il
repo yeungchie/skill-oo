@@ -39,7 +39,7 @@ procedure(_CheckRowParts(l_values l_columns "ll")  ; -> t
     ;   l_columns  (list[str]) - 列名
     ;
     ; **返回**
-    ;   (t) - 合法；类型或宽度不匹配时 error() 中断
+    ;   (t) - 合法；类型或宽度不匹配时抛出 ycException::ArgumentError
     unless(listp(l_values)
         _ArgFail("ycSQLite::Row: values must be a list, got %A" l_values)
     )
@@ -89,7 +89,8 @@ procedure(_InstallRow(self "g")  ; -> t
         ;   g_key  (int|str) - 索引或列名
         ;
         ; **返回**
-        ;   (any) - 对应值；索引/列名不存在时 error() 中断
+        ;   (any) - 对应值；索引越界抛出 ycException::RangeError，
+        ;           列名不存在或键类型非法抛出 ycException::ArgumentError
         cond(
             (fixp(g_key)
                 when(g_key < 0 || g_key >= length(self->_data->values)
@@ -165,7 +166,7 @@ procedure(Row(l_values l_columns "ll")  ; -> Row
     ;   l_columns  (list[str]) - 列名
     ;
     ; **返回**
-    ;   (Row) - 新行对象；类型或宽度不匹配时 error() 中断
+    ;   (Row) - 新行对象；类型或宽度不匹配时抛出 ycException::ArgumentError
     let((index)
         _CheckRowParts(l_values l_columns)
         index = makeTable("ycSQLiteRow" nil)

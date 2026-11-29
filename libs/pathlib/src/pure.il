@@ -137,7 +137,7 @@ self->join = lambda((\@rest l_args "g")  ; -> Path
     ; 逐段拼接路径：绝对段丢弃此前拼接，"." 丢弃，".." 保留不折叠。
     ;
     ; **参数**
-    ;   l_args  (list) - 变参：每段 string 或 Path（取 str() 再解析），其他类型走 _error() 中断
+    ;   l_args  (list) - 变参：每段 string 或 Path（取 str() 再解析），其他类型抛出 ycException::ArgumentError
     ;
     ; **返回**
     ;   (Path) - 拼接结果（按规范串驻留）；零段返回按驻留规则复用的等价实例
@@ -166,7 +166,7 @@ self->isRelativeTo = lambda((g_other "g")  ; -> t | nil
     ; 判断本路径是否等于 g_other 或位于其之下（relativeTo 的布尔版）。
     ;
     ; **参数**
-    ;   g_other  (any) - 前缀路径，string 或 Path；其他类型走 _error() 中断
+    ;   g_other  (any) - 前缀路径，string 或 Path；其他类型抛出 ycException::ArgumentError
     ;
     ; **返回**
     ;   (t|nil) - 相等或前缀匹配返回 t，不匹配返回 nil（不匹配不报错）
@@ -188,10 +188,10 @@ self->relativeTo = lambda((g_other "g")  ; -> Path
     ; 返回去掉前缀 g_other 后的相对路径。
     ;
     ; **参数**
-    ;   g_other  (any) - 前缀路径，string 或 Path；其他类型走 _error() 中断
+    ;   g_other  (any) - 前缀路径，string 或 Path；其他类型抛出 ycException::ArgumentError
     ;
     ; **返回**
-    ;   (Path) - 相等时为 "."；前缀不匹配（含绝对/相对混用）走 _error() 中断
+    ;   (Path) - 相等时为 "."；前缀不匹配（含绝对/相对混用）抛出 ycException::ArgumentError
     let((p_o)
         p_o = _AsPath(g_other)
         unless(p_o
@@ -215,7 +215,7 @@ self->withName = lambda((t_name "t")  ; -> Path
     ;
     ; **返回**
     ;   (Path) - 替换后的路径；新名为空、含 "/"、等于 "."，或 self 无名
-    ;            （"."、"/"），均走 _error() 中断
+    ;            （"."、"/"），均抛出 ycException::ArgumentError
     let((old)
         old = self->name()
         when(old == ""
@@ -238,7 +238,7 @@ self->withSuffix = lambda((t_suffix "t")  ; -> Path
     ;
     ; **返回**
     ;   (Path) - 替换后的路径；self 无名，或非空且不以 "." 开头、等于 "."、
-    ;            含 "/"，均走 _error() 中断
+    ;            含 "/"，均抛出 ycException::ArgumentError
     let((name2 newName)
         name2 = self->name()
         when(name2 == ""
@@ -267,7 +267,7 @@ self->match = lambda((t_pattern "t")  ; -> t | nil
     ; **返回**
     ;   (t|nil) - 以 "/" 开头要求锚相等并整路径部件比较（root-only 路径例外，
     ;             "/" 可与 "**" 对齐），否则右对齐到部件边界比较；匹配返回 t、不匹配返回 nil；
-    ;             pattern 相对（锚为空）且解析后无部件（"."、""）时走 _error() 中断（"/" 有锚不触发）
+    ;             pattern 相对（锚为空）且解析后无部件（"."、""）时抛出 ycException::ArgumentError（"/" 有锚不触发）
     let((parse anchor2 parts2 ok)
         parse = _ParsePath(t_pattern)
         anchor2 = car(parse)
@@ -304,12 +304,12 @@ self->expandUser = lambda((\@key checkExists "g")  ; -> Path
     ; 只做路径处理：默认不检查展开结果是否存在，也不输出用户库查询提示。
     ;
     ; **参数**
-    ;   ?checkExists  (t|nil) - 校验展开结果存在，缺失走 _error() 中断（默认 nil）
+    ;   ?checkExists  (t|nil) - 校验展开结果存在，缺失抛出 ycException::ArgumentError（默认 nil）
     ;
     ; **返回**
     ;   (Path) - "~" 与 "~/..." 展开为当前用户 HOME；"~user" 与 "~user/..." 展开为该用户主目录，
     ;            用户不在用户库时按当前 HOME 的父目录推导；绝对路径、"." 及普通路径返回自身；
-    ;            HOME 未设置或为空串、且目标是未知用户时，走 _error() 中断
+    ;            HOME 未设置或为空串、且目标是未知用户时，抛出 ycException::ArgumentError
     let((first)
         first = self->_data->parts && car(self->_data->parts)
         cond(
@@ -374,13 +374,13 @@ self->expandUser = lambda((\@key checkExists "g")  ; -> Path
 self->expandVars = lambda((\@key (undefined 'error) "s")  ; -> Path
     ; 展开路径串中的环境变量引用：$NAME、${NAME} 与 ${NAME-default}，其余形式原样保留。
     ; ${NAME-default} 仅在 NAME 不存在时使用 default 字面量（NAME 存在但为空串时不使用）；
-    ; 单次扫描、不递归；默认遇到未定义变量以 _error() 中断。
+    ; 单次扫描、不递归；默认遇到未定义变量抛出 ycException::ArgumentError。
     ;
     ; **参数**
     ;   ?undefined  (sym) - 未定义变量处理：'error（默认）/ 'keep 保留引用 / 'empty 置空
     ;
     ; **返回**
-    ;   (Path) - 展开后的路径；未定义变量按 ?undefined 处理，非法取值走 _error() 中断
+    ;   (Path) - 展开后的路径；未定义变量按 ?undefined 处理，非法取值抛出 ycException::ArgumentError
     let((str n i ch name value end braced default out nameStart nameChars)
         case(undefined
             ((error keep empty)

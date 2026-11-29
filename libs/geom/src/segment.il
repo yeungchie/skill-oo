@@ -392,7 +392,7 @@ procedure(Segment(l_data "l")  ; -> Segment
     ;   l_data  (list) - 两点列表、包一层的两点列表或 Point 列表
     ;
     ; **返回**
-    ;   (Segment) - 新线段；零长度合法；格式不合法 error
+    ;   (Segment) - 新线段；零长度合法；格式不合法抛出 ycException::ArgumentError
     let((pts)
         pts = _TwoPoints(l_data "ycGeom::Segment")
         makeInstance('Segment ?_data

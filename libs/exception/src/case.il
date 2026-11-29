@@ -13,7 +13,7 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
     ;   l_clauses  (list) - 类分支表
     ;
     ; **返回**
-    ;   (any) - 匹配分支的最后一个表达式值；无匹配为 nil；参数非法时以 error() 中断
+    ;   (any) - 匹配分支的最后一个表达式值；无匹配为 nil；参数非法时抛出 ycException::ArgumentError
     let((v clauses clause target forms tests test sawDefault errClass)
         errClass = 'Error
         v = gensym()

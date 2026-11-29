@@ -56,7 +56,7 @@ procedure(_CheckPolygon(l_points n_eps "ln")  ; -> t
     ;   n_eps     (float)       - 容差
     ;
     ; **返回**
-    ;   (t) - 合法；否则 error
+    ;   (t) - 合法；类型非法抛出 ycException::ArgumentError，值非法抛出 ycException::ValueError
     let((len idx prev cur first rest seams scale tol
             edges a b c d seam ei ej
             ex0 ey0 ex1 ey1)
@@ -294,7 +294,7 @@ procedure(_InstallPolygon(self "g")  ; -> t
         ; 返回面积加权质心。
         ;
         ; **返回**
-        ;   (Point) - 质心；零面积 error
+        ;   (Point) - 质心；零面积抛出 ycException::ValueError
         let((len i a b cross a2 cx cy ox oy)
             len = length(self->_data->points)
             a2 = 0.0
@@ -540,7 +540,7 @@ procedure(Polygon(l_points "l")  ; -> Polygon
     ;   l_points  (list) - Point 列表或 (x y) 列表；不接受扁平数值坐标
     ;
     ; **返回**
-    ;   (Polygon) - 复制外层点列的新多边形；非法点列 error
+    ;   (Polygon) - 复制外层点列的新多边形；非法点列抛出 ycException::ArgumentError 或 ycException::ValueError
     let((pts canon reg eps2)
         eps2 = _Eps(nil)
         pts = _AsPointList(l_points "ycGeom::Polygon")

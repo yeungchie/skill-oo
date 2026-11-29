@@ -231,7 +231,7 @@ procedure(_InstallPort(self "g")  ; -> t
         ; 读取一行；保留行尾换行，EOF 返回 nil。
         ;
         ; **返回**
-        ;   (str|nil) - 一行文本；已关闭时 error() 中断
+        ;   (str|nil) - 一行文本；已关闭或不可读时抛出 ycException::StateError，底层读取失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->readLine: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -254,7 +254,7 @@ procedure(_InstallPort(self "g")  ; -> t
         ; 读取到 EOF；保留换行，空文件返回空串。
         ;
         ; **返回**
-        ;   (str) - 文件剩余内容的拼接；已关闭时 error() 中断
+        ;   (str) - 文件剩余内容的拼接；已关闭或不可读时抛出 ycException::StateError，底层读取失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->readAll: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -288,7 +288,7 @@ procedure(_InstallPort(self "g")  ; -> t
         ;   t_text  (str) - 写入内容
         ;
         ; **返回**
-        ;   (Port) - self；已关闭时 error() 中断
+        ;   (Port) - self；已关闭或不可写时抛出 ycException::StateError，底层写入失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->write: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -312,7 +312,8 @@ procedure(_InstallPort(self "g")  ; -> t
         ;   l_vars    (list[symbol]) - 接收值的变量名
         ;
         ; **返回**
-        ;   (int|nil) - 成功读取的项数；EOF 返回 nil；已关闭或非读端口时 error() 中断
+        ;   (int|nil) - 成功读取的项数；EOF 返回 nil；已关闭或非读端口时抛出 ycException::StateError，
+        ;               底层读取失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->fscanf: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -328,7 +329,7 @@ procedure(_InstallPort(self "g")  ; -> t
         ; 把写入缓冲刷到文件；只读端口无操作。
         ;
         ; **返回**
-        ;   (Port) - self；已关闭时 error() 中断
+        ;   (Port) - self；已关闭时抛出 ycException::StateError，flush 失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->flush: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -351,7 +352,8 @@ procedure(_InstallPort(self "g")  ; -> t
         ;
         ; **返回**
         ;   (t|nil) - 成功为 t；目标小于 0 或超出文件长度时为 nil；
-        ;   已关闭或 ?whence 非法时 error() 中断
+        ;   已关闭抛出 ycException::StateError，?whence 非法抛出 ycException::ArgumentError，
+        ;   定位失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->seek: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -385,7 +387,7 @@ procedure(_InstallPort(self "g")  ; -> t
         ; 返回当前字节偏移，对应 fileTell。
         ;
         ; **返回**
-        ;   (int) - 当前偏移；已关闭时 error() 中断
+        ;   (int) - 当前偏移；已关闭时抛出 ycException::StateError，定位失败抛出 ycIO::Error
         when(self->_data->closed
             ycException:::StateError("%A->tell: port is closed: %s"
                 className(self) self->_data->path)->raise(?context nil)
@@ -441,7 +443,7 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
     ;   ?mode   (str) - 打开模式："r" 读取、"w" 截断写入、"a" 追加写入（默认 "r"）
     ;
     ; **返回**
-    ;   (Port) - 新的端口包装；非法模式、打开失败时 error() 中断
+    ;   (Port) - 新的端口包装；非法模式或空路径抛出 ycException::ArgumentError，打开失败抛出 ycIO::Error
     let((port2 name)
         unless(mode == "r" || mode == "w" || mode == "a"
             ycException:::ArgumentError("ycIO::Open: invalid mode: '%s'" mode)->raise(?context nil)

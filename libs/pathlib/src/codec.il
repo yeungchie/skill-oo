@@ -39,7 +39,8 @@ self->readJson = lambda((\@rest l_args "g")  ; -> any | list
     ;   l_args  (list) - 原样透传给 ycJson::Decode 的实参（?format、?maxDepth 等；可全部省略）
     ;
     ; **返回**
-    ;   (any|list) - ycJson::Decode 的返回值（jsonl 为 list）；ycJson 未加载、文件错误、解码失败均以 error() 中断
+    ;   (any|list) - ycJson::Decode 的返回值（jsonl 为 list）；ycJson 未加载抛出 ycException::DependencyError，
+    ;                文件错误抛出 ycPathLib::IOError，解码失败抛出 ycJson::DecodeError
     unless(fboundp('ycJson:::Decode)
         _error("readJson" "ycJson is not loaded - load it first")
     )
@@ -53,7 +54,8 @@ self->readYaml = lambda((\@rest l_args "g")  ; -> any | list
     ;   l_args  (list) - 原样透传给 ycYaml::Decode 的实参（?format、?maxDepth 等；可全部省略）
     ;
     ; **返回**
-    ;   (any|list) - ycYaml::Decode 的返回值（yaml-stream 为 list）；ycYaml 未加载、文件错误、解码失败均以 error() 中断
+    ;   (any|list) - ycYaml::Decode 的返回值（yaml-stream 为 list）；ycYaml 未加载抛出 ycException::DependencyError，
+    ;                文件错误抛出 ycPathLib::IOError，解码失败抛出 ycYaml::DecodeError
     unless(fboundp('ycYaml:::Decode)
         _error("readYaml" "ycYaml is not loaded - load it first")
     )
@@ -67,7 +69,8 @@ self->readCsv = lambda((\@rest l_args "g")  ; -> Table
     ;   l_args  (list) - 原样透传给 ycCsv::Decode 的实参（?format、?header、?delimiter 等；可全部省略）
     ;
     ; **返回**
-    ;   (Table) - ycCsv::Table；ycCsv 未加载、文件错误、解码失败均以 error() 中断
+    ;   (Table) - ycCsv::Table；ycCsv 未加载抛出 ycException::DependencyError，
+    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycCsv::DecodeError
     unless(fboundp('ycCsv:::Decode)
         _error("readCsv" "ycCsv is not loaded - load it first")
     )
@@ -81,7 +84,8 @@ self->readToml = lambda((\@rest l_args "g")  ; -> table
     ;   l_args  (list) - 原样透传给 ycToml::Decode 的实参（?maxDepth 等；可全部省略）
     ;
     ; **返回**
-    ;   (table) - ycToml::Decode 的根 table；ycToml 未加载、文件错误、解码失败均以 error() 中断
+    ;   (table) - ycToml::Decode 的根 table；ycToml 未加载抛出 ycException::DependencyError，
+    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycToml::DecodeError
     unless(fboundp('ycToml:::Decode)
         _error("readToml" "ycToml is not loaded - load it first")
     )
@@ -95,7 +99,8 @@ self->readIni = lambda((\@rest l_args "g")  ; -> table
     ;   l_args  (list) - 原样透传给 ycIni::Decode 的实参（?delimiter、?duplicates 等；可全部省略）
     ;
     ; **返回**
-    ;   (table) - ycIni::Decode 的根 table；ycIni 未加载、文件错误、解码失败均以 error() 中断
+    ;   (table) - ycIni::Decode 的根 table；ycIni 未加载抛出 ycException::DependencyError，
+    ;             文件错误抛出 ycPathLib::IOError，解码失败抛出 ycIni::DecodeError
     unless(fboundp('ycIni:::Decode)
         _error("readIni" "ycIni is not loaded - load it first")
     )

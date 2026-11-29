@@ -123,7 +123,7 @@ procedure(_CheckResultParts(l_columns l_rows n_changes "lln")  ; -> t
     ;   n_changes  (int) - 影响行数
     ;
     ; **返回**
-    ;   (t) - 合法；否则 error() 中断
+    ;   (t) - 合法；类型非法抛出 ycException::ArgumentError，changes 为负抛出 ycException::RangeError
     when(l_columns
         unless(listp(l_columns)
             _ArgFail("ycSQLite::Result: columns must be a list or nil, got %A"
@@ -165,7 +165,7 @@ procedure(Result(\@key (columns nil) (rows nil) (changes 0) (lastInsertRowid nil
     ;   ?lastInsertRowid  (int|str|nil) - 最近插入 rowid
     ;
     ; **返回**
-    ;   (Result) - 新结果集；类型非法时 error() 中断
+    ;   (Result) - 新结果集；类型非法抛出 ycException::ArgumentError，changes 为负抛出 ycException::RangeError
     _CheckResultParts(columns rows changes)
     makeInstance('Result ?_data makeInstance('_ResultData
         ?columns if(columns copy(columns) nil)

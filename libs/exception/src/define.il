@@ -28,7 +28,7 @@ defmacro(ycExceptionDef (s_name s_parent \@key (source '_Unset))
     ;   ?source   (str|nil) - 生成构造器的默认来源；省略时取类名基础名
     ;
     ; **返回**
-    ;   (progn) - 展开为类定义与构造器定义；参数非法时以 error() 中断
+    ;   (progn) - 展开为类定义与构造器定义；参数非法时抛出 ycException::ArgumentError
     let((src formals parentClass errorClass nativeClass controlClass)
         unless(symbolp(s_name) && s_name != nil && s_name != t
             _Fail("ycExceptionDef: class name must be a non-nil symbol other than t")

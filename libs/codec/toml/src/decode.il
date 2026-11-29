@@ -274,7 +274,7 @@ procedure(Decode(t_str \@key (maxDepth nil) "tg")  ; -> table
     ;   ?maxDepth (int) - 最大嵌套深度；默认 800
     ;
     ; **返回**
-    ;   (table) - 文档根表；语法或语义错误抛出 ycToml::DecodeError，参数错误以 error() 中断
+    ;   (table) - 文档根表；语法或语义错误抛出 ycToml::DecodeError，参数错误抛出 ycException::ArgumentError 或 ycException::RangeError
     unless(stringp(t_str)
         ycException:::ArgumentError("ycToml::Decode: expects a string")->raise(?context nil)
     )

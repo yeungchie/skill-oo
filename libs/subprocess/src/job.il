@@ -50,7 +50,7 @@ procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; 
     ;   l_args    (list)    - 命令的其余部分；非字符串同样按 %A 转换
     ;
     ; **返回**
-    ;   (t|nil) - 正常结束（退出码 0）返回 t；退出码非零返回 nil；超时 error
+    ;   (t|nil) - 正常结束（退出码 0）返回 t；退出码非零返回 nil；超时抛出 ycSubProcess::TimeoutError
     let((job wait_interval code)
         unless(timeout == nil || (fixp(timeout) && timeout > 0)
             ycException:::RangeError("ycSubProcess::Run: ?timeout must be a positive integer, got %A"
@@ -100,7 +100,8 @@ procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gg
     ;   l_args    (list)    - 命令的其余部分；非字符串同样按 %A 转换
     ;
     ; **返回**
-    ;   (returncode:int, stdout:str, stderr:str) - 固定三元列表：退出码、标准输出、标准错误；超时 error
+    ;   (returncode:int, stdout:str, stderr:str) - 固定三元列表：退出码、标准输出、标准错误；
+    ;                                             超时抛出 ycSubProcess::TimeoutError
     let((job wait_interval code)
         unless(timeout == nil || (fixp(timeout) && timeout > 0)
             ycException:::RangeError("ycSubProcess::RunWithRead: ?timeout must be a positive integer, got %A"
@@ -385,7 +386,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             )
         )
         procedure(_checkStarted(t_method "t")
-            ; 前置校验：任务未启动（ipcId 为 nil）时以 _error 中断。
+            ; 前置校验：任务未启动（ipcId 为 nil）时抛出 ycException::StateError。
             ;
             ; **参数**
             ;   t_method  (str) - 归属的方法名，并入错误消息
@@ -508,7 +509,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ; 原始块回调先于行回调触发；进程结束时先补发残行，再触发 callback->post。
             ; 所有回调抛出的错误只打印、不打断任务。
             ; callback 不是 _AsyncJobCallbackData 实例时，全部回调跳过。
-            ; 已启动（ipcId 非 nil）时 error() 中断。
+            ; 已启动（ipcId 非 nil）时抛出 ycException::StateError。
             ;
             ; **返回**
             ;   (AsyncJob) - self
@@ -565,8 +566,8 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
         )
         self->await = lambda((\@key check "g")  ; -> str
             ; 未启动则先启动，随后等待进程结束；?check 非 nil 且返回码非零时
-            ; 打印 stderr 全量并以 error() 中断；任务处于 'stopped 时无法等到
-            ; 结束，会以 error() 中断。
+            ; 打印 stderr 全量并抛出 ycSubProcess::ProcessError；任务处于 'stopped
+            ; 时无法等到结束，会抛出 ycException::StateError。
             ;
             ; **参数**
             ;   ?check  (t|nil) - 返回码非零时是否报错；默认 nil
@@ -645,7 +646,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
             ;   l_args          (list) - 变参：格式串实参
             ;
             ; **返回**
-            ;   (AsyncJob) - self；写入失败（进程已退出）时 error() 中断
+            ;   (AsyncJob) - self；写入失败（进程已退出）时抛出 ycException::StateError
             _checkStarted("send")
             ipcWriteProcess(data->ipcId
                 strcat(apply('lsprintf t_formatString l_args) end)

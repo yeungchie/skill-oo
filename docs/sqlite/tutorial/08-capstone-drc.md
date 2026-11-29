@@ -93,7 +93,7 @@ car(db->query("select count(*) from runs where label = '2026-11-12-bad';")->rows
 ; => 0
 ```
 
-真实脚本里，错误可能来自文件不存在、格式不对、外键不匹配或你自己的校验。只要在 `transaction` 回调里 `error()`，这一段都会撤销。
+真实脚本里，错误可能来自文件不存在、格式不对、外键不匹配或你自己的校验。只要在 `transaction` 回调里抛出异常（如 `ycException::ValueError("...")->raise()`），这一段都会撤销。
 
 ## 8.4 看板一：按规则统计
 

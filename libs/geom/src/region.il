@@ -431,7 +431,8 @@ procedure(Region(l_polygons \@key (normalize t) (grid nil) (eps nil) "lggg")  ; 
     ;   ?eps        (num|nil)           - 容差；默认 nil（1e-9）
     ;
     ; **返回**
-    ;   (Region) - 新区域；非法参数 error
+    ;   (Region) - 新区域；非法参数抛出 ycException::ArgumentError、ycException::RangeError
+    ;              或 ycException::ValueError
     let((polys grid2 eps2)
         _Flag(normalize "normalize")
         grid2 = _Grid(grid)

@@ -120,14 +120,14 @@ procedure(_MkDateTime(n_time n_nanos "xx")  ; -> DateTime
 
 
 procedure(_AddSec(n_sec n_delta "xx")  ; -> int
-    ; 32 位秒值相加：先用浮点判断范围，越界时 error() 中断。
+    ; 32 位秒值相加：先用浮点判断范围，越界时抛出 ycException::RangeError。
     ;
     ; **参数**
     ;   n_sec    (int) - 当前 Unix 秒
     ;   n_delta  (int) - 秒增量
     ;
     ; **返回**
-    ;   (int) - 相加结果；结果超出 32 位秒值范围时 error() 中断
+    ;   (int) - 相加结果；结果超出 32 位秒值范围时抛出 ycException::RangeError
     when(2147483647 < n_sec * 1.0 + n_delta || n_sec * 1.0 + n_delta < (-2147483647 - 1)
         ycException:::RangeError("ycDateTime::DateTime->add: the resulting time is out of the representable range")->raise(?context nil)
     )
@@ -143,7 +143,8 @@ procedure(DateTime(n_time \@optional n_nanos(0) "nx")  ; -> DateTime
     ;   n_nanos  (int) - 秒内的小数部分（0～999999999，默认 0；仅整数时间可用）
     ;
     ; **返回**
-    ;   (DateTime) - 该时刻的驻留实例；时间或纳秒越界、纳秒与浮点时间同用时 error() 中断
+    ;   (DateTime) - 该时刻的驻留实例；时间或纳秒越界抛出 ycException::RangeError，
+    ;                纳秒与浮点时间同用或时间类型非法抛出 ycException::ArgumentError
     let((sec ns frac)
         if(fixp(n_time)
         then
@@ -186,7 +187,7 @@ procedure(Current()  ; -> DateTime
     ; 返回当前时刻的 DateTime（秒级，纳秒为 0）。
     ;
     ; **返回**
-    ;   (DateTime) - 由 getCurrentTime() 换算的当前时刻；读取失败时 error() 中断
+    ;   (DateTime) - 由 getCurrentTime() 换算的当前时刻；读取失败时抛出 ycException::IOError
     let((now)
         now = stringToTime(getCurrentTime())
         unless(fixp(now) && 0 <= now
@@ -228,7 +229,7 @@ procedure(_tm(self t_method "gt")  ; -> tm
     ;   t_method  (str) - 调用方方法名（拼入错误上下文）
     ;
     ; **返回**
-    ;   (tm) - 本地时间结构；转换失败时 _err() 中断
+    ;   (tm) - 本地时间结构；转换失败时抛出 ycException::RangeError
     let((tm)
         tm = timeToTm(self->_data->time)
         unless(tm
@@ -269,7 +270,7 @@ self->format = lambda((\@optional t_pattern("%F %T") "t")  ; -> str
     ;   t_pattern  (str) - 模板；默认 "%F %T"（等值于 "%Y-%m-%d %H:%M:%S"，令牌见 README）
     ;
     ; **返回**
-    ;   (str) - 格式化结果；未知令牌或末尾悬空 % 时 error() 中断
+    ;   (str) - 格式化结果；未知令牌或末尾悬空 % 时抛出 ycException::ParseError
     _FormatTime(self->_data->time self->_data->nanos t_pattern "ycDateTime::DateTime->format")
 )
 
@@ -374,7 +375,7 @@ self->add = lambda((\@key (seconds 0) (minutes 0) (hours 0) (days 0) (millis 0) 
     ;
     ; **返回**
     ;   (DateTime) - 新时刻；增量全为 0 且驻留命中时即 self 本身；
-    ;                增量或结果超出 32 位秒值范围时 _err() 中断
+    ;                增量或结果超出 32 位秒值范围时抛出 ycException::RangeError
     let((dsec sec ns)
         ; 整秒增量用浮点求和（double 对整数精确），避免 32 位乘积溢出，也允许抵消组合
         dsec = seconds + minutes * 60.0 + hours * 3600.0 + days * 86400.0
@@ -410,7 +411,7 @@ self->diff = lambda((g_other "g")  ; -> float
     ;   g_other  (DateTime|int) - 另一个时刻，或整数 Unix 秒
     ;
     ; **返回**
-    ;   (float) - self 减 g_other 的秒数（self 更晚为正）；参数不可识别时 _err() 中断
+    ;   (float) - self 减 g_other 的秒数（self 更晚为正）；参数不可识别时抛出 ycException::ArgumentError
     let((other sec ns)
         other = _DateTimeParts(g_other)
         unless(other
@@ -434,7 +435,7 @@ self->compare = lambda((g_other "g")  ; -> int
     ;   g_other  (DateTime|int) - 另一个时刻，或整数 Unix 秒
     ;
     ; **返回**
-    ;   (int) - self 早于为 -1、相同为 0、晚于为 1；参数不可识别时 _err() 中断
+    ;   (int) - self 早于为 -1、相同为 0、晚于为 1；参数不可识别时抛出 ycException::ArgumentError
     let((other o_sec o_ns)
         other = _DateTimeParts(g_other)
         unless(other

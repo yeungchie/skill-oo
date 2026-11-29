@@ -275,7 +275,7 @@ procedure(Encode(g_val \@key (format "json") (indent nil) (sortKeys nil) (strict
     ;   ?maxDepth     (int) - 最大嵌套深度；默认 800
     ;
     ; **返回**
-    ;   (str) - 文本；无法表示时以 error() 中断
+    ;   (str) - 文本；无法表示抛出 ycJson::EncodeError；选项非法抛出 ycException::ArgumentError 或 ycException::RangeError
     unless(nilAs == "array" || nilAs == "false"
         ycException:::ArgumentError("ycJson::Encode: unknown ?nilAs value %A" nilAs)->raise(?context nil)
     )

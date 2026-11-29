@@ -99,7 +99,7 @@ defmacro(ycTry (\@rest l_args)
     ;   l_args  (list) - 本体形式，后接可选的 ?except / ?finally 段
     ;
     ; **返回**
-    ;   (any) - 展开为 ycException::_Try(...)；参数或分段非法时以 error() 中断
+    ;   (any) - 展开为 ycException::_Try(...)；参数或分段非法时抛出 ycException::ArgumentError
     let((stage bodyForms exceptForms finallyForms exceptVar sawExcept sawFinally
             bodyList exceptList finallyList exceptLambda finallyLambda tmp)
         stage = 'body

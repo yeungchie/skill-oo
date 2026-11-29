@@ -75,7 +75,8 @@ procedure(_ParseVersion(t_text t_context "tt")  ; -> list
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (list[str list[int]]) - 原始版本串与前三个数值分量；格式非法时 error() 中断
+    ;   (list[str list[int]]) - 原始版本串与前三个数值分量；
+    ;                           格式非法时抛出 ycException::DependencyError 或 ycException::InternalError
     let((line text parts)
         unless(stringp(t_text)
             _DependencyFail("%s: version output must be a string, got %A"
@@ -106,7 +107,7 @@ procedure(_CheckCommandList(l_cmd "l")  ; -> list[str]
     ;   l_cmd  (list[str]) - 命令及参数列表
     ;
     ; **返回**
-    ;   (list[str]) - 原列表；类型非法时 error() 中断
+    ;   (list[str]) - 原列表；类型非法时抛出 ycException::ArgumentError
     unless(l_cmd && listp(l_cmd)
         _ArgFail("ycSQLite::Client: command must be a non-empty list of strings")
     )
@@ -157,7 +158,7 @@ procedure(_RunCommand(l_cmd g_timeout "lg")  ; -> list
     ;   g_timeout  (int|nil) - 等待秒数；nil 使用 5 秒
     ;
     ; **返回**
-    ;   (list(int str str)) - 退出码、stdout、stderr；超时/无退出码时 error() 中断
+    ;   (list(int str str)) - 退出码、stdout、stderr；超时或无退出码时抛出 ycSQLite::Error
     let((job limit n)
         job = apply('ycSubProcess::CreateJob car(l_cmd) cdr(l_cmd))->start()
         limit = if(g_timeout g_timeout 5)
@@ -228,7 +229,8 @@ procedure(_ValidateClient(g_data "g")  ; -> t
     ;   g_data  (_ClientData) - 客户端数据桶
     ;
     ; **返回**
-    ;   (t) - 验证通过；失败时 error() 中断
+    ;   (t) - 验证通过；失败时抛出 ycSQLite::Error，版本解析失败抛出
+    ;         ycException::DependencyError 或 ycException::InternalError
     let((res versionLine parsed testOut sessionCmd)
         g_data->validated = nil
         g_data->valid = nil
@@ -499,7 +501,8 @@ procedure(Configure(\@key (client nil) (command nil) (executable nil) (unsetEnv 
     ;   ?timeout    (int|nil) - 默认等待秒数
     ;
     ; **返回**
-    ;   (Client) - 已验证的客户端；失败时 error() 中断
+    ;   (Client) - 已验证的客户端；失败时抛出 ycSQLite::Error、ycException::ArgumentError
+    ;              或 ycException::RangeError
     _DefaultClient = if(client
     then
         client

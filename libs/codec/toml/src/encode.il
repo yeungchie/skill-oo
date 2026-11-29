@@ -159,7 +159,7 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
     ;   g_opt    (table) - 编码选项表
     ;
     ; **返回**
-    ;   (str) - TOML 值文本；不可表示时以 error() 中断
+    ;   (str) - TOML 值文本；不可表示抛出 ycToml::EncodeError
     when(n_depth > g_opt["maxDepth"]
         EncodeError("ycToml::Encode: nesting too deep (limit %d)"
             g_opt["maxDepth"])->raise(?context nil)
@@ -397,7 +397,7 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (finalNewline t) (maxDe
     ;   ?maxDepth     (int) - 最大嵌套深度；默认 800
     ;
     ; **返回**
-    ;   (str) - TOML 文本；不可表示时以 error() 中断
+    ;   (str) - TOML 文本；不可表示抛出 ycToml::EncodeError；参数错误抛出 ycException::ArgumentError 或 ycException::RangeError
     when(maxDepth == nil
         maxDepth = _MaxEncodeDepth
     )

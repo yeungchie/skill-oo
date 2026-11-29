@@ -244,11 +244,11 @@ holeRing->perimeter(?includeSeams t)   ; => 62.0
 | Kahan 与 Neumaier 的误差界证明 | 超出教程范围 | 数值分析资料 |
 | 更高阶补偿求和 | 日常几何不需要 | 数值分析资料 |
 | 大坐标输入误差的建模 | 第 6.3 节已给结论 | [第 1 章](01-tolerance-and-grid.md) |
-| 零面积与退化多边形 | 库会以 `error()` 中断 | [API 手册](../README.md#ycgeompolygon-function-class) |
+| 零面积与退化多边形 | 库会抛出 `ycException::ValueError` | [API 手册](../README.md#ycgeompolygon-function-class) |
 
 ## 6.8 边界与常见误解
 
-- **零面积。** 质心公式要除以面积；退化多边形没有质心，库会以 `error()` 中断。
+- **零面积。** 质心公式要除以面积；退化多边形没有质心，库会抛出 `ycException::ValueError`。
 - **补偿求和不是万能药。** 它只处理求和误差；输入表示误差、乘积本身的大数抵消要靠平移解决。
 - **参考点怎么选。** 取第一个顶点最简单；取包围盒中心有时更稳。两者都不改变结果，只影响误差。
 - **比较面积也要带容差。** 两个形状面积「相等」通常意味着相对误差足够小，不是逐位相等。

@@ -88,7 +88,7 @@ procedure(_CheckStringPort(g_obj t_method g_need "gtg")  ; -> t
     ;   g_need    (str|nil) - "r" 读、"w" 写；nil 只检查关闭
     ;
     ; **返回**
-    ;   (t) - 通过校验；否则 error() 中断
+    ;   (t) - 通过校验；已关闭或方向不符时抛出 ycException::StateError
     when(g_obj->_data->port->isClosed()
         _PortError(g_obj t_method "port is closed")
     )
@@ -113,7 +113,7 @@ procedure(_MakeStringInputPort(t_text "t")  ; -> Port
     ;   t_text  (str) - 输入字符串
     ;
     ; **返回**
-    ;   (Port) - 只读 Port；无法创建时 error() 中断
+    ;   (Port) - 只读 Port；无法创建时抛出 ycIO::Error
     let((port2)
         port2 = instring(t_text)
         unless(port2
@@ -132,7 +132,7 @@ procedure(_MakeStringOutputPort()  ; -> Port
     ; 创建内部只写 Port。
     ;
     ; **返回**
-    ;   (Port) - 只写 Port；无法创建时 error() 中断
+    ;   (Port) - 只写 Port；无法创建时抛出 ycIO::Error
     let((port2)
         port2 = outstring()
         unless(port2
@@ -158,7 +158,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; 读取一行；保留行尾换行，EOF 返回 nil。
         ;
         ; **返回**
-        ;   (str|nil) - 一行文本；非读端口或已关闭时 error() 中断
+        ;   (str|nil) - 一行文本；非读端口或已关闭时抛出 ycException::StateError
         _CheckStringPort(self "readLine" "r")
         self->_data->port->readLine()
     )
@@ -167,7 +167,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; 读取到 EOF；保留换行，空串返回空串。
         ;
         ; **返回**
-        ;   (str) - 剩余内容；非读端口或已关闭时 error() 中断
+        ;   (str) - 剩余内容；非读端口或已关闭时抛出 ycException::StateError
         _CheckStringPort(self "readAll" "r")
         self->_data->port->readAll()
     )
@@ -180,7 +180,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ;   l_vars    (list[symbol]) - 接收值的变量名
         ;
         ; **返回**
-        ;   (int|nil) - 成功读取的项数；EOF 返回 nil；非读端口时 error() 中断
+        ;   (int|nil) - 成功读取的项数；EOF 返回 nil；非读端口或已关闭时抛出 ycException::StateError
         _CheckStringPort(self "fscanf" "r")
         _Fscanf(self self->_data->port->port() t_format l_vars)
     )
@@ -192,7 +192,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ;   t_text  (str) - 写入内容
         ;
         ; **返回**
-        ;   (StringPort) - self；非写端口或已关闭时 error() 中断
+        ;   (StringPort) - self；非写端口或已关闭时抛出 ycException::StateError
         _CheckStringPort(self "write" "w")
         self->_data->port->write(t_text)
         self
@@ -202,7 +202,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; 刷新写缓冲；读端口上无操作。
         ;
         ; **返回**
-        ;   (StringPort) - self；已关闭时 error() 中断
+        ;   (StringPort) - self；已关闭时抛出 ycException::StateError
         _CheckStringPort(self "flush" nil)
         self->_data->port->flush()
         self
@@ -217,7 +217,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ;
         ; **返回**
         ;   (t|nil) - 成功为 t；目标小于 0 或超出已写内容时为 nil；
-        ;   已关闭或 ?whence 非法时 error() 中断
+        ;   已关闭抛出 ycException::StateError，?whence 非法抛出 ycException::ArgumentError
         _CheckStringPort(self "seek" nil)
         unless(whence == 0 || whence == 1 || whence == 2
             _PortError(self "seek" "?whence must be 0, 1 or 2" ?errorClass 'ycException::ArgumentError)
@@ -283,7 +283,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; 返回当前字节偏移。
         ;
         ; **返回**
-        ;   (int) - 当前偏移；已关闭时 error() 中断
+        ;   (int) - 当前偏移；已关闭时抛出 ycException::StateError
         _CheckStringPort(self "tell" nil)
         let((pos)
             pos = _Tell(self self->_data->port->port())
@@ -298,7 +298,7 @@ procedure(_InstallStringPort(self "g")  ; -> t
         ; 返回写入的文本；关闭后返回关闭时捕获的内容。
         ;
         ; **返回**
-        ;   (str) - 写入内容；非写端口时 error() 中断
+        ;   (str) - 写入内容；非写端口或已关闭时抛出 ycException::StateError
         unless(self->_data->mode == "w"
             _PortError(self "text" "text() is only available on a string writer" ?errorClass 'ycException::NotSupportedError)
         )
@@ -350,7 +350,7 @@ procedure(FromString(t_text "t")  ; -> StringPort
     ;   t_text  (str) - 输入字符串
     ;
     ; **返回**
-    ;   (StringPort) - 只读字符串端口；无法创建时 error() 中断
+    ;   (StringPort) - 只读字符串端口；无法创建时抛出 ycIO::Error
     let((port2)
         port2 = _MakeStringInputPort(t_text)
         makeInstance('StringPort ?_data makeInstance('_StringPortData
@@ -367,7 +367,7 @@ procedure(ToString()  ; -> StringPort
     ; 创建只写字符串端口。
     ;
     ; **返回**
-    ;   (StringPort) - 只写字符串端口；无法创建时 error() 中断
+    ;   (StringPort) - 只写字符串端口；无法创建时抛出 ycIO::Error
     let((port2)
         port2 = _MakeStringOutputPort()
         makeInstance('StringPort ?_data makeInstance('_StringPortData

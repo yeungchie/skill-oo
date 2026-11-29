@@ -126,7 +126,7 @@ defmethod(initializeInstance (self(Elapsed))
             _end_ts
         )
         self->getSeconds = lambda(()  ; -> int
-            ; 返回开始到结束的流逝秒数；起止未齐时 error() 中断（首次计算后缓存）。
+            ; 返回开始到结束的流逝秒数；起止未齐时抛出 ycException::StateError（首次计算后缓存）。
             ;
             ; **返回**
             ;   (int) - compareTime(_end_ts _start_ts)

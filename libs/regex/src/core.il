@@ -152,7 +152,8 @@ procedure(_FlagsFromValue(g_flags t_ctx "gt")  ; -> str
     ;
     ; **返回**
     ;   (str) - 无修饰返回 ""；否则按 i m s x 固定序去重拼成 "(?imsx)" 式串；
-    ;           遇 'g' 走 error() 提示全局匹配已是默认；非符号/字符串或未知字母走 error() 中断
+    ;           遇 'g' 抛出 ycException::NotSupportedError 提示全局匹配已是默认；
+    ;           非符号/字符串或未知字母抛出 ycException::ArgumentError
     let((item letters c in i len)
         cond(
             (g_flags == nil
@@ -291,7 +292,7 @@ procedure(_ExecOptsBits(g_opts t_ctx "gt")  ; -> int
 )
 
 procedure(_CompileChecked(t_str t_ctx n_opts "ttx")  ; -> compiled
-    ; 编译模式串；原生诊断照常打印，失败统一转成带上下文的 error()。
+    ; 编译模式串；原生诊断照常打印，失败统一转成带上下文的 ycException::ParseError。
     ;
     ; **参数**
     ;   t_str  (str) - 待编译的正则串
@@ -318,7 +319,8 @@ procedure(_MkPattern(g_pat t_flags t_ctx n_opts "gttx")  ; -> Pattern
     ;   n_opts   (int) - 编译选项位值（0 表示无额外选项）
     ;
     ; **返回**
-    ;   (Pattern) - 非串模式或编译失败时 error() 中断，否则返回新实例
+    ;   (Pattern) - 非串模式抛出 ycException::ArgumentError，编译失败抛出 ycException::ParseError，
+    ;               否则返回新实例
     let((faithful span full g)
         unless(stringp(g_pat)
             ycException:::ArgumentError("%A: pattern must be a string, got %A"
@@ -338,8 +340,9 @@ procedure(_AsPat(g_pat t_flags t_ctx n_opts "gttx")  ; -> Pattern
     ; 双表皮入口：模式串现编译，已编译 Pattern 直接复用。
     ;
     ; **参数**
-    ;   g_pat    (any) - 模式串或 Pattern，其他类型 error() 中断
-    ;   t_flags  (str) - 内联 flags 串；g_pat 为 Pattern 时必须为 ""（带 flags 时 error() 中断）
+    ;   g_pat    (any) - 模式串或 Pattern，其他类型抛出 ycException::ArgumentError
+    ;   t_flags  (str) - 内联 flags 串；g_pat 为 Pattern 时必须为 ""
+    ;                    （带 flags 时抛出 ycException::ArgumentError）
     ;   t_ctx    (str) - 出错上下文名（拼入错误消息）
     ;
     ; **返回**
@@ -378,7 +381,8 @@ procedure(Compile(g_pat \@key flags compileOpts "ggg")  ; -> Pattern
     ;   ?compileOpts (sym|list|nil) - 编译选项符号或列表，默认 nil
     ;
     ; **返回**
-    ;   (Pattern) - 编译失败、非法 pattern、类型非法，或 Pattern 与 flags/compileOpts 同用时 error() 中断
+    ;   (Pattern) - 编译失败抛出 ycException::ParseError；非法 pattern、类型非法，
+    ;               或 Pattern 与 flags/compileOpts 同用时抛出 ycException::ArgumentError
     _AsPat(g_pat _FlagsFromValue(flags "ycRegEx::Compile") "ycRegEx::Compile"
         _CompileOptsBits(compileOpts "ycRegEx::Compile"))
 )

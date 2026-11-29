@@ -37,7 +37,7 @@ procedure(_CheckHex(t_hex "t")  ; -> str
     ;   t_hex  (str) - 十六进制文本
     ;
     ; **返回**
-    ;   (str) - 原串；奇数长度或含非十六进制字符时 error() 中断
+    ;   (str) - 原串；奇数长度或含非十六进制字符时抛出 ycException::ArgumentError
     unless(stringp(t_hex)
         _ArgFail("ycSQLite::Blob: ?hex must be a string, got %A" t_hex)
     )
@@ -98,7 +98,7 @@ procedure(Blob(t_hex "t")  ; -> Blob
     ;   t_hex  (str) - 十六进制文本，长度必须为偶数
     ;
     ; **返回**
-    ;   (Blob) - 新的 BLOB 对象；格式非法时 error() 中断
+    ;   (Blob) - 新的 BLOB 对象；格式非法时抛出 ycException::ArgumentError
     makeInstance('Blob ?_data makeInstance('_BlobData ?hex _CheckHex(t_hex)))
 )
 

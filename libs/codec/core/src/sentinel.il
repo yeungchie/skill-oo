@@ -57,7 +57,7 @@ defmethod(initializeInstance (self(Type) \@rest _args)
     ;   _args  (list) - 变参：附加初始化参数，本实现忽略
     ;
     ; **返回**
-    ;   (t) - 安装 toSkill 后返回 t；非规范名或重复构造以 error() 中断
+    ;   (t) - 安装 toSkill 后返回 t；非规范名或重复构造抛出 ycException::ArgumentError
     let((name)
         name = when(self->_data self->_data->name)
         _TypeClaim(name)
@@ -92,7 +92,7 @@ procedure(_TypeClaim(t_name "t")  ; -> t
     ;   t_name  (str) - 类型名
     ;
     ; **返回**
-    ;   (t) - 允许构造；非规范名或已有实例时以 error() 中断
+    ;   (t) - 允许构造；非规范名或已有实例时抛出 ycException::ArgumentError
     let((canon)
         canon = when(stringp(t_name) _TypeCanon(t_name))
         unless(canon && _TypeCache[canon] == nil

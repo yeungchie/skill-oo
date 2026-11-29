@@ -275,7 +275,7 @@ procedure(Path(\@rest g_args "g")  ; -> Path
     ; 构造路径对象：零参得 "."，多段按 / 连接，绝对段丢弃此前拼接。
     ;
     ; **参数**
-    ;   g_args  (list) - 变参：每段为 string 或 Path（取 str() 再解析），其他类型 error() 中断；
+    ;   g_args  (list) - 变参：每段为 string 或 Path（取 str() 再解析），其他类型抛出 ycException::ArgumentError；
     ;                    零段等价 Path("")
     ;
     ; **返回**
@@ -310,7 +310,7 @@ procedure(Home()  ; -> Path
     ; 返回 HOME 环境变量对应的 Path。
     ;
     ; **返回**
-    ;   (Path) - $HOME 路径；HOME 未设置或为空串时 error() 中断
+    ;   (Path) - $HOME 路径；HOME 未设置或为空串时抛出 ycException::StateError
     let((t_home)
         t_home = getShellEnvVar("HOME")
         when(t_home == nil || t_home == ""
@@ -326,7 +326,7 @@ procedure(CurrentFile()  ; -> Path
     ;
     ; **返回**
     ;   (Path) - 文件加载期间顶层调用返回该文件的 Path；CIW 直接调用、
-    ;            加载完成后调用或取不到有效文件时 error() 中断
+    ;            加载完成后调用或取不到有效文件时抛出 ycException::StateError
     let((l_res t_file)
         l_res = errset(get_filename(piport) nil)
         t_file = when(l_res && car(l_res) && stringp(car(l_res)) && car(l_res) != ""

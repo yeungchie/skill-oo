@@ -118,7 +118,7 @@ procedure(_CheckFlag(g_value t_name t_ctx "gtt")  ; -> t | nil
     ;   t_ctx    (str) - 错误上下文
     ;
     ; **返回**
-    ;   (t|nil) - 原值；非 t/nil 时 error
+    ;   (t|nil) - 原值；非 t/nil 时抛出 ycException::ArgumentError
     unless(g_value == t || g_value == nil
         ycException:::ArgumentError("%s: ?%s must be t or nil, got %A"
             t_ctx t_name g_value)->raise(?context nil)
@@ -285,7 +285,7 @@ self->log = lambda((s_level t_fmt \@rest l_args "stg")  ; -> self
     ;   l_args   (list) - 格式参数
     ;
     ; **返回**
-    ;   (Logger) - self；未知级别 error
+    ;   (Logger) - self；未知级别抛出 ycException::ArgumentError
     _emit("log" s_level t_fmt l_args)
 )
 
@@ -304,7 +304,7 @@ self->setLevel = lambda((s_level "s")  ; -> self
     ;   s_level  (sym) - 新级别
     ;
     ; **返回**
-    ;   (Logger) - self；未知级别 error
+    ;   (Logger) - self；未知级别抛出 ycException::ArgumentError
     unless(_LevelParts(s_level)
         ycException:::ArgumentError("%A->setLevel: unknown level %A, expected debug, info, warn or error"
             className(self) s_level)->raise(?context nil)
@@ -358,7 +358,8 @@ procedure(Logger(t_name \@key (level 'info) (file nil) (console t) (append t) (f
     ;   ?timeFormat (str|nil) - 时间戳模板；默认 "[%F %T]"，nil 关闭
     ;
     ; **返回**
-    ;   (Logger) - 新日志器；参数非法或文件打不开时 error
+    ;   (Logger) - 新日志器；参数非法抛出 ycException::ArgumentError，ycDateTime 未加载抛出
+    ;              ycException::DependencyError，文件打不开抛出 ycLog::IOError
     let((port)
         unless(_LevelParts(level)
             ycException:::ArgumentError("ycLog::Logger: unknown level %A, expected debug, info, warn or error"

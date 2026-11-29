@@ -9,7 +9,7 @@ procedure(_HexValue(t_ch t_context "tt")  ; -> int
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (int) - 数值；非法字符时 error() 中断
+    ;   (int) - 数值；非法字符时抛出 ycException::ArgumentError
     let((code)
         code = charToInt(getchar(t_ch 1))
         cond(
@@ -32,7 +32,7 @@ procedure(_HexDecode(t_hex t_context "tt")  ; -> str
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (str) - 字节串；长度非法时 error() 中断
+    ;   (str) - 字节串；长度非法时抛出 ycException::ArgumentError
     let((len res hi lo)
         unless(stringp(t_hex)
             _ArgFail("%s: hex text must be a string, got %A" t_context t_hex)
@@ -145,7 +145,7 @@ procedure(_SqlLiteral(g_value "g")  ; -> str
     ;   g_value  (any) - nil、整数、浮点、字符串或 Blob
     ;
     ; **返回**
-    ;   (str) - SQL 字面量；不支持的类型 error() 中断
+    ;   (str) - SQL 字面量；不支持的类型抛出 ycException::ArgumentError
     cond(
         (g_value == nil "NULL")
         (fixp(g_value) sprintf(nil "%d" g_value))
@@ -172,7 +172,7 @@ procedure(_BindSql(t_sql l_params "tl")  ; -> str
     ;   l_params  (list) - 参数值；nil 等价于空列表
     ;
     ; **返回**
-    ;   (str) - 替换后的 SQL；参数数量/类型或引号状态非法时 error() 中断
+    ;   (str) - 替换后的 SQL；参数数量/类型或引号状态非法时抛出 ycException::ArgumentError
     unless(stringp(t_sql)
         _ArgFail("ycSQLite::Database: SQL must be a string, got %A" t_sql)
     )
@@ -349,7 +349,7 @@ procedure(_SqlScan(t_sql t_context "tt")  ; -> list[str|nil int t|nil]
     ; **返回**
     ;   (list[str|nil int t|nil]) - 首条非空语句的首关键字（小写）、
     ;   语句数与「是否存在语句边界的行首点命令」标志；
-    ;   引号或注释未闭合时 error() 中断
+    ;   引号或注释未闭合时抛出 ycException::ArgumentError
     unless(stringp(t_sql)
         _ArgFail("%s: SQL must be a string, got %A" t_context t_sql)
     )
@@ -480,7 +480,7 @@ procedure(_CheckNoDotCommands(t_sql t_context "tt")  ; -> t
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (t) - 无点命令；否则 error() 中断
+    ;   (t) - 无点命令；否则抛出 ycException::ArgumentError
     when(caddr(_SqlScan(t_sql t_context))
         _ArgFail("%s: dot commands are not allowed in SQL" t_context)
     )
@@ -495,7 +495,7 @@ procedure(_CheckQuery(t_sql "t")  ; -> t
     ;   t_sql  (str) - SQL 文本
     ;
     ; **返回**
-    ;   (t) - 合法；否则 error() 中断
+    ;   (t) - 合法；否则抛出 ycException::ArgumentError
     let((scan keyword count)
         unless(stringp(t_sql)
             _ArgFail("ycSQLite::Database->query: SQL must be a string, got %A"
@@ -580,7 +580,7 @@ procedure(_ParseHeader(t_text t_context "tt")  ; -> list[str]
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (list[str]) - 列名；空表头或类型非法时 error() 中断
+    ;   (list[str]) - 列名；空表头抛出 ycException::InternalError，类型非法抛出 ycException::ArgumentError
     let((rows header)
         rows = ycCsv:::Decode(t_text ?header nil)->rows()
         unless(rows
@@ -605,7 +605,7 @@ procedure(_ParseTableInfo(t_text t_context "tt")  ; -> list[str]
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (list[str]) - 列名；空输出或格式非法时 error() 中断
+    ;   (list[str]) - 列名；空输出或格式非法时抛出 ycException::InternalError
     let((rows names)
         rows = ycCsv:::Decode(t_text ?header nil)->rows()
         unless(rows

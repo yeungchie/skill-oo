@@ -35,7 +35,7 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
     ; 安装 Stream 全部方法：push/last/read/readLine/peekLine/peek/text/size/lines/isEmpty。
     ; 内部状态是一个 ycQueue::FIFO 实例和队首剩余串 front，只在闭包里出现；
     ; owner 是可选的任务对象，用于读取时等待子进程输出。
-    ; ycQueue 未加载时以 error() 中断。
+    ; ycQueue 未加载时抛出 ycException::DependencyError。
     ;
     ; **参数**
     ;   ?owner  (AsyncJob|nil) - 关联任务；手工创建时为 nil
@@ -57,7 +57,7 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
             ;   g_timeout  (num|nil) - 等待秒数；nil 表示不限时
             ;
             ; **返回**
-            ;   (t) - 合法时返回 t；负数中断
+            ;   (t) - 合法时返回 t；负数抛出 ycException::ArgumentError
             unless(g_timeout == nil || (numberp(g_timeout) && g_timeout >= 0)
                 ycException:::ArgumentError("%A->%s: ?timeout must be nil or a non-negative number, got %A"
                     className(self) t_method g_timeout)->raise(?context nil)
@@ -90,7 +90,7 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
             t
         )
         procedure(_canWait(t_method "t")  ; -> t | nil
-            ; 判断当前是否还能等待更多输出；Stopped 时中断。
+            ; 判断当前是否还能等待更多输出；Stopped 时抛出 ycException::StateError。
             ;
             ; **参数**
             ;   t_method  (str) - 调用方方法名

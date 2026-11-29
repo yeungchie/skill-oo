@@ -7,7 +7,7 @@ procedure(_Eps(g_eps "g")  ; -> float
     ;   g_eps  (num|nil) - 容差；nil 用默认值
     ;
     ; **返回**
-    ;   (float) - 正 flonum；非法值 error
+    ;   (float) - 正 flonum；非法值抛出 ycException::RangeError
     cond(
         (g_eps == nil 1e-9)
         (numberp(g_eps) && g_eps > 0.0 float(g_eps))
@@ -30,7 +30,7 @@ procedure(_Grid(g_grid "g")  ; -> float | nil
     ;   g_grid  (num|nil) - 网格间距；nil 表示不吸附
     ;
     ; **返回**
-    ;   (float|nil) - 正 flonum 或 nil；非法值 error
+    ;   (float|nil) - 正 flonum 或 nil；非法值抛出 ycException::RangeError
     cond(
         (g_grid == nil nil)
         (numberp(g_grid) && g_grid > 0.0 float(g_grid))
@@ -223,7 +223,7 @@ procedure(_AsPoint(g_x t_ctx "gt")  ; -> Point
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (Point) - 归一化后的点；无法识别时 error
+    ;   (Point) - 归一化后的点；无法识别时抛出 ycException::ArgumentError
     cond(
         (_PointP(g_x) g_x)
         (_PairP(g_x) _PointAt(car(g_x) cadr(g_x)))
@@ -241,7 +241,7 @@ procedure(_AsPointList(l_data t_ctx "lt")  ; -> list[Point]
     ;   t_ctx   (str)  - 错误上下文
     ;
     ; **返回**
-    ;   (list[Point]) - 归一化点列；格式不合法时 error
+    ;   (list[Point]) - 归一化点列；格式不合法时抛出 ycException::ArgumentError
     let((res2 rest)
         when(l_data
             unless(listp(l_data)
@@ -287,7 +287,7 @@ procedure(_TwoPoints(l_data t_ctx "lt")  ; -> list[Point]
     ;   t_ctx   (str)  - 错误上下文
     ;
     ; **返回**
-    ;   (list[Point]) - 两个点；格式不合法时 error
+    ;   (list[Point]) - 两个点；格式不合法时抛出 ycException::ArgumentError
     let((pts2)
         pts2 = errset(_AsPointList(l_data t_ctx) nil)
         cond(
@@ -310,7 +310,7 @@ procedure(_AsPolygonList(l_data t_ctx "lt")  ; -> list[Polygon]
     ;   t_ctx   (str)  - 错误上下文
     ;
     ; **返回**
-    ;   (list[Polygon]) - 归一化多边形列表；格式不合法时 error
+    ;   (list[Polygon]) - 归一化多边形列表；格式不合法时抛出 ycException::ArgumentError
     let((res2 pts2 nested poly2)
         when(l_data
             unless(listp(l_data)
@@ -386,7 +386,7 @@ procedure(_AsSegment(g_x t_ctx "gt")  ; -> Segment
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (Segment) - 原对象或新线段；非法时 error
+    ;   (Segment) - 原对象或新线段；非法时抛出 ycException::ArgumentError
     cond(
         (_SegmentP(g_x) g_x)
         (listp(g_x) Segment(g_x))
@@ -402,7 +402,7 @@ procedure(_AsLine(g_x t_ctx "gt")  ; -> Line
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (Line) - 原对象或新直线；非法时 error
+    ;   (Line) - 原对象或新直线；非法时抛出 ycException::ArgumentError
     cond(
         (_LineP(g_x) g_x)
         (listp(g_x) Line(g_x))
@@ -419,7 +419,7 @@ procedure(_AsLineOrSegment(g_x g_as t_ctx "ggt")  ; -> Line | Segment
     ;   t_ctx  (str)     - 错误上下文
     ;
     ; **返回**
-    ;   (Line|Segment) - 归一化对象；数组歧义或类型非法时 error
+    ;   (Line|Segment) - 归一化对象；数组歧义或类型非法时抛出 ycException::ArgumentError
     let((asText)
         when(g_as
             unless(symbolp(g_as)
@@ -491,7 +491,7 @@ procedure(_AsPolygon(g_x t_ctx "gt")  ; -> Polygon
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (Polygon) - 原对象或由点列构造的新对象；非法时 error
+    ;   (Polygon) - 原对象或由点列构造的新对象；非法时抛出 ycException::ArgumentError
     cond(
         (_PolygonP(g_x) g_x)
         (listp(g_x) Polygon(g_x))
@@ -510,7 +510,7 @@ procedure(_AsPolygons(g_x t_ctx "gt")  ; -> list[Polygon]
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (list[Polygon]) - 多边形列表；空集 nil；非法时 error
+    ;   (list[Polygon]) - 多边形列表；空集 nil；非法时抛出 ycException::ArgumentError
     let((pts res poly)
         cond(
             (_RegionP(g_x) g_x->polygons())
@@ -563,7 +563,7 @@ procedure(_AsRegion(g_x t_ctx "gt")  ; -> Region
     ;   t_ctx  (str) - 错误上下文
     ;
     ; **返回**
-    ;   (Region) - 原 Region，或由二维图形/点列构造的 Region；非法时 error
+    ;   (Region) - 原 Region，或由二维图形/点列构造的 Region；非法时抛出 ycException::ArgumentError
     if(_RegionP(g_x)
     then
         g_x
@@ -661,7 +661,7 @@ procedure(ConvertToGeomObject(g_value \@key (as nil) "gg")  ; -> any
     ;   ?as      (sym|nil) - 目标类型；nil 表示自动推断
     ;
     ; **返回**
-    ;   (any) - Point/Segment/Line/Rect/Polygon/Region；无法确定时 error
+    ;   (any) - Point/Segment/Line/Rect/Polygon/Region；无法确定时抛出 ycException::ArgumentError
     _ConvertToGeomObject(g_value "ycGeom::ConvertToGeomObject" as)
 )
 
@@ -672,7 +672,7 @@ procedure(_BoundaryMode(g_boundary "g")  ; -> str
     ;   g_boundary  (str) - "inside" 或 "outside"
     ;
     ; **返回**
-    ;   (str) - 规范值；非法值 error
+    ;   (str) - 规范值；非法值抛出 ycException::ArgumentError
     unless(stringp(g_boundary) && (g_boundary == "inside" || g_boundary == "outside")
         _ArgFail("ycGeom: ?boundary must be \"inside\" or \"outside\", got %A" g_boundary)
     )
@@ -687,7 +687,7 @@ procedure(_Flag(g_value t_name "gt")  ; -> t | nil
     ;   t_name   (str) - 选项名
     ;
     ; **返回**
-    ;   (t|nil) - 原值；非 t/nil 时 error
+    ;   (t|nil) - 原值；非 t/nil 时抛出 ycException::ArgumentError
     unless(g_value == t || g_value == nil
         _ArgFail("ycGeom: ?%s must be t or nil, got %A" t_name g_value)
     )
@@ -1153,7 +1153,7 @@ procedure(_Rings(l_pts "l")  ; -> list[list[Point]]
     ;   l_pts  (list[Point]) - 闭合点列
     ;
     ; **返回**
-    ;   (list[list[Point]]) - 环列表；无法闭合时 error
+    ;   (list[list[Point]]) - 环列表；无法闭合时抛出 ycException::ArgumentError
     let((len a b seams adj order res2 start cur next ring nei nk first rest idx)
         len = length(l_pts)
         seams = _SeamKeys(l_pts)

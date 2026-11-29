@@ -130,7 +130,7 @@ procedure(_InstallRoute(self "g")  ; -> t
         ; 把闭合折线转为多边形。
         ;
         ; **返回**
-        ;   (Polygon) - 仅闭合折线；开放或非法自交 error
+        ;   (Polygon) - 仅闭合折线；开放或非法自交抛出 ycException::ValueError
         unless(self->_data->closed
             _ValueFail("ycGeom::Route->toPolygon: open route cannot become a Polygon")
         )
@@ -193,7 +193,8 @@ procedure(Route(l_points \@key (eps nil) "lg")  ; -> Route
     ;   ?eps      (num|nil)     - 容差；默认 nil（1e-9）
     ;
     ; **返回**
-    ;   (Route) - 新折线；点数不足、重复点或格式非法 error
+    ;   (Route) - 新折线；点数不足或重复点抛出 ycException::ValueError，
+    ;             格式非法抛出 ycException::ArgumentError
     let((pts len eps2 isClosed i prev cur acc)
         pts = _AsPointList(l_points "ycGeom::Route")
         len = length(pts)

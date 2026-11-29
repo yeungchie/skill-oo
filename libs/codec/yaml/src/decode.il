@@ -603,7 +603,7 @@ procedure(Decode(t_str \@key (format "yaml") (maxDepth nil) "ttg")  ; -> any | l
     ;   ?maxDepth (int) - 最大嵌套深度；默认 800
     ;
     ; **返回**
-    ;   (any|list) - 单文档值或文档列表；解码错误抛出 ycYaml::DecodeError，参数错误以 error() 中断
+    ;   (any|list) - 单文档值或文档列表；解码错误抛出 ycYaml::DecodeError，参数错误抛出 ycException::ArgumentError 或 ycException::RangeError
     let((docs)
         unless(stringp(t_str)
             ycException:::ArgumentError("ycYaml::Decode: expects a string")->raise(?context nil)

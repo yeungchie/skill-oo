@@ -57,7 +57,7 @@ procedure(Require(@rest l_names "t")  ; -> t
     ;   l_names  (list[str]) - 命名空间名列表（@rest 收集，可多个；零参即空列表）
     ;
     ; **返回**
-    ;   (t) - 全部已存在或已建立；名单外名字 error
+    ;   (t) - 全部已存在或已建立；名单外名字触发原生错误（引导层，此时 ycException 尚未可用）
     foreach(name l_names
         when(findNamespace(name) == nil
             unless(member(name _ValidNames)

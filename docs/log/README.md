@@ -190,7 +190,7 @@ lg->error(t_fmt [ l_args ... ])
 => ycLog::Logger
 ```
 
-写 `ERROR` 级记录，语义同 `debug`。这是日志级别，不会中断执行；需要中断时使用 `error()`。
+写 `ERROR` 级记录，语义同 `debug`。这是日志级别，不会中断执行；需要中断时抛出 `ycException` 子类，例如 `ycException::ValueError("...")->raise()`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |

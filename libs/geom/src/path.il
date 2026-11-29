@@ -250,7 +250,7 @@ procedure(_InstallPath(self "g")  ; -> t
         ;   ?eps    (num|nil) - 容差；默认 nil（1e-9）
         ;
         ; **返回**
-        ;   (list[list[float]]) - 闭合时首尾重复；无法单 path 表示 error
+        ;   (list[list[float]]) - 闭合时首尾重复；无法单 path 表示抛出 ycException::ValueError
         let((pts src res len eps2 tol closed i j a b c d
                 cross dot l1 l2 idx p edge2)
             unless(fixp(edge) && edge >= 1
@@ -385,7 +385,7 @@ procedure(Path(g_data \@key width (eps nil) "ggg")  ; -> Path
     ;   ?eps    (num|nil)    - 点列容差；默认 nil（1e-9）
     ;
     ; **返回**
-    ;   (Path) - 新描边对象；参数非法 error
+    ;   (Path) - 新描边对象；参数非法抛出 ycException::ArgumentError 或 ycException::RangeError
     let((route2 width2)
         when(listp(g_data) && length(g_data) == 2 && numberp(cadr(g_data))
             when(width != nil

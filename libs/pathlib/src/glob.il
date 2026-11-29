@@ -184,7 +184,7 @@ self->iterdir = lambda(()  ; -> list[Path] | nil
     ; 列出直接子项的 Path 列表（不含 "."/".."）。
     ;
     ; **返回**
-    ;   (list[Path]|nil) - 空目录返回 nil；非目录走 _error() 中断；含点开头名与子目录，顺序未定义
+    ;   (list[Path]|nil) - 空目录返回 nil；非目录抛出 ycPathLib::IOError；含点开头名与子目录，顺序未定义
     let((str)
         str = self->str()
         unless(self->isDir()
@@ -203,7 +203,8 @@ self->glob = lambda((t_pattern "t")  ; -> list[Path] | nil
     ;   t_pattern  (str) - 相对 pattern（"*" "?" 与字符类，段不跨部件；点开头名不特殊）
     ;
     ; **返回**
-    ;   (list[Path]|nil) - 去重后的匹配列表（顺序未定义）；起点非目录或无匹配返回 nil；绝对 pattern 或无有效段 pattern error() 中断
+    ;   (list[Path]|nil) - 去重后的匹配列表（顺序未定义）；起点非目录或无匹配返回 nil；
+    ;                      绝对 pattern 或无有效段 pattern 抛出 ycException::ArgumentError
     _GlobPattern(self t_pattern "glob")
 )
 
@@ -214,7 +215,7 @@ self->rglob = lambda((t_pattern "t")  ; -> list[Path] | nil
     ;   t_pattern  (str) - 相对 pattern，可为空（空时等价 glob("**/")）
     ;
     ; **返回**
-    ;   (list[Path]|nil) - 同 glob；绝对 pattern 在拼接 "**/" 之前检查并 error() 中断
+    ;   (list[Path]|nil) - 同 glob；绝对 pattern 在拼接 "**/" 之前检查并抛出 ycException::ArgumentError
     when(pcreMatchp("^/" t_pattern)
         _error("rglob" "non-relative patterns are unsupported" ?errorClass 'ycException::ArgumentError)
     )

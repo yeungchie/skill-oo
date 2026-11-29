@@ -118,7 +118,7 @@ self->size = lambda(()  ; -> int
     ; 返回路径字节数，跟随符号链接取目标值。
     ;
     ; **返回**
-    ;   (int) - 文件字节数；目录返回目录自身字节数；目标不存在（含 broken symlink）走 _error() 中断
+    ;   (int) - 文件字节数；目录返回目录自身字节数；目标不存在（含 broken symlink）抛出 ycPathLib::IOError
     let((str)
         str = self->str()
         unless(self->exists()
@@ -132,7 +132,7 @@ self->mtime = lambda(()  ; -> int
     ; 返回最后修改时间（整数秒时间戳），跟随符号链接取目标值。
     ;
     ; **返回**
-    ;   (int) - 整数秒 mtime；目标不存在（含 broken symlink）或取值为 nil 走 _error() 中断
+    ;   (int) - 整数秒 mtime；目标不存在（含 broken symlink）或取值为 nil 抛出 ycPathLib::IOError
     let((str time)
         str = self->str()
         unless(self->exists()
@@ -148,14 +148,14 @@ self->mtime = lambda(()  ; -> int
 
 self->mkdir = lambda((\@key parents existOk "gg")  ; -> t
     ; 创建目录（仿 pathlib.Path.mkdir）：自身已是目录、已是非目录条目、
-    ; 父目录缺失（parents 为 nil 时）、或底层 createDir 失败时均 error() 中断。
+    ; 父目录缺失（parents 为 nil 时）、或底层 createDir 失败时均抛出 ycPathLib::IOError。
     ;
     ; **参数**
     ;   ?parents  (t|nil) - 逐级创建缺失的父目录（默认 nil）
     ;   ?existOk  (t|nil) - 目录已存在时不报错（默认 nil）
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；失败走 _error() 中断（existOk 仅豁免「已存在且是目录」）
+    ;   (t) - 成功返回 t；失败抛出 ycPathLib::IOError（existOk 仅豁免「已存在且是目录」）
     let((str)
         str = self->str()
         when(self->isDir()
@@ -186,7 +186,7 @@ self->rmdir = lambda(()  ; -> t
     ; 删除空目录（不递归）。
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标不存在或不是目录、目录非空、删除后仍存在，均走 _error() 中断
+    ;   (t) - 成功返回 t；目标不存在或不是目录、目录非空、删除后仍存在，均抛出 ycPathLib::IOError
     let((str)
         str = self->str()
         unless(self->isDir()
@@ -210,7 +210,7 @@ self->unlink = lambda((\@key missingOk "g")  ; -> t
     ;   ?missingOk  (t|nil) - 目标不存在时不报错（默认 nil）
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标是真实目录或删除后仍存在走 _error() 中断；缺失时仅 missingOk 静默放行
+    ;   (t) - 成功返回 t；目标是真实目录或删除后仍存在抛出 ycPathLib::IOError；缺失时仅 missingOk 静默放行
     let((str)
         str = self->str()
         when(self->isDir() && !self->isSymlink()
@@ -237,7 +237,7 @@ self->rename = lambda((g_target "g")  ; -> Path
     ;
     ; **返回**
     ;   (Path) - 目标路径对应的 Path；g_target 非 string/Path、源不存在、目标是已存在目录、
-    ;            或移动后源仍存在或目标缺失，均走 _error() 中断
+    ;            或移动后源仍存在或目标缺失，均抛出 ycPathLib::IOError
     let((p_o p_src p_dst src dst)
         p_o = _AsPath(g_target)
         unless(p_o
@@ -268,7 +268,7 @@ self->touch = lambda(()  ; -> t
     ; 文件不存在则创建；已存在则更新修改时间、不截断内容。
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标是目录、touch 命令失败或文件未生成，走 _error() 中断
+    ;   (t) - 成功返回 t；目标是目录、touch 命令失败或文件未生成，抛出 ycPathLib::IOError
     let((p_target str rc)
         p_target = self->expandUser()
         str = p_target->str()
@@ -290,7 +290,8 @@ self->open = lambda((\@key mode("r") "t")  ; -> Port
     ;   ?mode  (str) - 打开模式："r" 读取、"w" 截断写入、"a" 追加写入（默认 "r"）
     ;
     ; **返回**
-    ;   (Port) - 端口包装；非法模式、"r" 下目标为目录或文件缺失、打开失败，均走 _error() 中断
+    ;   (Port) - 端口包装；非法模式抛出 ycException::ArgumentError，ycIO 未加载抛出 ycException::DependencyError，
+    ;             "r" 下目标为目录或文件缺失、打开失败抛出 ycPathLib::IOError
     let((str res)
         str = self->str()
         unless(mode == "r" || mode == "w" || mode == "a"
@@ -319,7 +320,7 @@ self->readText = lambda(()  ; -> str
     ; 读取整个文件为字符串（保留换行）。
     ;
     ; **返回**
-    ;   (str) - 文件全文；目标为目录、文件缺失、打开或读取失败，走 _error() 中断
+    ;   (str) - 文件全文；目标为目录、文件缺失、打开或读取失败，抛出 ycPathLib::IOError
     let((str port line res ok)
         str = self->str()
         when(self->isDir()
@@ -353,8 +354,8 @@ self->writeText = lambda((t_text "t")  ; -> t
     ;   t_text  (str) - 写入内容
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标为目录、父目录缺失、打开或写入失败走 _error() 中断；
-    ;         刷盘失败由 close 以原生错误中断（消息带系统原因，如 No space left on device）
+    ;   (t) - 成功返回 t；目标为目录、父目录缺失、打开或写入失败抛出 ycPathLib::IOError；
+    ;         刷盘失败由 close 触发原生错误（消息带系统原因，如 No space left on device）
     let((str port ok)
         str = self->str()
         when(self->isDir()

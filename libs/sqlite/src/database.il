@@ -96,7 +96,7 @@ procedure(_CheckDatabase(g_obj g_data t_method "ggt")  ; -> t
     ;   t_method  (str) - 方法名
     ;
     ; **返回**
-    ;   (t) - 打开时返回 t；已关闭时 error() 中断
+    ;   (t) - 打开时返回 t；已关闭时抛出 ycException::StateError
     when(g_data->closed
         _DbError(g_obj t_method "database is closed: %s" g_data->path
             ?errorClass 'ycException::StateError)
@@ -176,7 +176,8 @@ procedure(_SessionSend(g_obj g_data t_text t_method "ggtt")  ; -> str
     ;   t_method  (str) - 方法名
     ;
     ; **返回**
-    ;   (str) - 标记之前的输出；超时、进程退出或 SQL 错误时 error() 中断
+    ;   (str) - 标记之前的输出；超时或进程退出抛出 ycSQLite::SessionError；
+    ;           SQL 错误按消息抛出 ycSQLite::BusyError、ycSQLite::ConstraintError 或 ycSQLite::Error
     let((job marker barrier text pos body errText errMsg limit n)
         _CheckDatabase(g_obj g_data t_method)
         job = g_data->job
@@ -245,7 +246,7 @@ procedure(_StartSession(g_obj g_data "gg")  ; -> t
     ;   g_data  (_DatabaseData) - 数据桶
     ;
     ; **返回**
-    ;   (t) - 启动成功；失败时清理进程并 error() 中断
+    ;   (t) - 启动成功；失败时清理进程并抛出 ycSQLite::SessionError
     ycTry(
         let((cmd job)
             cmd = g_data->client->sessionCommand(g_data->path)
@@ -706,7 +707,8 @@ procedure(Open(t_path \@key (timeout nil) (busyTimeout nil) (foreignKeys 'ycLang
     ;   ?foreignKeys  (t|nil) - 会话启动时的外键开关；省略为 t
     ;
     ; **返回**
-    ;   (Database) - 数据库对象；配置或会话失败时 error() 中断
+    ;   (Database) - 数据库对象；参数非法抛出 ycException::ArgumentError 或 ycException::RangeError，
+    ;                配置或会话失败抛出 ycSQLite::Error 或 ycSQLite::SessionError
     let((client2 limit)
         unless(stringp(t_path) && t_path != ""
             _ArgFail("ycSQLite::Open: path must be a non-empty string")

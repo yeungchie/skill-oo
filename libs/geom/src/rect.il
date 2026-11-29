@@ -67,7 +67,7 @@ procedure(_RectPolygon(g_rect "g")  ; -> Polygon | nil
     ;   g_rect  (Rect) - 源矩形
     ;
     ; **返回**
-    ;   (Polygon|nil) - 逆时针四角 Polygon；退化时 nil；非法对象 error
+    ;   (Polygon|nil) - 逆时针四角 Polygon；退化时 nil；非法对象抛出 ycException::ArgumentError
     unless(_RectP(g_rect)
         _ArgFail("ycGeom: expected a Rect, got %A" g_rect)
     )

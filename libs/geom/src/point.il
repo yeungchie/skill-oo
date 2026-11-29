@@ -146,7 +146,7 @@ procedure(Point(l_data "l")  ; -> Point
     ;   l_data  (list) - (x y) 坐标列表或单元素包装
     ;
     ; **返回**
-    ;   (Point) - 坐标已转浮点的新点；格式不合法 error
+    ;   (Point) - 坐标已转浮点的新点；格式不合法抛出 ycException::ArgumentError
     _AsPoint(l_data "ycGeom::Point")
 )
 
