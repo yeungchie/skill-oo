@@ -457,7 +457,12 @@ procedure(Open(t_path \@key (mode "r") "tt")  ; -> Port
                 ycIO::Error("ycIO::Open: is a directory: %s" t_path)->raise(?context nil)
             )
             unless(isFileName(name)
-                ycException:::PathNotFoundError("ycIO::Open: no such file: %s" t_path)->raise(?context nil)
+                if(isLink(name)
+                then
+                    ycException:::BrokenSymlinkError("ycIO::Open: broken symlink: %s" t_path)->raise(?context nil)
+                else
+                    ycException:::PathNotFoundError("ycIO::Open: no such file: %s" t_path)->raise(?context nil)
+                )
             )
         )
         port2 = if(mode == "r"
