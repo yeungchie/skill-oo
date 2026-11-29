@@ -128,6 +128,16 @@ _AssertErrorMsg(
     "ycTextwrap::Wrap: unknown unit"
     "wrap: unit"
 )
+_AssertErrorClass(
+    lambda(() ycTextwrap::Wrap("a" ?unit "px"))
+    'ycException::NotSupportedError
+    "wrap: unit is NotSupportedError"
+)
+_AssertErrorClass(
+    lambda(() ycTextwrap::Wrap("a" ?ambiguous 3))
+    'ycException::ArgumentError
+    "wrap: ambiguous is ArgumentError"
+)
 _AssertErrorMsg(
     lambda(() ycTextwrap::Wrap("a" ?ambiguous 3))
     "ycTextwrap::Wrap: ambiguous must be"

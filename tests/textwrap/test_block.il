@@ -58,6 +58,11 @@ _AssertErrorMsg(
     "ycTextwrap::Shorten: width must be"
     "shorten: zero width"
 )
+_AssertErrorClass(
+    lambda(() ycTextwrap::Shorten("a" 0))
+    'ycException::RangeError
+    "shorten: zero width is RangeError"
+)
 _AssertErrorMsg(
     lambda(() ycTextwrap::Shorten("a" 2 ?placeholder 5))
     "argument for keyword ?placeholder should be a string"

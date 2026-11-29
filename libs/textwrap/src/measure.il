@@ -31,10 +31,10 @@ procedure(_CheckUnit(t_ctx t_unit n_amb "ttx")  ; -> nil
     ; **返回**
     ;   (nil) - 合法时无返回值；非法时报错
     unless(t_unit == "display" || t_unit == "char"
-        error("%s: unknown unit %A" t_ctx t_unit)
+        ycException:::NotSupportedError("%s: unknown unit %A" t_ctx t_unit)->raise(?context nil)
     )
     when(t_unit == "display" && !(n_amb == 1 || n_amb == 2)
-        error("%s: ambiguous must be 1 or 2" t_ctx)
+        ycException:::ArgumentError("%s: ambiguous must be 1 or 2" t_ctx)->raise(?context nil)
     )
 )
 

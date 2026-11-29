@@ -89,7 +89,7 @@ procedure(Dedent(t_text "t")  ; -> str
     ; **返回**
     ;   (str) - 去除公共缩进后的文本；空白行归一为空串
     unless(stringp(t_text)
-        error("ycTextwrap::Dedent: text must be a string (%A)" t_text)
+        ycException:::ArgumentError("ycTextwrap::Dedent: text must be a string (%A)" t_text)->raise(?context nil)
     )
     let((lines common have out)
         lines = _SplitAll(_NormalizeNewlines(t_text))
@@ -135,10 +135,10 @@ procedure(Indent(t_text \@key (prefix "  ") "tt")  ; -> str
     ; **返回**
     ;   (str) - 加前缀后的文本；空白行原样保留
     unless(stringp(t_text)
-        error("ycTextwrap::Indent: text must be a string (%A)" t_text)
+        ycException:::ArgumentError("ycTextwrap::Indent: text must be a string (%A)" t_text)->raise(?context nil)
     )
     unless(stringp(prefix)
-        error("ycTextwrap::Indent: prefix must be a string (%A)" prefix)
+        ycException:::ArgumentError("ycTextwrap::Indent: prefix must be a string (%A)" prefix)->raise(?context nil)
     )
     let((lines out)
         lines = _SplitAll(_NormalizeNewlines(t_text))
@@ -165,13 +165,13 @@ procedure(Shorten(t_text n_width \@key (placeholder "...") (unit "display") (amb
     ; **返回**
     ;   (str) - 折叠空白后的截断文本；未超宽时不加占位符
     unless(stringp(t_text)
-        error("ycTextwrap::Shorten: text must be a string (%A)" t_text)
+        ycException:::ArgumentError("ycTextwrap::Shorten: text must be a string (%A)" t_text)->raise(?context nil)
     )
     unless(fixp(n_width) && n_width >= 1
-        error("ycTextwrap::Shorten: width must be a positive integer (%A)" n_width)
+        ycException:::RangeError("ycTextwrap::Shorten: width must be a positive integer (%A)" n_width)->raise(?context nil)
     )
     unless(stringp(placeholder)
-        error("ycTextwrap::Shorten: placeholder must be a string (%A)" placeholder)
+        ycException:::ArgumentError("ycTextwrap::Shorten: placeholder must be a string (%A)" placeholder)->raise(?context nil)
     )
     _CheckUnit("ycTextwrap::Shorten" unit ambiguous)
     let((cps)

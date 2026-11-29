@@ -67,7 +67,7 @@ ycTextwrap::Wrap(
 
 按目标宽度把文本折成行列表。物理换行（`\n`、`\r\n`、`\r`）是硬边界，每个逻辑行独立折行；行内空白连续段折叠为单空格并去两端。首行内容加 `?initialIndent`，其余内容行加 `?subsequentIndent`；显式空行输出为 `""`，不加缩进。
 
-超宽词在 `?breakLongWords` 非 nil 时按码点边界硬切，不拆多字节字符；`?breakOnHyphens` 非 nil 时优先在可用宽度内最后一个连字符后断开。`?maxLines` 非 nil 且输出超限时只保留前 N 行，末行按占位符宽度截断并追加 `?placeholder`；占位符本身宽于行宽时按宽度截断。空文本或仅空白的单行输入返回 `nil`；宽度、行数、占位符等选项非法时以 `error()` 中断。
+超宽词在 `?breakLongWords` 非 nil 时按码点边界硬切，不拆多字节字符；`?breakOnHyphens` 非 nil 时优先在可用宽度内最后一个连字符后断开。`?maxLines` 非 nil 且输出超限时只保留前 N 行，末行按占位符宽度截断并追加 `?placeholder`；占位符本身宽于行宽时按宽度截断。空文本或仅空白的单行输入返回 `nil`；宽度与行数越界抛出 `ycException::RangeError`，其余选项类型非法抛出 `ycException::ArgumentError`。
 
 **参数**
 
@@ -98,7 +98,7 @@ ycTextwrap::Wrap(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?unit` 值以 `error()` 中断；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
+其他 `?unit` 值抛出 `ycException::NotSupportedError`；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
 
 **返回值**
 
@@ -116,7 +116,7 @@ ycTextwrap::Wrap("abcdefgh" ?width 4 ?breakLongWords nil) ; => ("abcdefgh")
 ycTextwrap::Wrap("one two three four" ?width 7 ?maxLines 2 ?placeholder "…")
 ; => ("one two" "three…")
 ycTextwrap::Wrap("a" ?width 0)
-; => 以 error() 中断（宽度须为正整数）
+; => 抛出 ycException::RangeError（宽度须为正整数）
 ```
 
 ### ycTextwrap::Fill <sub>`function`</sub>
@@ -172,7 +172,7 @@ ycTextwrap::Fill(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?unit` 值以 `error()` 中断；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
+其他 `?unit` 值抛出 `ycException::NotSupportedError`；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
 
 **返回值**
 
@@ -311,7 +311,7 @@ ycTextwrap::Shorten(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?unit` 值以 `error()` 中断；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
+其他 `?unit` 值抛出 `ycException::NotSupportedError`；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略。
 
 **返回值**
 
@@ -326,7 +326,7 @@ ycTextwrap::Shorten("abcdefghij" 5)    ; => "ab..."
 ycTextwrap::Shorten("中文测试" 4)       ; => "..."
 ycTextwrap::Shorten("abcdefgh" 5 ?placeholder "…") ; => "abcd…"
 ycTextwrap::Shorten("a" 0)
-; => 以 error() 中断（宽度须为正整数）
+; => 抛出 ycException::RangeError（宽度须为正整数）
 ```
 
 [返回首页](../../README.md)
