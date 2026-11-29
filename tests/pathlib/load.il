@@ -3,6 +3,8 @@
 ; Language : Cadence Skill
 ;--------------------------
 
+loadi("skill-oo/libs/load.il")
+
 let((res path dir)
     res = errset(get_filename(piport) nil)
     path = when(res && car(res) && stringp(car(res)) && car(res) != ""
