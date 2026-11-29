@@ -4,6 +4,8 @@ _Assert(ycJson::Encode(t) == "true"  "encode: t -> true")
 _Assert(ycJson::Encode(ycCodec::False) == "false"  "encode: False -> false")
 _Assert(ycJson::Encode(ycCodec::Null) == "null"  "encode: Null -> null")
 _AssertError(lambda(() ycJson::Encode(ycCodec::Missing))  "encode: Missing errors")
+_AssertErrorClass(lambda(() ycJson::Encode(ycCodec::Missing)) 'ycJson::EncodeError
+    "encode: Missing is EncodeError")
 _AssertError(lambda(() ycJson::Encode('foo))  "encode: plain symbol errors")
 _Assert(ycJson::Encode(nil ?nilAs "false") == "false"  "encode: nilAs false")
 _Assert(ycJson::Encode(nil ?nilAs "array") == "[]"  "encode: nilAs array")

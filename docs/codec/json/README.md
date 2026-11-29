@@ -239,7 +239,21 @@ ycTry(
 ; => 2
 ```
 
-入参不是字符串、`?maxDepth` 非法、未知 `?format` 等调用方式错误仍以原生 `error()` 中断；编码错误保持原生。
+`ycJson::EncodeError`（继承 `ycCodec::EncodeError`）覆盖编码时不可表示的值、非字符串键、重复键与嵌套过深。
+
+```lisp
+ycTry(
+    ycJson::Encode(ycCodec::Missing)
+    ?except(e)
+        ycErrorCase(e
+            (ycJson::EncodeError "unrepresentable")
+            (t "other")
+        )
+)
+; => "unrepresentable"
+```
+
+入参不是字符串、`?maxDepth` 非法、未知 `?format` 等调用方式错误抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
 
 ## 类型映射
 

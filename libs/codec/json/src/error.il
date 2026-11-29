@@ -7,6 +7,12 @@ ycExceptionDef(DecodeError ycCodec:::DecodeError ?source "ycJson::DecodeError")
     ; **返回**
     ;   (DecodeError) - 构造器 ycJson::DecodeError(t_fmt ...) 返回错误对象
 
+ycExceptionDef(EncodeError ycCodec:::EncodeError ?source "ycJson::EncodeError")
+    ; EncodeError：JSON/JSONL 编码失败。
+    ;
+    ; **返回**
+    ;   (EncodeError) - 构造器 ycJson::EncodeError(t_fmt ...) 返回错误对象
+
 
 unuseNamespace("ycJson")
 

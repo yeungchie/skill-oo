@@ -18,14 +18,15 @@ procedure(_KeyStr(g_key g_opt "gg")  ; -> str
     ; **返回**
     ;   (str) - 键的字符串形式；其他键型报错
     when(g_opt["strict"] && !stringp(g_key)
-        error("ycJson::Encode: strict mode requires string keys, got %A" g_key)
+        EncodeError("ycJson::Encode: strict mode requires string keys, got %A" g_key)->raise(?context nil)
     )
     cond(
         (stringp(g_key) g_key)
         (symbolp(g_key) symbolToString(g_key))
         (fixp(g_key) sprintf(nil "%d" g_key))
         (t
-            error("ycJson::Encode: unsupported table key of type %s" symbolToString(type(g_key)))
+            EncodeError("ycJson::Encode: unsupported table key of type %s"
+                symbolToString(type(g_key)))->raise(?context nil)
         )
     )
 )
@@ -108,7 +109,7 @@ procedure(_EncodeNumber(n_num "n")  ; -> str
         sprintf(nil "%d" n_num)
         let((item)
             when(isNaN(n_num) || isInfinity(n_num)
-                error("ycJson::Encode: cannot dump non-finite float")
+                EncodeError("ycJson::Encode: cannot dump non-finite float")->raise(?context nil)
             )
             item = sprintf(nil "%.15g" n_num)
             unless(atof(item) == n_num
@@ -133,7 +134,8 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
     ; **返回**
     ;   (str) - 该值的 JSON 文本
     when(n_depth > g_opt["maxDepth"]
-        error("ycJson::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycJson::Encode: nesting too deep (limit %d)"
+            g_opt["maxDepth"])->raise(?context nil)
     )
     cond(
         (g_val == nil
@@ -143,14 +145,15 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
         (g_val == ycCodec:::False "false")
         (g_val == ycCodec:::Null "null")
         (g_val == ycCodec:::Missing
-            error("ycJson::Encode: cannot dump the Missing marker")
+            EncodeError("ycJson::Encode: cannot dump the Missing marker")->raise(?context nil)
         )
         (stringp(g_val) _EncodeString(g_val))
         (numberp(g_val) _EncodeNumber(g_val))
         (tablep(g_val) _EncodeTable(g_val n_depth g_opt))
         (listp(g_val) _EncodeList(g_val n_depth g_opt))
         (t
-            error("ycJson::Encode: cannot dump value of type %s" symbolToString(type(g_val)))
+            EncodeError("ycJson::Encode: cannot dump value of type %s"
+                symbolToString(type(g_val)))->raise(?context nil)
         )
     )
 )
@@ -220,7 +223,8 @@ procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
             foreach(k keys
                 ks = _KeyStr(k g_opt)
                 when(orig[ks] != ycCodec:::Missing
-                    error("ycJson::Encode: duplicate object key %A after string conversion" ks)
+                    EncodeError("ycJson::Encode: duplicate object key %A after string conversion"
+                        ks)->raise(?context nil)
                 )
                 strs = tconc(strs ks)
                 orig[ks] = k
@@ -273,19 +277,19 @@ procedure(Encode(g_val \@key (format "json") (indent nil) (sortKeys nil) (strict
     ; **返回**
     ;   (str) - 文本；无法表示时以 error() 中断
     unless(nilAs == "array" || nilAs == "false"
-        error("ycJson::Encode: unknown ?nilAs value %A" nilAs)
+        ycException:::ArgumentError("ycJson::Encode: unknown ?nilAs value %A" nilAs)->raise(?context nil)
     )
     when(maxDepth == nil
         maxDepth = _MaxEncodeDepth
     )
     unless(fixp(maxDepth) && maxDepth >= 1
-        error("ycJson::Encode: ?maxDepth must be a positive fixnum")
+        ycException:::RangeError("ycJson::Encode: ?maxDepth must be a positive fixnum")->raise(?context nil)
     )
     let((indent2 opt)
         indent2 = 0
         when(indent
             unless(fixp(indent)
-                error("ycJson::Encode: ?indent must be a fixnum")
+                ycException:::ArgumentError("ycJson::Encode: ?indent must be a fixnum")->raise(?context nil)
             )
             when(indent > 0
                 indent2 = indent
@@ -303,7 +307,7 @@ procedure(Encode(g_val \@key (format "json") (indent nil) (sortKeys nil) (strict
             )
             ("jsonl"
                 unless(listp(g_val)
-                    error("ycJson::Encode: format \"jsonl\" expects a list")
+                    ycException:::ArgumentError("ycJson::Encode: format \"jsonl\" expects a list")->raise(?context nil)
                 )
                 let((p item)
                     ; jsonl 每条记录必须单行，?indent 不参与
@@ -323,7 +327,7 @@ procedure(Encode(g_val \@key (format "json") (indent nil) (sortKeys nil) (strict
                 )
             )
             (t
-                error("ycJson::Encode: unknown format %A" format)
+                ycException:::ArgumentError("ycJson::Encode: unknown format %A" format)->raise(?context nil)
             )
         )
     )

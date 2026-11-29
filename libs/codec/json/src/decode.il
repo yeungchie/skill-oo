@@ -234,20 +234,20 @@ procedure(Decode(t_str \@key (format "json") (maxDepth nil) "ttg")  ; -> any | l
     ; **返回**
     ;   (any|list) - 解码产物；"jsonl" 返回按行序的列表
     unless(stringp(t_str)
-        error("ycJson::Decode: expects a string")
+        ycException:::ArgumentError("ycJson::Decode: expects a string")->raise(?context nil)
     )
     when(maxDepth == nil
         maxDepth = _MaxDecodeDepth
     )
     unless(fixp(maxDepth) && maxDepth >= 1
-        error("ycJson::Decode: ?maxDepth must be a positive fixnum")
+        ycException:::RangeError("ycJson::Decode: ?maxDepth must be a positive fixnum")->raise(?context nil)
     )
     case(format
         ("json" _DecodeText(t_str nil maxDepth))
         ("jsonc" _DecodeText(t_str t maxDepth))
         ("jsonl" _DecodeLines(t_str maxDepth))
         (t
-            error("ycJson::Decode: unknown format %A" format)
+            ycException:::ArgumentError("ycJson::Decode: unknown format %A" format)->raise(?context nil)
         )
     )
 )

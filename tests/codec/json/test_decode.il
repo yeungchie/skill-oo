@@ -147,6 +147,8 @@ _AssertError(lambda(() ycJson::Decode(_NestArrays(801)))  "decode: 801-deep nest
 _AssertErrorMsg(lambda(() ycJson::Decode(_NestArrays(801))) "nesting too deep"  "decode: deep nesting message")
 _Assert(errset(ycJson::Decode(_NestArrays(900) ?maxDepth 1000) nil) != nil  "decode: custom maxDepth allows deeper nesting")
 _AssertError(lambda(() ycJson::Decode("[]" ?maxDepth 0))  "decode: maxDepth zero errors")
+_AssertErrorClass(lambda(() ycJson::Decode("[]" ?maxDepth 0)) 'ycException::RangeError
+    "decode: maxDepth zero is RangeError")
 _AssertError(lambda(() ycJson::Decode("[]" ?maxDepth "x"))  "decode: maxDepth type error")
 
 ; --- 错误位置 ---
@@ -161,6 +163,8 @@ _AssertErrorMsg(lambda(() ycJson::Decode("01")) "column 2"  "decode: leading zer
 
 ; --- 类型校验 ---
 _AssertError(lambda(() ycJson::Decode(5))  "decode: rejects non-string input")
+_AssertErrorClass(lambda(() ycJson::Decode("1" ?format "xml")) 'ycException::ArgumentError
+    "decode: unknown format is ArgumentError")
 _AssertError(lambda(() ycJson::Decode(nil))  "decode: rejects nil input")
 
 _Assert(ycJson::Decode("1 // c" ?format "jsonc") == 1  "decode: jsonc format dispatch")
