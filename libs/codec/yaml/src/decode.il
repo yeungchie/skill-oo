@@ -606,13 +606,13 @@ procedure(Decode(t_str \@key (format "yaml") (maxDepth nil) "ttg")  ; -> any | l
     ;   (any|list) - 单文档值或文档列表；解码错误抛出 ycYaml::DecodeError，参数错误以 error() 中断
     let((docs)
         unless(stringp(t_str)
-            error("ycYaml::Decode: expects a string")
+            ycException:::ArgumentError("ycYaml::Decode: expects a string")->raise(?context nil)
         )
         when(maxDepth == nil
             maxDepth = _MaxDecodeDepth
         )
         unless(fixp(maxDepth) && maxDepth >= 1
-            error("ycYaml::Decode: ?maxDepth must be a positive fixnum")
+            ycException:::RangeError("ycYaml::Decode: ?maxDepth must be a positive fixnum")->raise(?context nil)
         )
         docs = _SplitDocuments(t_str)
         case(format
@@ -626,7 +626,7 @@ procedure(Decode(t_str \@key (format "yaml") (maxDepth nil) "ttg")  ; -> any | l
                 )
             )
             ("yaml-stream" _DecodeStream(docs maxDepth))
-            (t error("ycYaml::Decode: unknown format %A" format))
+            (t ycException:::ArgumentError("ycYaml::Decode: unknown format %A" format)->raise(?context nil))
         )
     )
 )

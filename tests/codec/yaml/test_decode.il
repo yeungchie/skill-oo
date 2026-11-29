@@ -299,6 +299,8 @@ let((v)
 )
 _AssertError(lambda(() ycYaml::Decode(1))  "error: non-string input")
 _AssertError(lambda(() ycYaml::Decode("1" ?format "xml"))  "error: unknown format")
+_AssertErrorClass(lambda(() ycYaml::Decode("1" ?format "xml")) 'ycException::ArgumentError
+    "error: unknown format is ArgumentError")
 _AssertError(lambda(() ycYaml::Decode("1" ?format 1))  "error: format type")
 _AssertError(lambda(() ycYaml::Decode("1" ?maxDepth "x"))  "limit: maxDepth type")
 _AssertError(lambda(() ycYaml::Decode("1" ?maxDepth 1.5))  "limit: maxDepth float")

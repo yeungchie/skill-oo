@@ -142,7 +142,7 @@ procedure(_EncodeKey(g_key g_opt \@key (flow nil) "ggg")  ; -> str
     ;   (str) - 键文本
     let((item)
         when(g_opt["strict"] && !stringp(g_key)
-            error("ycYaml::Encode: strict mode requires string keys, got %A" g_key)
+            EncodeError("ycYaml::Encode: strict mode requires string keys, got %A" g_key)->raise(?context nil)
         )
         item = cond(
             (stringp(g_key) g_key)
@@ -150,7 +150,7 @@ procedure(_EncodeKey(g_key g_opt \@key (flow nil) "ggg")  ; -> str
             (fixp(g_key) sprintf(nil "%d" g_key))
         )
         unless(item
-            error("ycYaml::Encode: unsupported table key of type %s" symbolToString(type(g_key)))
+            EncodeError("ycYaml::Encode: unsupported table key of type %s" symbolToString(type(g_key)))->raise(?context nil)
         )
         cond(
             (fixp(g_key) item)
@@ -205,7 +205,7 @@ procedure(_EncodeScalar(g_val g_opt \@key (flow nil) "ggg")  ; -> str
         (g_val == ycCodec:::False "false")
         (g_val == ycCodec:::Null "null")
         (g_val == ycCodec:::Missing
-            error("ycYaml::Encode: cannot dump the Missing marker")
+            EncodeError("ycYaml::Encode: cannot dump the Missing marker")->raise(?context nil)
         )
         (stringp(g_val)
             if(_PlainSafe(g_val ?flow flow)
@@ -215,7 +215,7 @@ procedure(_EncodeScalar(g_val g_opt \@key (flow nil) "ggg")  ; -> str
         )
         (numberp(g_val) _NumText(g_val))
         (t
-            error("ycYaml::Encode: cannot dump value of type %s" symbolToString(type(g_val)))
+            EncodeError("ycYaml::Encode: cannot dump value of type %s" symbolToString(type(g_val)))->raise(?context nil)
         )
     )
 )
@@ -231,7 +231,7 @@ procedure(_EncodeFlow(g_val n_level g_opt "gxg")  ; -> str
     ; **返回**
     ;   (str) - 流式文本
     when(n_level > g_opt["maxDepth"]
-        error("ycYaml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycYaml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])->raise(?context nil)
     )
     cond(
         (g_val == nil "[]")
@@ -250,7 +250,7 @@ procedure(_EncodeFlow(g_val n_level g_opt "gxg")  ; -> str
                 foreach(k keys
                     ks = _EncodeKey(k g_opt ?flow t)
                     when(orig[ks] != ycCodec:::Missing
-                        error("ycYaml::Encode: duplicate mapping key %A after encoding" ks)
+                        EncodeError("ycYaml::Encode: duplicate mapping key %A after encoding" ks)->raise(?context nil)
                     )
                     orig[ks] = k
                     ksList = tconc(ksList ks)
@@ -295,7 +295,7 @@ procedure(_BlockLines(g_val n_level g_opt "gxg")  ; -> list[str]
     ;   (list[str]) - 行列表
     prog(nil
     when(n_level > g_opt["maxDepth"]
-        error("ycYaml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])
+        EncodeError("ycYaml::Encode: nesting too deep (limit %d)" g_opt["maxDepth"])->raise(?context nil)
     )
     when(g_opt["flow"]
         return(list(_EncodeFlow(g_val n_level g_opt)))
@@ -314,7 +314,7 @@ procedure(_BlockLines(g_val n_level g_opt "gxg")  ; -> list[str]
                 foreach(k g_val
                     ks = _EncodeKey(k g_opt)
                     when(orig[ks] != ycCodec:::Missing
-                        error("ycYaml::Encode: duplicate mapping key %A after encoding" ks)
+                        EncodeError("ycYaml::Encode: duplicate mapping key %A after encoding" ks)->raise(?context nil)
                     )
                     orig[ks] = k
                     keys = tconc(keys ks)
@@ -414,13 +414,13 @@ procedure(Encode(g_val \@key (format "yaml") (indent nil) (sortKeys nil) (strict
             maxDepth = _MaxEncodeDepth
         )
         unless(fixp(maxDepth) && maxDepth >= 1
-            error("ycYaml::Encode: ?maxDepth must be a positive fixnum")
+            ycException:::RangeError("ycYaml::Encode: ?maxDepth must be a positive fixnum")->raise(?context nil)
         )
         when(indent == nil
             indent = 2
         )
         unless(fixp(indent) && indent >= 1
-            error("ycYaml::Encode: ?indent must be a positive fixnum")
+            ycException:::RangeError("ycYaml::Encode: ?indent must be a positive fixnum")->raise(?context nil)
         )
         opt = makeTable("ycYamlOpt")
         opt["indent"] = indent
@@ -442,7 +442,7 @@ procedure(Encode(g_val \@key (format "yaml") (indent nil) (sortKeys nil) (strict
             )
             ("yaml-stream"
                 unless(listp(g_val)
-                    error("ycYaml::Encode: format \"yaml-stream\" expects a list")
+                    ycException:::ArgumentError("ycYaml::Encode: format \"yaml-stream\" expects a list")->raise(?context nil)
                 )
                 docs = nil
                 foreach(item2 g_val
@@ -458,7 +458,7 @@ procedure(Encode(g_val \@key (format "yaml") (indent nil) (sortKeys nil) (strict
                 )
             )
             (t
-                error("ycYaml::Encode: unknown format %A" format)
+                ycException:::ArgumentError("ycYaml::Encode: unknown format %A" format)->raise(?context nil)
             )
         )
     )

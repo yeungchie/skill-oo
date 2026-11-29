@@ -4,6 +4,8 @@ _Assert(ycYaml::Encode(t) == "true\n"  "encode: t")
 _Assert(ycYaml::Encode(ycCodec::True) == "true\n"  "encode: True")
 _Assert(ycYaml::Encode(ycCodec::False) == "false\n"  "encode: False")
 _AssertError(lambda(() ycYaml::Encode(ycCodec::Missing))  "encode: Missing errors")
+_AssertErrorClass(lambda(() ycYaml::Encode(ycCodec::Missing)) 'ycYaml::EncodeError
+    "encode: Missing is EncodeError")
 _Assert(ycYaml::Encode(42) == "42\n"  "encode: fixnum")
 _Assert(ycYaml::Encode(-7) == "-7\n"  "encode: negative fixnum")
 _Assert(ycYaml::Encode(3.14) == "3.14\n"  "encode: float")
@@ -147,6 +149,8 @@ _AssertError(lambda(() ycYaml::Encode(1 ?format "xml"))  "encode: unknown format
 _AssertError(lambda(() ycYaml::Encode(1 ?indent 0))  "encode: indent zero errors")
 _AssertError(lambda(() ycYaml::Encode(1 ?indent "x"))  "encode: indent type error")
 _AssertError(lambda(() ycYaml::Encode(1 ?maxDepth 0))  "encode: maxDepth zero errors")
+_AssertErrorClass(lambda(() ycYaml::Encode(1 ?maxDepth 0)) 'ycException::RangeError
+    "encode: maxDepth zero is RangeError")
 _AssertError(lambda(() ycYaml::Encode(1 ?format 1))  "encode: format type error")
 _AssertError(lambda(() ycYaml::Encode(1 ?indent 2.5))  "encode: indent float error")
 _AssertError(lambda(() ycYaml::Encode(1 ?maxDepth 1.5))  "encode: maxDepth float error")
