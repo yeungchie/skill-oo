@@ -55,7 +55,8 @@ procedure(_Mask(n_bits t_ctx "xt")  ; -> int
     ; **返回**
     ;   (int) - 低位掩码；32 位为 -1
     unless(fixp(n_bits) && 0 <= n_bits && n_bits <= 32
-        error("%s: bits must be an integer in 0..32, got %A" t_ctx n_bits)
+        ycException:::RangeError("%s: bits must be an integer in 0..32, got %A"
+            t_ctx n_bits)->raise(?context nil)
     )
     case(n_bits
         (0 0)
@@ -76,22 +77,25 @@ procedure(Parse(t_text \@key (base nil) (prefix t) (wrap nil) "tggg")  ; -> int
     ;   ?wrap     (t|nil)  - t 时允许 32 位无符号位型（最高位为 1 返回负数）；默认 nil
     ;
     ; **返回**
-    ;   (int) - 解析结果；超出 32 位、非法数字或缺数字时 error
+    ;   (int) - 解析结果；越界、非法数字或缺数字时抛出类型化错误
     let((len i ch neg base2 pf f_acc digit)
         unless(prefix == t || prefix == nil
-            error("ycRadix::Parse: ?prefix must be t or nil, got %A" prefix)
+            ycException:::ArgumentError("ycRadix::Parse: ?prefix must be t or nil, got %A"
+                prefix)->raise(?context nil)
         )
         unless(wrap == t || wrap == nil
-            error("ycRadix::Parse: ?wrap must be t or nil, got %A" wrap)
+            ycException:::ArgumentError("ycRadix::Parse: ?wrap must be t or nil, got %A"
+                wrap)->raise(?context nil)
         )
         unless(base == nil
             unless(fixp(base) && 2 <= base && base <= 36
-                error("ycRadix::Parse: base must be an integer in 2..36, got %A" base)
+                ycException:::RangeError("ycRadix::Parse: base must be an integer in 2..36, got %A"
+                    base)->raise(?context nil)
             )
         )
         len = length(t_text)
         unless(len > 0
-            error("ycRadix::Parse: expected a non-empty string")
+            ycException:::ArgumentError("ycRadix::Parse: expected a non-empty string")->raise(?context nil)
         )
         i = 1
         ch = charToInt(getchar(t_text 1))
@@ -103,9 +107,9 @@ procedure(Parse(t_text \@key (base nil) (prefix t) (wrap nil) "tggg")  ; -> int
             pf = _PrefixBase(t_text i)
             when(pf
                 when(base && base != car(pf)
-                    error("ycRadix::Parse: prefix implies base %d, conflicts with base %d"
+                    ycException:::ArgumentError("ycRadix::Parse: prefix implies base %d, conflicts with base %d"
                         car(pf) base
-                    )
+                    )->raise(?context nil)
                 )
                 base2 = car(pf)
                 i = i + cadr(pf)
@@ -120,19 +124,20 @@ procedure(Parse(t_text \@key (base nil) (prefix t) (wrap nil) "tggg")  ; -> int
             base2 = if(base base 10)
         )
         when(i > len
-            error("ycRadix::Parse: missing digits in %A" t_text)
+            ycException:::ParseError("ycRadix::Parse: missing digits in %A" t_text)->raise(?context nil)
         )
         f_acc = 0.0
         while(i <= len
             digit = _DigitValue(charToInt(getchar(t_text i)))
             when(digit == nil || digit >= base2
-                error("ycRadix::Parse: invalid digit %A for base %d in %A"
+                ycException:::ParseError("ycRadix::Parse: invalid digit %A for base %d in %A"
                     getchar(t_text i) base2 t_text
-                )
+                )->raise(?context nil)
             )
             f_acc = f_acc * base2 + digit
             when(f_acc > 4294967295.0
-                error("ycRadix::Parse: value out of 32-bit range in %A" t_text)
+                ycException:::RangeError("ycRadix::Parse: value out of 32-bit range in %A"
+                    t_text)->raise(?context nil)
             )
             i++
         )
@@ -140,7 +145,8 @@ procedure(Parse(t_text \@key (base nil) (prefix t) (wrap nil) "tggg")  ; -> int
             (neg
                 let((val)
                     when(f_acc > 2147483648.0
-                        error("ycRadix::Parse: value out of 32-bit range in %A" t_text)
+                        ycException:::RangeError("ycRadix::Parse: value out of 32-bit range in %A"
+                            t_text)->raise(?context nil)
                     )
                     val = int(0.0 - f_acc)
                     val
@@ -153,7 +159,7 @@ procedure(Parse(t_text \@key (base nil) (prefix t) (wrap nil) "tggg")  ; -> int
                 int(f_acc - 4294967296.0)
             )
             (t
-                error("ycRadix::Parse: value out of signed 32-bit range; use ?wrap t for bit patterns")
+                ycException:::RangeError("ycRadix::Parse: value out of signed 32-bit range; use ?wrap t for bit patterns")->raise(?context nil)
             )
         )
     )
@@ -176,20 +182,25 @@ procedure(Format(n_value \@key (base 10) (prefix nil) (upper nil) (width nil) (p
     ;   (str) - 格式化文本；负数为符号加绝对值，宽度不含符号与前缀
     let((digits neg mag quot rem out pre need)
         unless(fixp(base) && 2 <= base && base <= 36
-            error("ycRadix::Format: base must be an integer in 2..36, got %A" base)
+            ycException:::RangeError("ycRadix::Format: base must be an integer in 2..36, got %A"
+                base)->raise(?context nil)
         )
         unless(prefix == nil || prefix == t || stringp(prefix)
-            error("ycRadix::Format: ?prefix must be nil, t, or a string, got %A" prefix)
+            ycException:::ArgumentError("ycRadix::Format: ?prefix must be nil, t, or a string, got %A"
+                prefix)->raise(?context nil)
         )
         unless(upper == t || upper == nil
-            error("ycRadix::Format: ?upper must be t or nil, got %A" upper)
+            ycException:::ArgumentError("ycRadix::Format: ?upper must be t or nil, got %A"
+                upper)->raise(?context nil)
         )
         unless(stringp(pad) && length(pad) == 1
-            error("ycRadix::Format: ?pad must be a single-character string, got %A" pad)
+            ycException:::ArgumentError("ycRadix::Format: ?pad must be a single-character string, got %A"
+                pad)->raise(?context nil)
         )
         when(width
             unless(fixp(width) && width >= 0
-                error("ycRadix::Format: ?width must be a non-negative integer, got %A" width)
+                ycException:::RangeError("ycRadix::Format: ?width must be a non-negative integer, got %A"
+                    width)->raise(?context nil)
             )
         )
         digits = if(upper
@@ -219,7 +230,7 @@ procedure(Format(n_value \@key (base 10) (prefix nil) (upper nil) (width nil) (p
                         (base == 2 p = "0b")
                         (base == 8 p = "0o")
                         (base == 16 p = "0x")
-                        (t error("ycRadix::Format: ?prefix t is only supported for base 2, 8, or 16"))
+                        (t ycException:::NotSupportedError("ycRadix::Format: ?prefix t is only supported for base 2, 8, or 16")->raise(?context nil))
                     )
                     when(upper
                         p = upperCase(p)

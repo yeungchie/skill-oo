@@ -57,6 +57,8 @@ _AssertError(lambda(() ycRadix::Format(10 ?pad "00"))  "format error: multi pad"
 _AssertError(lambda(() ycRadix::Format(10 ?pad 0))  "format error: int pad")
 _AssertError(lambda(() ycRadix::Format(10 ?pad nil))  "format error: nil pad")
 _AssertError(lambda(() ycRadix::Format(10 ?prefix t ?base 10))  "format error: prefix base 10")
+_AssertErrorClass(lambda(() ycRadix::Format(10 ?prefix t ?base 10)) 'ycException::NotSupportedError
+    "format error: prefix base 10 is NotSupportedError")
 _AssertError(lambda(() ycRadix::Format(1.5))  "format error: float value")
 _AssertError(lambda(() ycRadix::Format("10"))  "format error: string value")
 _AssertError(lambda(() ycRadix::Format(nil))  "format error: nil value")

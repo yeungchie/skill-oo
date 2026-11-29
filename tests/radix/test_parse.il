@@ -69,6 +69,12 @@ _AssertError(lambda(() ycRadix::Parse("0x"))  "parse error: prefix only")
 _AssertError(lambda(() ycRadix::Parse("0b"))  "parse error: binary prefix only")
 _AssertError(lambda(() ycRadix::Parse("0o"))  "parse error: octal prefix only")
 _AssertError(lambda(() ycRadix::Parse("0b2"))  "parse error: binary digit 2")
+_AssertErrorClass(lambda(() ycRadix::Parse("0b2")) 'ycException::ParseError
+    "parse error: invalid digit is ParseError")
+_AssertErrorClass(lambda(() ycRadix::Parse("1" ?base 1)) 'ycException::RangeError
+    "parse error: base range is RangeError")
+_AssertErrorClass(lambda(() ycRadix::Parse("1" ?prefix 1)) 'ycException::ArgumentError
+    "parse error: prefix type is ArgumentError")
 _AssertError(lambda(() ycRadix::Parse("1g" ?base 16))  "parse error: bad hex digit")
 _AssertError(lambda(() ycRadix::Parse("2" ?base 2))  "parse error: digit outside base")
 _AssertError(lambda(() ycRadix::Parse("08"))  "parse error: leading zero octal digit 8")
