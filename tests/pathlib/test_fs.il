@@ -33,7 +33,7 @@ let((p_f)
     _Assert(p_f->readText() == "Hello ycPathLib\nline2\n"  "readText: roundtrip keeps newlines")
     p_f->writeText("x")
     _Assert(p_f->readText() == "x"  "writeText: truncates existing")
-    _AssertErrorClass(lambda(() p_base->join("missing.txt")->readText() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->readText() t) 'ycException::PathNotFoundError
         "readText: missing file is typed as IO error")
     _AssertError(lambda(() p_base->join("nope")->join("x.txt")->writeText("y") t)  "writeText: missing parent errors")
 )
@@ -303,9 +303,9 @@ let((p_ok p_miss)
 
     _AssertError(lambda(() p_ok->load(42) t)  "load: non-string password errors")
     _AssertError(lambda(() p_ok->loadi(42) t)  "loadi: non-string password errors")
-    _AssertErrorClass(lambda(() p_miss->load() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_miss->load() t) 'ycException::PathNotFoundError
         "load: missing file is typed as IO error")
-    _AssertErrorClass(lambda(() p_miss->loadi() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_miss->loadi() t) 'ycException::PathNotFoundError
         "loadi: missing file is typed as IO error")
     _AssertError(lambda(() p_base->load() t)  "load: directory errors")
     _AssertError(lambda(() p_base->loadi() t)  "loadi: directory errors")
@@ -382,7 +382,7 @@ let((port)
         port->close()
     )
     _AssertError(lambda(() p_base->join("hello.txt")->open(?mode "b") t)  "open: invalid mode errors")
-    _AssertErrorClass(lambda(() p_base->join("missing.txt")->open(?mode "r") t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->open(?mode "r") t) 'ycException::PathNotFoundError
         "open: missing file is typed as IO error")
     _AssertErrorMsg(lambda(() _P("/proc/version")->open(?mode "w"))
         "ycPathLib::Path->open:"  "open: io failure uses pathlib prefix")
