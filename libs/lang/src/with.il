@@ -17,8 +17,9 @@ defmethod(__ycWithEnter__ (self(t))
     ;   self  (t) - 任意对象
     ;
     ; **返回**
-    ;   (never) - 总是 error() 中断
-    error("ycWith: %A does not implement __ycWithEnter__" className(self))
+    ;   (never) - 总是抛出 ycException::NotSupportedError
+    ycException:::NotSupportedError("ycWith: %A does not implement __ycWithEnter__"
+        className(self))->raise(?context nil)
 )
 
 defmethod(__ycWithExit__ (self(t))
@@ -28,8 +29,9 @@ defmethod(__ycWithExit__ (self(t))
     ;   self  (t) - 任意对象
     ;
     ; **返回**
-    ;   (never) - 总是 error() 中断
-    error("ycWith: %A does not implement __ycWithExit__" className(self))
+    ;   (never) - 总是抛出 ycException::NotSupportedError
+    ycException:::NotSupportedError("ycWith: %A does not implement __ycWithExit__"
+        className(self))->raise(?context nil)
 )
 
 
@@ -77,10 +79,10 @@ defmacro(ycWith (s_name g_expr \@rest l_body)
     ;   l_body  (list)    - 作用域内的表达式（可为空，空 body 返回 nil）
     ;
     ; **返回**
-    ;   (any) - 体内最后一个表达式的值（省略 body 为 nil）；缺钩子或表达式为 nil 时 error()
+    ;   (any) - 体内最后一个表达式的值（省略 body 为 nil）；缺钩子或表达式为 nil 时抛出类型化错误
     let((obj scope)
         unless((s_name == nil) || (symbolp(s_name) && s_name != 't)
-            error("ycWith: binding name must be a symbol other than t, or nil")
+            ycException:::ArgumentError("ycWith: binding name must be a symbol other than t, or nil")->raise(?context nil)
         )
         obj = gensym()
         scope = if(s_name
@@ -102,17 +104,17 @@ defmacro(ycWith (s_name g_expr \@rest l_body)
         `let((,obj)
             ,obj = ,g_expr
             unless(,obj
-                error("ycWith: expression evaluated to nil")
+                ycException:::ValueError("ycWith: expression evaluated to nil")->raise(?context nil)
             )
             unless(ycLang::_ycWithHas(,obj '__ycWithEnter__)
-                error("ycWith: %A does not implement __ycWithEnter__"
+                ycException:::NotSupportedError("ycWith: %A does not implement __ycWithEnter__"
                     className(,obj)
-                )
+                )->raise(?context nil)
             )
             unless(ycLang::_ycWithHas(,obj '__ycWithExit__)
-                error("ycWith: %A does not implement __ycWithExit__"
+                ycException:::NotSupportedError("ycWith: %A does not implement __ycWithExit__"
                     className(,obj)
-                )
+                )->raise(?context nil)
             )
             ,scope
         )

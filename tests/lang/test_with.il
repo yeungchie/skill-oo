@@ -346,6 +346,9 @@ _WithBodyRan = nil
 _AssertErrorMsg(lambda(() ycWith(x makeInstance('WithPlain)
             _WithBodyRan = t))
     "does not implement __ycWithEnter__"  "with: missing enter rejected")
+_AssertErrorClass(lambda(() ycWith(x makeInstance('WithPlain)
+            _WithBodyRan = t))
+    'ycException::NotSupportedError  "with: missing enter is NotSupportedError")
 _Assert(_WithCalls == nil && _WithBodyRan == nil
     "with: missing enter never reaches the body")
 
@@ -368,6 +371,9 @@ _Assert(_WithCalls == nil && _WithBodyRan == nil
 _AssertErrorMsg(lambda(() ycWith(x nil
             x))
     "expression evaluated to nil"  "with: nil expression rejected")
+_AssertErrorClass(lambda(() ycWith(x nil
+            x))
+    'ycException::ValueError  "with: nil expression is ValueError")
 
 _WithCalls = nil
 _Assert(ycWith(x makeInstance('WithSub)
@@ -457,6 +463,8 @@ _Assert(fboundp('ycPathLib::Path)
 
 _Assert(errset(expandMacro('(ycWith 42 makeInstance('WithOk) 1)) nil) == nil
     "with: non-symbol binding name rejected")
+_AssertErrorClass(lambda(() expandMacro('(ycWith 42 makeInstance('WithOk) 1)))
+    'ycException::ArgumentError "with: binding error is ArgumentError")
 _AssertErrorMsg(lambda(() expandMacro('(ycWith t makeInstance('WithOk) 1)))
     "symbol other than t"  "with: t is not a usable binding name")
 

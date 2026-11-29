@@ -13,7 +13,7 @@ Cadence SKILL++ 的语言级辅助库：`ycWith` 作用域宏与配套的对象�
 - 协议方法是两个全局通用函数，类通过 `defmethod` 接入；不在每个对象上增加槽。
 - 支持继承：对象自身或任一父类实现了两个钩子即可使用。
 - 根类 `t` 上有默认钩子，只在绕过宏直接调用通用函数时给出带类名的错误，不计入「已接入」。
-- 进入前检查两个钩子；缺任一钩子时以 `error()` 中断，体内的代码不会执行。
+- 进入前检查两个钩子；缺任一钩子时抛出 `ycException::NotSupportedError`，体内的代码不会执行。
 - `ycWith` 是全局宏，不能写成 `ycLang::ycWith`。
 - `ycLang::NoneArg` 是「关键字没有提供」的共享符号标记，供需要区分「未指定」与「显式给 `nil`」的接口使用。
 
@@ -71,11 +71,11 @@ ycWith(
 
 在 with 作用域内执行代码。`g_expr` 求值一次后，先检查对象的两个协议钩子，再把 `__ycWithEnter__` 的返回值绑定到 `s_name`，执行体内表达式，最后调用 `__ycWithExit__`。
 
-- 缺 `__ycWithEnter__` 或 `__ycWithExit__` 时以 `error()` 中断，体内代码不执行。
-- `g_expr` 结果为 `nil` 时以 `error()` 中断。
+- 缺 `__ycWithEnter__` 或 `__ycWithExit__` 时抛出 `ycException::NotSupportedError`，体内代码不执行。
+- `g_expr` 结果为 `nil` 时抛出 `ycException::ValueError`。
 - `s_name` 为 `nil` 时只执行两个钩子，不建立绑定；进入钩子的返回值被丢弃，返回值仍是体内最后一个表达式的值。
 - 省略 body 时仍执行两个钩子，返回 `nil`。
-- `s_name` 必须是符号或 `nil`，且不能是常量 `t`；其他值在展开时以 `error()` 中断。
+- `s_name` 必须是符号或 `nil`，且不能是常量 `t`；其他值在展开时抛出 `ycException::ArgumentError`。
 - 进入钩子出错时不调用退出钩子；体内出错时先执行退出钩子。退出钩子自身出错时以退出错误为准，覆盖体内原错误。
 - 多个资源直接嵌套；退出顺序为内层先、外层后。
 
@@ -89,7 +89,7 @@ ycWith(
 
 **返回值**
 
-`any` — 体内最后一个表达式的值；省略 body 时为 `nil`；参数缺失、对象为 `nil` 或钩子缺失时以 `error()` 中断。
+`any` — 体内最后一个表达式的值；省略 body 时为 `nil`；参数缺失、对象为 `nil` 或钩子缺失时抛出对应的 `ycException` 子类。
 
 **例程**
 
@@ -141,7 +141,7 @@ __ycWithEnter__(self)
 
 **描述**
 
-with 协议的进入钩子。`ycWith` 在检查通过后调用它一次，返回值作为绑定变量的值。类通过 `defmethod` 实现；未接入的类会命中根类 `t` 上的默认方法，以 `error()` 中断并报告类名。
+with 协议的进入钩子。`ycWith` 在检查通过后调用它一次，返回值作为绑定变量的值。类通过 `defmethod` 实现；未接入的类会命中根类 `t` 上的默认方法，以 `ycException::NotSupportedError` 中断并报告类名。
 
 **参数**
 
@@ -172,7 +172,7 @@ __ycWithExit__(self)
 
 **描述**
 
-with 协议的退出钩子。`ycWith` 在体内执行完毕或体内出错后调用它一次，始终作用于原对象，返回值被忽略。类通过 `defmethod` 实现；未接入的类会命中根类 `t` 上的默认方法，以 `error()` 中断并报告类名。
+with 协议的退出钩子。`ycWith` 在体内执行完毕或体内出错后调用它一次，始终作用于原对象，返回值被忽略。类通过 `defmethod` 实现；未接入的类会命中根类 `t` 上的默认方法，以 `ycException::NotSupportedError` 中断并报告类名。
 
 **参数**
 
@@ -267,7 +267,7 @@ defmethod(__ycWithEnter__ (self(BrokenScope))
 ycWith(s makeInstance('BrokenScope)
     s
 )
-; => 以 error() 中断（does not implement __ycWithExit__）
+; => 抛出 ycException::NotSupportedError（does not implement __ycWithExit__）
 ```
 
 [返回首页](../../README.md)
