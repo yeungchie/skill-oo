@@ -11,8 +11,17 @@ addToNamespace("ycException"
         ; exception.il
         Error  ; proc, class
         IOError  ; proc, class
+        ArgumentError  ; proc, class
         ValueError  ; proc, class
         TypeError  ; proc, class
+        RangeError  ; proc, class
+        ParseError  ; proc, class
+        DecodeError  ; proc, class
+        EncodeError  ; proc, class
+        StateError  ; proc, class
+        DependencyError  ; proc, class
+        NotSupportedError  ; proc, class
+        InternalError  ; proc, class
         NativeError  ; proc, class
         ControlError  ; proc, class
         Raise  ; proc

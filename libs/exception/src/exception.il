@@ -230,17 +230,71 @@ ycExceptionDef(IOError Error ?source "ycException::IOError")
     ; **返回**
     ;   (IOError) - 构造器 ycException::IOError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(ValueError Error ?source "ycException::ValueError")
-    ; ValueError：取值非法、越界或格式不符。
+ycExceptionDef(ArgumentError Error ?source "ycException::ArgumentError")
+    ; ArgumentError：调用方传参或调用方式错误。
+    ;
+    ; **返回**
+    ;   (ArgumentError) - 构造器 ycException::ArgumentError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(ValueError ArgumentError ?source "ycException::ValueError")
+    ; ValueError：取值非法或格式不符。
     ;
     ; **返回**
     ;   (ValueError) - 构造器 ycException::ValueError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(TypeError Error ?source "ycException::TypeError")
+ycExceptionDef(TypeError ArgumentError ?source "ycException::TypeError")
     ; TypeError：参数类型不符。
     ;
     ; **返回**
     ;   (TypeError) - 构造器 ycException::TypeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(RangeError ValueError ?source "ycException::RangeError")
+    ; RangeError：索引、长度、数值或时间越界。
+    ;
+    ; **返回**
+    ;   (RangeError) - 构造器 ycException::RangeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(ParseError ValueError ?source "ycException::ParseError")
+    ; ParseError：输入文本的语法或结构无法解析。
+    ;
+    ; **返回**
+    ;   (ParseError) - 构造器 ycException::ParseError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(DecodeError ParseError ?source "ycException::DecodeError")
+    ; DecodeError：输入文本解码失败。
+    ;
+    ; **返回**
+    ;   (DecodeError) - 构造器 ycException::DecodeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(EncodeError ValueError ?source "ycException::EncodeError")
+    ; EncodeError：值无法表示为目标格式。
+    ;
+    ; **返回**
+    ;   (EncodeError) - 构造器 ycException::EncodeError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(StateError Error ?source "ycException::StateError")
+    ; StateError：对象或资源的当前状态不允许该操作。
+    ;
+    ; **返回**
+    ;   (StateError) - 构造器 ycException::StateError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(DependencyError StateError ?source "ycException::DependencyError")
+    ; DependencyError：操作依赖的模块或特性尚未加载。
+    ;
+    ; **返回**
+    ;   (DependencyError) - 构造器 ycException::DependencyError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(NotSupportedError Error ?source "ycException::NotSupportedError")
+    ; NotSupportedError：请求的格式、特性或操作不受支持。
+    ;
+    ; **返回**
+    ;   (NotSupportedError) - 构造器 ycException::NotSupportedError(t_fmt ...) 返回错误对象
+
+ycExceptionDef(InternalError Error ?source "ycException::InternalError")
+    ; InternalError：内部不变量被破坏或进入“本不该发生”的分支。
+    ;
+    ; **返回**
+    ;   (InternalError) - 构造器 ycException::InternalError(t_fmt ...) 返回错误对象
 
 ycExceptionDef(NativeError Error ?source "ycException::NativeError")
     ; NativeError：原生 error() 的包装。

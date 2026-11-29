@@ -294,7 +294,7 @@ ycException::ValueError(
 => ycException::ValueError
 ```
 
-表示取值非法、越界或格式不符。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`；继承 `Error` 的全部方法。
+表示取值非法或格式不符；继承 `ArgumentError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`。
 
 **例程**
 
@@ -315,13 +315,202 @@ ycException::TypeError(
 => ycException::TypeError
 ```
 
-表示参数类型不符。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`；继承 `Error` 的全部方法。
+表示参数类型不符；继承 `ArgumentError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`。
 
 **例程**
 
 ```lisp
 ycException::TypeError("expected a list, got %A" 42)->message()
 ; => "expected a list, got 42"
+```
+
+### ycException::ArgumentError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ArgumentError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::ArgumentError
+```
+
+表示调用方传参或调用方式错误；`ValueError` 与 `TypeError` 都是它的子类。构造参数与 `Error` 相同，默认来源为 `"ycException::ArgumentError"`。
+
+**例程**
+
+```lisp
+classp(ycException::TypeError("t") 'ycException::ArgumentError)
+; => t
+```
+
+### ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::RangeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::RangeError
+```
+
+表示索引、长度、数值或时间越界；继承 `ValueError` 的全部方法。默认来源为 `"ycException::RangeError"`。
+
+**例程**
+
+```lisp
+classp(ycException::RangeError("r") 'ycException::ValueError)
+; => t
+```
+
+### ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ParseError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::ParseError
+```
+
+表示输入文本的语法或结构无法解析；继承 `ValueError` 的全部方法。默认来源为 `"ycException::ParseError"`。
+
+**例程**
+
+```lisp
+classp(ycException::ParseError("p") 'ycException::ValueError)
+; => t
+```
+
+### ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::DecodeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::DecodeError
+```
+
+表示输入文本解码失败；继承 `ParseError` 的全部方法。默认来源为 `"ycException::DecodeError"`。
+
+**例程**
+
+```lisp
+classp(ycException::DecodeError("d") 'ycException::ParseError)
+; => t
+```
+
+### ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::EncodeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::EncodeError
+```
+
+表示值无法表示为目标格式；继承 `ValueError` 的全部方法。默认来源为 `"ycException::EncodeError"`。
+
+**例程**
+
+```lisp
+classp(ycException::EncodeError("e") 'ycException::ValueError)
+; => t
+```
+
+### ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::StateError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::StateError
+```
+
+表示对象或资源的当前状态不允许该操作（已关闭、未启动、队列已满等）。构造参数与 `Error` 相同，默认来源为 `"ycException::StateError"`。
+
+**例程**
+
+```lisp
+classp(ycException::StateError("s") 'ycException::Error)
+; => t
+```
+
+### ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::DependencyError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::DependencyError
+```
+
+表示操作依赖的模块或特性尚未加载；继承 `StateError` 的全部方法。默认来源为 `"ycException::DependencyError"`。
+
+**例程**
+
+```lisp
+classp(ycException::DependencyError("d") 'ycException::StateError)
+; => t
+```
+
+### ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotSupportedError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::NotSupportedError
+```
+
+表示请求的格式、特性或操作不受支持。构造参数与 `Error` 相同，默认来源为 `"ycException::NotSupportedError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotSupportedError("n") 'ycException::Error)
+; => t
+```
+
+### ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::InternalError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ g_args ... ]
+)
+=> ycException::InternalError
+```
+
+表示内部不变量被破坏或进入“本不该发生”的分支。构造参数与 `Error` 相同，默认来源为 `"ycException::InternalError"`。
+
+**例程**
+
+```lisp
+classp(ycException::InternalError("i") 'ycException::Error)
+; => t
 ```
 
 ### ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>

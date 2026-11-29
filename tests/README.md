@@ -35,6 +35,14 @@ load("<path-to-dir>/skill-oo/tests/codec/load_order.il")
 
 成功时输出 `LOAD ORDER REGRESSION PASSED`。
 
+全量加载回归（用公开入口一次加载全部模块，检查命名空间、代表函数与错误类，并暴露模块间符号冲突）：
+
+```lisp
+load("<path-to-dir>/skill-oo/tests/full_load.il")
+```
+
+成功时输出 `FULL LOAD PASSED`。
+
 log 套件首次加载时会先在未加载 `ycDateTime` 的会话里跑一次隔离检查（`tests/log/isolated.il`），成功输出 `YC LOG ISOLATED PASSED`；会话里已加载 `ycDateTime` 时该检查跳过。
 
 subprocess 套件同理：首次加载时先在未加载 `ycQueue` / `ycString` 的会话里跑隔离检查（`tests/subprocess/isolated.il`、`tests/subprocess/isolated_string.il`），成功输出 `YC SUBPROCESS ISOLATED PASSED` 与 `YC SUBPROCESS STRING ISOLATED PASSED`；对应依赖已加载时该检查跳过。

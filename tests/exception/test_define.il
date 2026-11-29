@@ -159,6 +159,19 @@ let((e inner caught d)
         evalstring("ycExceptionDef(ExcUnknownClass NoSuchExcParent)")
     ) "not a loaded class"
         "define: rejects unknown parent")
+
+    _Assert(classp(ycException::ArgumentError("a") 'ycException::Error)
+        && classp(ycException::ValueError("v") 'ycException::ArgumentError)
+        && classp(ycException::TypeError("t") 'ycException::ArgumentError)
+        && classp(ycException::RangeError("r") 'ycException::ValueError)
+        && classp(ycException::ParseError("p") 'ycException::ValueError)
+        && classp(ycException::DecodeError("d") 'ycException::ParseError)
+        && classp(ycException::EncodeError("e") 'ycException::ValueError)
+        && classp(ycException::StateError("s") 'ycException::Error)
+        && classp(ycException::DependencyError("d") 'ycException::StateError)
+        && classp(ycException::NotSupportedError("n") 'ycException::Error)
+        && classp(ycException::InternalError("i") 'ycException::Error)
+        "define: base classes form the expected hierarchy")
 )
 
 _TestChildDone = t

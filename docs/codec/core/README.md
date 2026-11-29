@@ -126,7 +126,7 @@ ycCodec::DecodeError(
 => ycCodec::DecodeError
 ```
 
-各格式解码错误的统一基类（继承 `ycException::ValueError`）：`ycJson::DecodeError`、`ycYaml::DecodeError`、`ycCsv::DecodeError`、`ycToml::DecodeError`、`ycIni::DecodeError` 均直接继承本类，可按本类统一捕获；需要区分格式时再用 `className` 分支。构造参数与 `ValueError` 相同。
+各格式解码错误的统一基类（继承 `ycException::DecodeError`）：`ycJson::DecodeError`、`ycYaml::DecodeError`、`ycCsv::DecodeError`、`ycToml::DecodeError`、`ycIni::DecodeError` 均直接继承本类，可按本类统一捕获；需要区分格式时再用 `className` 分支。构造参数与 `DecodeError` 相同。
 
 **例程**
 
@@ -140,6 +140,29 @@ ycTry(
         )
 )
 ; => "ycYaml::DecodeError"
+```
+
+### ycCodec::EncodeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycCodec::EncodeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycCodec::EncodeError
+```
+
+各格式编码错误的统一基类（继承 `ycException::EncodeError`）：格式模块的 `EncodeError` 应直接继承本类，便于按本类统一捕获。构造参数与 `EncodeError` 相同。
+
+**例程**
+
+```lisp
+e = ycCodec::EncodeError("cannot dump value")
+classp(e 'ycException::EncodeError)
+; => t
 ```
 
 [返回首页](../../../README.md)
