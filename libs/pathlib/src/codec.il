@@ -19,7 +19,7 @@ procedure(_InstallCodec(self "g")  ; -> any
     ;   (any) - 返回最后一条安装赋值的结果，调用方忽略
 
 procedure(_error(t_method t_formatString \@rest l_args "ttg")  ; -> never
-    ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+    ; 按统一格式抛出依赖错误：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
     ;   t_method        (str) - 出错的方法名
@@ -27,8 +27,9 @@ procedure(_error(t_method t_formatString \@rest l_args "ttg")  ; -> never
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
-    ;   (never) - 总是调用 error()，不返回
-    error("%A->%s: %s" className(self) t_method apply('lsprintf t_formatString l_args))
+    ;   (never) - 总是抛出 ycException::DependencyError，不返回
+    ycException:::DependencyError("%A->%s: %s" className(self) t_method
+        apply('lsprintf t_formatString l_args))->raise(?context nil)
 )
 
 self->readJson = lambda((\@rest l_args "g")  ; -> any | list

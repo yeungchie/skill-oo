@@ -439,6 +439,10 @@ _AssertError(lambda(() ycPathLib::ShellQuote(1) t)
     "ShellQuote: rejects a number")
 _AssertError(lambda(() ycPathLib::ShellQuote(nil) t)
     "ShellQuote: rejects nil")
+_AssertErrorClass(lambda(() ycPathLib::Path("a")->rglob("/abs"))
+    'ycException::ArgumentError "rglob: absolute pattern is ArgumentError")
+_AssertErrorClass(lambda(() ycPathLib::Path("a")->join(1))
+    'ycException::ArgumentError "join: non-path segment is ArgumentError")
 
 _TestChildDone = t
 

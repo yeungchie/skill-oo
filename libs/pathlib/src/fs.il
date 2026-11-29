@@ -41,25 +41,20 @@ procedure(_InstallFs(self "g")  ; -> any
     ;   (any) - 返回最后一条安装赋值的结果，调用方忽略
 
 procedure(_error(t_method t_formatString \@key (errorClass 'ycPathLib::IOError) \@rest l_args "ttgg")  ; -> never
-    ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+    ; 按统一格式抛出错误：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
     ;   t_method        (str) - 出错的方法名
     ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
-    ;   ?errorClass     (sym|nil) - 错误类；nil 表示保持原生 error()，默认 ycPathLib::IOError
+    ;   ?errorClass     (sym) - 错误类，默认 ycPathLib::IOError
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
-    ;   (never) - 总是抛出错误；语法/用法错误由调用方指定 nil
+    ;   (never) - 总是抛出错误；语法/用法错误由调用方指定具体类别
     let((msg)
         msg = lsprintf("%A->%s: %s" className(self) t_method
             apply('lsprintf t_formatString l_args))
-        if(errorClass
-        then
-            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
-        else
-            error("%s" msg)
-        )
+        ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
     )
 )
 
@@ -247,7 +242,7 @@ self->rename = lambda((g_target "g")  ; -> Path
         p_o = _AsPath(g_target)
         unless(p_o
             _error("rename" "expected string or Path, got %A" g_target
-                ?errorClass nil)
+                ?errorClass 'ycException::ArgumentError)
         )
         p_src = self->expandUser()
         p_dst = p_o->expandUser()
@@ -299,10 +294,10 @@ self->open = lambda((\@key mode("r") "t")  ; -> Port
     let((str res)
         str = self->str()
         unless(mode == "r" || mode == "w" || mode == "a"
-            _error("open" "invalid mode: '%s'" mode ?errorClass nil)
+            _error("open" "invalid mode: '%s'" mode ?errorClass 'ycException::ArgumentError)
         )
         unless(fboundp('ycIO:::Open)
-            _error("open" "ycIO is not loaded - load it first" ?errorClass nil)
+            _error("open" "ycIO is not loaded - load it first" ?errorClass 'ycException::DependencyError)
         )
         when(mode == "r"
             when(self->isDir()
@@ -388,7 +383,7 @@ self->load = lambda((\@optional g_password "g")  ; -> t
     ;   (t) - 成功返回 t（原生 load 的返回值；失败按原生语义外传）
     let((str)
         when(g_password && !stringp(g_password)
-            _error("load" "password must be a string" ?errorClass nil)
+            _error("load" "password must be a string" ?errorClass 'ycException::ArgumentError)
         )
         str = self->str()
         when(self->isDir()
@@ -414,7 +409,7 @@ self->loadi = lambda((\@optional g_password "g")  ; -> t
     ;   (t) - 成功返回 t（原生 loadi 的返回值；失败按原生语义外传）
     let((str)
         when(g_password && !stringp(g_password)
-            _error("loadi" "password must be a string" ?errorClass nil)
+            _error("loadi" "password must be a string" ?errorClass 'ycException::ArgumentError)
         )
         str = self->str()
         when(self->isDir()

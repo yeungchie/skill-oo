@@ -285,7 +285,8 @@ procedure(Path(\@rest g_args "g")  ; -> Path
         when(g_args
             foreach(g g_args
                 unless(_AsPath(g)
-                    error("%A: expected string or Path, got %A" 'ycPathLib::Path g)
+                    ycException:::ArgumentError("%A: expected string or Path, got %A"
+                        'ycPathLib::Path g)->raise(?context nil)
                 )
             )
             p_res = _AsPath(car(g_args))
@@ -313,7 +314,8 @@ procedure(Home()  ; -> Path
     let((t_home)
         t_home = getShellEnvVar("HOME")
         when(t_home == nil || t_home == ""
-            error("%A: home directory is not known" 'ycPathLib::Home)
+            ycException:::StateError("%A: home directory is not known"
+                'ycPathLib::Home)->raise(?context nil)
         )
         Path(t_home)
     )
@@ -331,8 +333,8 @@ procedure(CurrentFile()  ; -> Path
             car(l_res)
         )
         unless(t_file && isFile(t_file)
-            error("%A: no current file - call it at the top level of a file while it is being loaded (not from the CIW)"
-                'ycPathLib::CurrentFile)
+            ycException:::StateError("%A: no current file - call it at the top level of a file while it is being loaded (not from the CIW)"
+                'ycPathLib::CurrentFile)->raise(?context nil)
         )
         Path(t_file)
     )

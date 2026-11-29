@@ -127,14 +127,14 @@ procedure(_GlobPattern(g_base t_pattern t_method "gtt")  ; -> list[Path] | nil
     ;                      "<类名>-><方法名>: unacceptable pattern"
     let((parse segs)
         when(pcreMatchp("^/" t_pattern)
-            error("%A->%s: non-relative patterns are unsupported"
-                className(g_base) t_method)
+            ycException:::ArgumentError("%A->%s: non-relative patterns are unsupported"
+                className(g_base) t_method)->raise(?context nil)
         )
         parse = _ParsePath(t_pattern)
         segs = cdr(parse)
         when(segs == nil
-            error("%A->%s: unacceptable pattern: '%s'"
-                className(g_base) t_method t_pattern)
+            ycException:::ArgumentError("%A->%s: unacceptable pattern: '%s'"
+                className(g_base) t_method t_pattern)->raise(?context nil)
         )
         when(_EndsWith(t_pattern "/")
             segs = append(segs list(""))
@@ -163,25 +163,20 @@ procedure(_InstallGlob(self "g")  ; -> any
     ;   (any) - 返回最后一条安装赋值的结果，调用方忽略
 
 procedure(_error(t_method t_formatString \@key (errorClass 'ycPathLib::IOError) \@rest l_args "ttgg")  ; -> never
-    ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+    ; 按统一格式抛出错误：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
     ;   t_method        (str) - 出错的方法名
     ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
-    ;   ?errorClass     (sym|nil) - 错误类；nil 表示保持原生 error()，默认 ycPathLib::IOError
+    ;   ?errorClass     (sym) - 错误类，默认 ycPathLib::IOError
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
-    ;   (never) - 总是抛出错误；语法/用法错误由调用方指定 nil
+    ;   (never) - 总是抛出错误；语法/用法错误由调用方指定具体类别
     let((msg)
         msg = lsprintf("%A->%s: %s" className(self) t_method
             apply('lsprintf t_formatString l_args))
-        if(errorClass
-        then
-            ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
-        else
-            error("%s" msg)
-        )
+        ycException:::New(errorClass msg nil nil nil)->raise(?context nil)
     )
 )
 
@@ -221,7 +216,7 @@ self->rglob = lambda((t_pattern "t")  ; -> list[Path] | nil
     ; **返回**
     ;   (list[Path]|nil) - 同 glob；绝对 pattern 在拼接 "**/" 之前检查并 error() 中断
     when(pcreMatchp("^/" t_pattern)
-        _error("rglob" "non-relative patterns are unsupported" ?errorClass nil)
+        _error("rglob" "non-relative patterns are unsupported" ?errorClass 'ycException::ArgumentError)
     )
     _GlobPattern(self strcat("**/" t_pattern) "rglob")
 )

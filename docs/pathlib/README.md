@@ -40,7 +40,7 @@ ycPathLib::Path(g_args ...)
 
 **描述**
 
-构造路径对象。零参等价 `Path("")`（结果 `"."`）；多段按 `/` 连接，遇绝对段则丢弃此前拼接；每段为字符串或 `Path`（后者等价于取其 `str()` 再解析），其他类型以 `error()` 中断。
+构造路径对象。零参等价 `Path("")`（结果 `"."`）；多段按 `/` 连接，遇绝对段则丢弃此前拼接；每段为字符串或 `Path`（后者等价于取其 `str()` 再解析），其他类型抛出类型化的 `ycException` 错误。
 
 解析规则（词法，不访问磁盘）：
 
@@ -388,7 +388,7 @@ p->join(
 
 **描述**
 
-将各段拼接为新路径；绝对片段重置此前拼接；`.` 片段丢弃；`..` 保留不折叠；库不提供 `/` 运算符。非 `str`/`Path` 片段以 `error()` 中断。
+将各段拼接为新路径；绝对片段重置此前拼接；`.` 片段丢弃；`..` 保留不折叠；库不提供 `/` 运算符。非 `str`/`Path` 片段抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -419,7 +419,7 @@ p->relativeTo(g_other)
 
 **描述**
 
-计算相对 `g_other` 的路径；前缀不匹配（含绝对/相对混用）以 `error()` 中断。
+计算相对 `g_other` 的路径；前缀不匹配（含绝对/相对混用）抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -449,7 +449,7 @@ p->isRelativeTo(g_other)
 
 **描述**
 
-`relativeTo` 的布尔版（不以 `error()` 中断；仅参数类型非法时以 `error()` 中断）。
+`relativeTo` 的布尔版（不抛出类型化的 `ycException` 错误；仅参数类型非法时抛出类型化的 `ycException` 错误）。
 
 **参数**
 
@@ -479,7 +479,7 @@ p->withName(t_name)
 
 **描述**
 
-替换最后一个部件。非法输入以 `error()` 中断：新名为空 / 含 `/` / 等于 `"."` → `Invalid name`；self 无名（`.`、`/`）→ `has an empty name`；`..` 可作为新名。
+替换最后一个部件。非法输入抛出类型化的 `ycException` 错误：新名为空 / 含 `/` / 等于 `"."` → `Invalid name`；self 无名（`.`、`/`）→ `has an empty name`；`..` 可作为新名。
 
 **参数**
 
@@ -509,7 +509,7 @@ p->withSuffix(t_suffix)
 
 **描述**
 
-替换最后一个后缀；`""` 清除后缀；无后缀则追加。非法输入以 `error()` 中断：非空且不以 `.` 开头、等于 `"."`、含 `/` → `Invalid suffix`；self 无名（`.`、`/`）→ `has an empty name`；替换后的名称为 `.`（如 `..foo` 配合 `""`）→ `Invalid name '.'`。
+替换最后一个后缀；`""` 清除后缀；无后缀则追加。非法输入抛出类型化的 `ycException` 错误：非空且不以 `.` 开头、等于 `"."`、含 `/` → `Invalid suffix`；self 无名（`.`、`/`）→ `has an empty name`；替换后的名称为 `.`（如 `..foo` 配合 `""`）→ `Invalid name '.'`。
 
 **参数**
 
@@ -542,7 +542,7 @@ p->match(t_pattern)
 
 **描述**
 
-按部件匹配：以 `/` 开头的 pattern 要求锚相等并按整路径部件比较；否则右对齐到部件边界比较。支持 `*`、`?`、字符类 `[seq]` / `[!seq]`（均不跨部件），以及整段 `**`——单部件通配且允许匹配空部件，在 `match` 中不表示递归；仅根路径例外：`/` 可与 `**` 对齐。字符类区间须升序，降序区间（如 `[z-a]`）按永不匹配处理，不以 `error()` 中断。大小写敏感；pattern 锚为空且解析后无部件（如 `"."`、`""`）时以 `error()` 中断，消息 `empty pattern`。
+按部件匹配：以 `/` 开头的 pattern 要求锚相等并按整路径部件比较；否则右对齐到部件边界比较。支持 `*`、`?`、字符类 `[seq]` / `[!seq]`（均不跨部件），以及整段 `**`——单部件通配且允许匹配空部件，在 `match` 中不表示递归；仅根路径例外：`/` 可与 `**` 对齐。字符类区间须升序，降序区间（如 `[z-a]`）按永不匹配处理，不抛出类型化的 `ycException` 错误。大小写敏感；pattern 锚为空且解析后无部件（如 `"."`、`""`）时抛出类型化的 `ycException` 错误，消息 `empty pattern`。
 
 **参数**
 
@@ -576,13 +576,13 @@ p->expandUser(
 
 **描述**
 
-展开首部件的 `~` 或 `~user`：`~` 使用当前用户的 `HOME`，`~user` 使用该用户的主目录。展开只做路径处理，默认不检查结果是否存在、也不输出提示。用户不在用户库时，按当前 `HOME` 的父目录推导（如 `HOME` 为 `/home/yeung` 时 `~no_such_user` 展开为 `/home/no_such_user`），推导同样不检查该路径是否存在。`HOME` 未设置或为空串、且无法从用户库取得主目录时以 `error()` 中断。
+展开首部件的 `~` 或 `~user`：`~` 使用当前用户的 `HOME`，`~user` 使用该用户的主目录。展开只做路径处理，默认不检查结果是否存在、也不输出提示。用户不在用户库时，按当前 `HOME` 的父目录推导（如 `HOME` 为 `/home/yeung` 时 `~no_such_user` 展开为 `/home/no_such_user`），推导同样不检查该路径是否存在。`HOME` 未设置或为空串、且无法从用户库取得主目录时抛出类型化的 `ycException` 错误。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?checkExists g_checkExists | t / nil | nil | 展开结果不存在时以 `error()` 中断；仅作用于发生 `~` / `~user` 展开的路径 |
+| ?checkExists g_checkExists | t / nil | nil | 展开结果不存在时抛出类型化的 `ycException` 错误；仅作用于发生 `~` / `~user` 展开的路径 |
 
 **返回值**
 
@@ -618,11 +618,11 @@ p->expandVars(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?undefined s_undefined | sym | 'error | 未定义变量处理：`'error` 以 `error()` 中断；`'keep` 保留原引用；`'empty` 替换为空串 |
+| ?undefined s_undefined | sym | 'error | 未定义变量处理：`'error` 抛出类型化的 `ycException` 错误；`'keep` 保留原引用；`'empty` 替换为空串 |
 
 **返回值**
 
-`Path` — 展开后的路径；未定义变量按 `?undefined` 处理，非法取值以 `error()` 中断。
+`Path` — 展开后的路径；未定义变量按 `?undefined` 处理，非法取值抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -842,7 +842,7 @@ p->size()
 
 **描述**
 
-取文件字节数（跟随符号链接取目标值）。目标不存在（含 broken symlink）以 `error()` 中断。
+取文件字节数（跟随符号链接取目标值）。目标不存在（含 broken symlink）抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -869,7 +869,7 @@ p->mtime()
 
 **描述**
 
-取文件最后修改时间（跟随符号链接取目标值）；目标不存在（含 broken symlink）以 `error()` 中断。转本地时间字符串：`timeToString(p->mtime())`（`timeToString`/`stringToTime` 家族按本地时间处理，非 GMT）。
+取文件最后修改时间（跟随符号链接取目标值）；目标不存在（含 broken symlink）抛出类型化的 `ycException` 错误。转本地时间字符串：`timeToString(p->mtime())`（`timeToString`/`stringToTime` 家族按本地时间处理，非 GMT）。
 
 **参数**
 
@@ -899,14 +899,14 @@ p->mkdir(
 
 **描述**
 
-创建目录。已存在目录 → 以 `error()` 中断（`?existOk t` 豁免）；已存在非目录条目不豁免；父目录缺失 → 以 `error()` 中断（`?parents t` 逐级创建）。
+创建目录。已存在目录 → 抛出类型化的 `ycException` 错误（`?existOk t` 豁免）；已存在非目录条目不豁免；父目录缺失 → 抛出类型化的 `ycException` 错误（`?parents t` 逐级创建）。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | ?parents g_parents | t / nil | nil | 逐级创建父目录 |
-| ?existOk g_existOk | t / nil | nil | 目录已存在时不以 `error()` 中断 |
+| ?existOk g_existOk | t / nil | nil | 目录已存在时不抛出类型化的 `ycException` 错误 |
 
 **返回值**
 
@@ -930,7 +930,7 @@ p->rmdir()
 
 **描述**
 
-删除空目录。非目录 / 非空 / 不存在均以 `error()` 中断。
+删除空目录。非目录 / 非空 / 不存在均抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -959,13 +959,13 @@ p->unlink(
 
 **描述**
 
-删除文件。不存在 → 以 `error()` 中断，`?missingOk t` 静默；目标为真实目录 → 以 `error()` 中断（不提供递归删除）；指向目录的符号链接按链接处理：删除链接本体，保留目标目录。
+删除文件。不存在 → 抛出类型化的 `ycException` 错误，`?missingOk t` 静默；目标为真实目录 → 抛出类型化的 `ycException` 错误（不提供递归删除）；指向目录的符号链接按链接处理：删除链接本体，保留目标目录。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?missingOk g_missingOk | t / nil | nil | 目标不存在时不以 `error()` 中断 |
+| ?missingOk g_missingOk | t / nil | nil | 目标不存在时不抛出类型化的 `ycException` 错误 |
 
 **返回值**
 
@@ -986,7 +986,7 @@ p->rename(g_target)
 
 **描述**
 
-重命名/移动（覆盖已有目标的移动语义）。以 `error()` 中断的情形：`g_target` 非 `str`/`Path`、源不存在、目标为已存在目录、移动后源仍存在或目标缺失。源与目标解析后相同则不做操作。实现经 shell 调用 `mv(1)`，需要 PATH 中存在该命令；路径中的 `~` / `~user` 会先展开为对应用户主目录。
+重命名/移动（覆盖已有目标的移动语义）。抛出类型化的 `ycException` 错误的情形：`g_target` 非 `str`/`Path`、源不存在、目标为已存在目录、移动后源仍存在或目标缺失。源与目标解析后相同则不做操作。实现经 shell 调用 `mv(1)`，需要 PATH 中存在该命令；路径中的 `~` / `~user` 会先展开为对应用户主目录。
 
 **参数**
 
@@ -1015,7 +1015,7 @@ p->touch()
 
 **描述**
 
-文件不存在则创建；已存在不截断内容并更新修改时间（mtime）；目标为目录以 `error()` 中断。实现经 shell 调用 `touch(1)`，需要 PATH 中存在该命令；路径中的 `~` / `~user` 会先展开为对应用户主目录。
+文件不存在则创建；已存在不截断内容并更新修改时间（mtime）；目标为目录抛出类型化的 `ycException` 错误。实现经 shell 调用 `touch(1)`，需要 PATH 中存在该命令；路径中的 `~` / `~user` 会先展开为对应用户主目录。
 
 **参数**
 
@@ -1043,7 +1043,7 @@ p->open(
 
 **描述**
 
-打开文件并返回端口包装；模式 `"r"`（默认）/ `"w"` / `"a"`；其他模式、`"r"` 下目标为目录或文件不存在均以 `error()` 中断。打开前需要 ycIO 已加载，未加载时以 `error()` 中断并提示先加载；打开失败统一以 `ycPathLib::Path->open:` 前缀中断。返回对象的方法见 [ycIO](../io/README.md)；需要底层原生 port 时调用 `->port()`。
+打开文件并返回端口包装；模式 `"r"`（默认）/ `"w"` / `"a"`；其他模式、`"r"` 下目标为目录或文件不存在均抛出类型化的 `ycException` 错误。打开前需要 ycIO 已加载，未加载时抛出类型化的 `ycException` 错误并提示先加载；打开失败统一以 `ycPathLib::Path->open:` 前缀中断。返回对象的方法见 [ycIO](../io/README.md)；需要底层原生 port 时调用 `->port()`。
 
 **参数**
 
@@ -1059,11 +1059,11 @@ p->open(
 | `"w"` | 创建或截断后写入 |
 | `"a"` | 创建或追加写入 |
 
-其他值以 `error()` 中断。
+其他值抛出类型化的 `ycException` 错误。
 
 **返回值**
 
-`ycIO::Port` — 端口包装；非法模式、目标为目录、文件缺失或打开失败时以 `error()` 中断。
+`ycIO::Port` — 端口包装；非法模式、目标为目录、文件缺失或打开失败时抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1096,7 +1096,7 @@ p->readText()
 
 **描述**
 
-读取整个文件内容；文件不存在 / 为目录以 `error()` 中断。
+读取整个文件内容；文件不存在 / 为目录抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1125,7 +1125,7 @@ p->readJson(
 
 **描述**
 
-读取整个文件内容并解码为 JSON 值。需要先加载 `ycJson`；未加载时以 `error()` 中断（`ycPathLib::Path->readJson: ycJson is not loaded - load it first`）。解码选项与错误契约由 `ycJson::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 JSON 值。需要先加载 `ycJson`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readJson: ycJson is not loaded - load it first`）。解码选项与错误契约由 `ycJson::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1184,7 +1184,7 @@ p->readYaml(
 
 **描述**
 
-读取整个文件内容并解码为 YAML 值。需要先加载 `ycYaml`；未加载时以 `error()` 中断（`ycPathLib::Path->readYaml: ycYaml is not loaded - load it first`）。解码选项与错误契约由 `ycYaml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 YAML 值。需要先加载 `ycYaml`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readYaml: ycYaml is not loaded - load it first`）。解码选项与错误契约由 `ycYaml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1238,7 +1238,7 @@ p->readCsv(
 
 **描述**
 
-读取整个文件内容并解码为 CSV/TSV `Table`。需要先加载 `ycCsv`；未加载时以 `error()` 中断（`ycPathLib::Path->readCsv: ycCsv is not loaded - load it first`）。解码选项与错误契约由 `ycCsv::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 CSV/TSV `Table`。需要先加载 `ycCsv`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readCsv: ycCsv is not loaded - load it first`）。解码选项与错误契约由 `ycCsv::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1248,7 +1248,7 @@ p->readCsv(
 
 **返回值**
 
-`Table` — `ycCsv::Table` 实例；文件读取或解码失败以 `error()` 中断。
+`Table` — `ycCsv::Table` 实例；文件读取或解码失败抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1289,7 +1289,7 @@ p->readToml(
 
 **描述**
 
-读取整个文件内容并解码为 TOML 根 `table`。需要先加载 `ycToml`；未加载时以 `error()` 中断（`ycPathLib::Path->readToml: ycToml is not loaded - load it first`）。解码选项与错误契约由 `ycToml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 TOML 根 `table`。需要先加载 `ycToml`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readToml: ycToml is not loaded - load it first`）。解码选项与错误契约由 `ycToml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1299,7 +1299,7 @@ p->readToml(
 
 **返回值**
 
-`table` — `ycToml::Decode` 的根表；文件读取或解码失败以 `error()` 中断。
+`table` — `ycToml::Decode` 的根表；文件读取或解码失败抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1327,7 +1327,7 @@ t["server"]["host"]              ; => "localhost"
 
 p->writeText(toml_deep)
 p->readToml(?maxDepth 1)
-; => 以 error() 中断（嵌套过深）
+; => 抛出 ycException::ArgumentError（嵌套过深）
 ```
 
 ##### readIni <sub>`method`</sub>
@@ -1341,7 +1341,7 @@ p->readIni(
 
 **描述**
 
-读取整个文件内容并解码为 INI 根 `table`。需要先加载 `ycIni`；未加载时以 `error()` 中断（`ycPathLib::Path->readIni: ycIni is not loaded - load it first`）。解码选项与错误契约由 `ycIni::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 INI 根 `table`。需要先加载 `ycIni`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readIni: ycIni is not loaded - load it first`）。解码选项与错误契约由 `ycIni::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1351,7 +1351,7 @@ p->readIni(
 
 **返回值**
 
-`table` — `ycIni::Decode` 的根表；文件读取或解码失败以 `error()` 中断。
+`table` — `ycIni::Decode` 的根表；文件读取或解码失败抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1400,7 +1400,7 @@ p->writeText(
 
 **描述**
 
-写入字符串（覆盖已有内容）。父目录缺失以 `error()` 中断。内容先写入缓冲，在关闭时刷盘；刷盘失败（如磁盘已满）以原生错误中断，消息带系统原因。
+写入字符串（覆盖已有内容）。父目录缺失抛出类型化的 `ycException` 错误。内容先写入缓冲，在关闭时刷盘；刷盘失败（如磁盘已满）以原生错误中断，消息带系统原因。
 
 **参数**
 
@@ -1410,7 +1410,7 @@ p->writeText(
 
 **返回值**
 
-`t` — 写入完成为 `t`；打开、写入或刷盘失败均以 `error()` 中断。
+`t` — 写入完成为 `t`；打开、写入或刷盘失败均抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1484,7 +1484,7 @@ p->iterdir()
 
 **描述**
 
-列举直接子项（不含 `.`/`..`，包含点开头名与子目录）。非目录以 `error()` 中断；顺序未定义，比较请按集合。
+列举直接子项（不含 `.`/`..`，包含点开头名与子目录）。非目录抛出类型化的 `ycException` 错误；顺序未定义，比较请按集合。
 
 **参数**
 
@@ -1517,7 +1517,7 @@ p->glob(t_pattern)
 + `**` 段匹配零级或多级目录；非整段 `**`（如 `a**b`、`**txt`）按单个 `*` 处理；`**` 递归不跟随目录符号链接（链接目录只产出条目、不进入），显式段（如 `linkdir/*`）按普通目录处理并跟随符号链接；终端 `**` 产出自身与全部条目（文件、目录、链接目录条目——链接目录只产出不进入）。
 + 点开头的隐藏名与普通名同等待遇：`*`、`**` 均可匹配、可进入。
 + 尾部 `/` 要求匹配项为目录；`..` 段按字面拼接（`p->glob("..")` 产出 `dir/..`）。
-+ 绝对 pattern → 以 `error()` 中断，消息 `ycPathLib::Path->glob: non-relative patterns are unsupported`；解析后无有效段（如空、`.`、`./`）→ 以 `error()` 中断，消息 `ycPathLib::Path->glob: unacceptable pattern: ...`。
++ 绝对 pattern → 抛出类型化的 `ycException` 错误，消息 `ycPathLib::Path->glob: non-relative patterns are unsupported`；解析后无有效段（如空、`.`、`./`）→ 抛出类型化的 `ycException` 错误，消息 `ycPathLib::Path->glob: unacceptable pattern: ...`。
 + 结果按字符串去重；顺序未定义（部分来自文件系统返回顺序，且同一遍内混用前插与后接），比较请按集合。
 
 **参数**
@@ -1610,7 +1610,7 @@ ycPathLib::Home()
 
 **描述**
 
-取 `HOME` 环境变量对应的路径；未设置或为空串时以 `error()` 中断。
+取 `HOME` 环境变量对应的路径；未设置或为空串时抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1635,7 +1635,7 @@ ycPathLib::CurrentFile()
 
 **描述**
 
-仅在文件加载期间的顶层调用有效；在 CIW 直接调用或加载完成后调用会以 `error()` 中断，不会返回错误值。建议在文件顶部取一次存入变量：
+仅在文件加载期间的顶层调用有效；在 CIW 直接调用或加载完成后调用会抛出类型化的 `ycException` 错误，不会返回错误值。建议在文件顶部取一次存入变量：
 
 **参数**
 
@@ -1664,7 +1664,7 @@ ycPathLib::ShellQuote(
 
 **描述**
 
-把串转成可安全拼进 shell 命令的形式。只含安全字符（字母、数字与 `_ . / : = @ % + , ^ -`）时原样返回；其余一律用单引号包裹，内部单引号转义为 `'\''`，空串得到 `''`。拼 `system()` 命令时逐参数套一层，路径里的空格与 `;` `|` `&` `>` 等元字符就不会被解释。非字符串实参以 `error()` 中断。
+把串转成可安全拼进 shell 命令的形式。只含安全字符（字母、数字与 `_ . / : = @ % + , ^ -`）时原样返回；其余一律用单引号包裹，内部单引号转义为 `'\''`，空串得到 `''`。拼 `system()` 命令时逐参数套一层，路径里的空格与 `;` `|` `&` `>` 等元字符就不会被解释。非字符串实参抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1694,7 +1694,7 @@ ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 - `open` / `readText` / `writeText` / `load` / `loadi`：打开、读取、写入或载入失败。
 - `iterdir`：目标不是目录；`glob` / `rglob`：遍历目录失败。
 
-纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误仍以原生 `error()` 中断。
+纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
 
 ```lisp
 ycTry(
