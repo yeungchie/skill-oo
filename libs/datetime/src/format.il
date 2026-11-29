@@ -99,7 +99,7 @@ procedure(_FormatToken(t_tok n_time n_nanos g_tm t_ctx "txxgt")  ; -> str
     ;   t_ctx    (str) - 出错上下文名（拼入错误消息）
     ;
     ; **返回**
-    ;   (str) - 展开结果；未知令牌时 error() 中断
+    ;   (str) - 展开结果；未知令牌时抛出类型化错误
     case(t_tok
         ("a" nth(g_tm->tm_wday _DayShort))
         ("A" nth(g_tm->tm_wday _DayLong))
@@ -140,7 +140,7 @@ procedure(_FormatToken(t_tok n_time n_nanos g_tm t_ctx "txxgt")  ; -> str
         ("N" sprintf(nil "%09d" n_nanos))
         ("L" sprintf(nil "%03d" n_nanos / fix(1e6)))
         ("%" "%")
-        (t error("%s: unknown format token %%%s" t_ctx t_tok))
+        (t ycException:::ParseError("%s: unknown format token %%%s" t_ctx t_tok)->raise(?context nil))
     )
 )
 
@@ -155,11 +155,11 @@ procedure(_FormatTime(n_time n_nanos t_pattern t_ctx "xxtt")  ; -> str
     ;   t_ctx      (str) - 出错上下文名（拼入错误消息）
     ;
     ; **返回**
-    ;   (str) - 格式化结果；模板末尾悬空 % 或未知令牌时 error() 中断
+    ;   (str) - 格式化结果；模板末尾悬空 % 或未知令牌时抛出类型化错误
     let((tm out ch i len)
         tm = timeToTm(n_time)
         unless(tm
-            error("%s: cannot convert time %A" t_ctx n_time)
+            ycException:::EncodeError("%s: cannot convert time %A" t_ctx n_time)->raise(?context nil)
         )
         out = nil
         len = length(t_pattern)
@@ -170,7 +170,7 @@ procedure(_FormatTime(n_time n_nanos t_pattern t_ctx "xxtt")  ; -> str
             then
                 i++
                 when(len < i
-                    error("%s: pattern ends with a dangling %%" t_ctx)
+                    ycException:::ParseError("%s: pattern ends with a dangling %%" t_ctx)->raise(?context nil)
                 )
                 ch = _FormatToken(substring(t_pattern i 1) n_time n_nanos tm t_ctx)
             )

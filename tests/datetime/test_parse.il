@@ -120,6 +120,8 @@ _AssertError(lambda(() ycDateTime::Parse("2026-02-29", "%F") t)
     "parse: non-leap Feb 29 rejected")
 _AssertError(lambda(() ycDateTime::Parse("2026-02-30", "%F") t)
     "parse: Feb 30 rejected")
+_AssertErrorClass(lambda(() ycDateTime::Parse("2026-02-30", "%F") t) 'ycException::ParseError
+    "parse: invalid date is ParseError")
 _AssertError(lambda(() ycDateTime::Parse("2026-13-01", "%F") t)
     "parse: month 13 rejected")
 _AssertError(lambda(() ycDateTime::Parse("2026-04-31", "%F") t)

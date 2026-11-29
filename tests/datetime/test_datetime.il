@@ -69,7 +69,11 @@ _AssertError(lambda(() ycDateTime::DateTime("1") t)  "DateTime: string rejected"
 _AssertError(lambda(() ycDateTime::DateTime() t)  "DateTime: missing time rejected")
 _AssertError(lambda(() ycDateTime::DateTime(1 2 3) t)  "DateTime: extra argument rejected")
 _AssertError(lambda(() ycDateTime::DateTime(0)->diff("x") t)  "diff: non-time rejected")
+_AssertErrorClass(lambda(() ycDateTime::DateTime(0)->diff("x") t) 'ycException::ArgumentError
+    "diff: non-time is ArgumentError")
 _AssertError(lambda(() ycDateTime::DateTime(0)->compare(nil) t)  "compare: nil rejected")
+_AssertErrorClass(lambda(() ycDateTime::DateTime(0 1000000000) t) 'ycException::RangeError
+    "DateTime: nanos range is RangeError")
 _AssertError(lambda(() ycDateTime::DateTime(0)->add(?seconds 1.5) t)
     "add: float delta rejected")
 

@@ -75,13 +75,15 @@ procedure(_DateTimeParts(g_x "g")  ; -> list[int] | nil
         (t
             let((sec ns)
                 sec = errset(g_x->epoch() nil)
-                unless(sec && car(sec) && fixp(car(sec))
-                    return(nil)
-                )
-                ns = errset(g_x->nanos() nil)
-                list(
-                    car(sec)
-                    if(ns && car(ns) && fixp(car(ns)) car(ns) 0)
+                if(sec && car(sec) && fixp(car(sec))
+                then
+                    ns = errset(g_x->nanos() nil)
+                    list(
+                        car(sec)
+                        if(ns && car(ns) && fixp(car(ns)) car(ns) 0)
+                    )
+                else
+                    nil
                 )
             )
         )
@@ -127,7 +129,7 @@ procedure(_AddSec(n_sec n_delta "xx")  ; -> int
     ; **返回**
     ;   (int) - 相加结果；结果超出 32 位秒值范围时 error() 中断
     when(2147483647 < n_sec * 1.0 + n_delta || n_sec * 1.0 + n_delta < (-2147483647 - 1)
-        error("ycDateTime::DateTime->add: the resulting time is out of the representable range")
+        ycException:::RangeError("ycDateTime::DateTime->add: the resulting time is out of the representable range")->raise(?context nil)
     )
     n_sec + n_delta
 )
@@ -146,21 +148,21 @@ procedure(DateTime(n_time \@optional n_nanos(0) "nx")  ; -> DateTime
         if(fixp(n_time)
         then
             unless(0 <= n_nanos && n_nanos < fix(1e9)
-                error("ycDateTime::DateTime: nanos must be 0..999999999, got %A" n_nanos)
+                ycException:::RangeError("ycDateTime::DateTime: nanos must be 0..999999999, got %A" n_nanos)->raise(?context nil)
             )
             sec = n_time
             ns = n_nanos
         else
             when(n_nanos != 0
-                error("ycDateTime::DateTime: nanos cannot be combined with a fractional time")
+                ycException:::ArgumentError("ycDateTime::DateTime: nanos cannot be combined with a fractional time")->raise(?context nil)
             )
             ; 先在浮点侧判断范围：fix 对越界值会静默钳位到 32 位边界
             ; SKILL 的 == 认为 NaN 与自身相等，只能靠序比较识别 NaN
             when(!(n_time < 0) && !(0 <= n_time)
-                error("ycDateTime::DateTime: time %A is not a number" n_time)
+                ycException:::ArgumentError("ycDateTime::DateTime: time %A is not a number" n_time)->raise(?context nil)
             )
             when(n_time < (-2147483647 - 1) || 2147483647 < n_time
-                error("ycDateTime::DateTime: time %A is out of the representable range" n_time)
+                ycException:::RangeError("ycDateTime::DateTime: time %A is out of the representable range" n_time)->raise(?context nil)
             )
             ; fix 向下取整（不是向零截断）：小数落在 [0,1)，再四舍五入到纳秒
             sec = fix(n_time)
@@ -169,7 +171,7 @@ procedure(DateTime(n_time \@optional n_nanos(0) "nx")  ; -> DateTime
             when(ns == fix(1e9)
                 ; 小数进位到整秒
                 when(sec == 2147483647
-                    error("ycDateTime::DateTime: time %A is out of the representable range" n_time)
+                    ycException:::RangeError("ycDateTime::DateTime: time %A is out of the representable range" n_time)->raise(?context nil)
                 )
                 ns = 0
                 sec++
@@ -188,7 +190,7 @@ procedure(Current()  ; -> DateTime
     let((now)
         now = stringToTime(getCurrentTime())
         unless(fixp(now) && 0 <= now
-            error("ycDateTime::Current: cannot read the current time")
+            ycException:::IOError("ycDateTime::Current: cannot read the current time")->raise(?context nil)
         )
         _MkDateTime(now 0)
     )
@@ -204,17 +206,19 @@ procedure(_InstallDateTime(self "g")  ; -> t
     ; **返回**
     ;   (t) - 安装完成；调用方忽略
 
-procedure(_err(t_method t_formatString \@rest l_args "ttg")  ; -> never
-    ; 按统一格式 error() 中断：消息形如 <类名>-><方法名>: <说明>。
+procedure(_err(s_class t_method t_formatString \@rest l_args "sttg")  ; -> never
+    ; 按统一格式抛出指定错误类：消息形如 <类名>-><方法名>: <说明>。
     ;
     ; **参数**
+    ;   s_class         (sym) - 错误类名
     ;   t_method        (str) - 出错的方法名
     ;   t_formatString  (str) - 错误说明格式串（lsprintf 格式）
     ;   l_args          (list) - 变参：格式串实参
     ;
     ; **返回**
-    ;   (never) - 总是调用 error()，不返回
-    error("%A->%s: %s" className(self) t_method apply('lsprintf t_formatString l_args))
+    ;   (never) - 总是抛出错误对象，不返回
+    apply(s_class list(lsprintf("%A->%s: %s" className(self) t_method
+        apply('lsprintf t_formatString l_args))))->raise(?context nil)
 )
 
 procedure(_tm(self t_method "gt")  ; -> tm
@@ -228,7 +232,7 @@ procedure(_tm(self t_method "gt")  ; -> tm
     let((tm)
         tm = timeToTm(self->_data->time)
         unless(tm
-            _err(t_method "cannot convert time %A" self->_data->time)
+            _err('ycException:::RangeError t_method "cannot convert time %A" self->_data->time)
         )
         tm
     )
@@ -375,7 +379,7 @@ self->add = lambda((\@key (seconds 0) (minutes 0) (hours 0) (days 0) (millis 0) 
         ; 整秒增量用浮点求和（double 对整数精确），避免 32 位乘积溢出，也允许抵消组合
         dsec = seconds + minutes * 60.0 + hours * 3600.0 + days * 86400.0
         when(dsec < (-2147483647 - 1) || 2147483647 < dsec
-            _err("add" "the delta is too large to represent")
+            _err('ycException:::RangeError "add" "the delta is too large to represent")
         )
         dsec = fix2(dsec)
         sec = _AddSec(self->_data->time dsec)
@@ -410,7 +414,7 @@ self->diff = lambda((g_other "g")  ; -> float
     let((other sec ns)
         other = _DateTimeParts(g_other)
         unless(other
-            _err("diff" "expected a DateTime or an integer time, got %A" g_other)
+            _err('ycException:::ArgumentError "diff" "expected a DateTime or an integer time, got %A" g_other)
         )
         ; 两端秒值之差可能超过 32 位，先转浮点再算
         sec = self->_data->time * 1.0 - car(other)
@@ -434,7 +438,7 @@ self->compare = lambda((g_other "g")  ; -> int
     let((other o_sec o_ns)
         other = _DateTimeParts(g_other)
         unless(other
-            _err("compare" "expected a DateTime or an integer time, got %A" g_other)
+            _err('ycException:::ArgumentError "compare" "expected a DateTime or an integer time, got %A" g_other)
         )
         o_sec = car(other)
         o_ns = cadr(other)

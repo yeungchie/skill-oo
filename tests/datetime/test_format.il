@@ -156,6 +156,8 @@ let((p)
 let((p)
     p = ycDateTime::DateTime(0)
     _AssertError(lambda(() p->format("%Q") t)  "format: unknown token rejected")
+    _AssertErrorClass(lambda(() p->format("%Q") t) 'ycException::ParseError
+        "format: unknown token is ParseError")
     _AssertErrorMsg(lambda(() p->format("%Q") t)
         "unknown format token"  "format: unknown token message")
     _AssertError(lambda(() p->format("%Z") t)  "format: timezone token unsupported")

@@ -134,7 +134,7 @@ procedure(_ExpandPattern(t_pattern t_ctx "tt")  ; -> str
     ;   t_ctx      (str) - 出错上下文名（拼入错误消息）
     ;
     ; **返回**
-    ;   (str) - 只含基础令牌的模板；末尾悬空 % 时 error() 中断
+    ;   (str) - 只含基础令牌的模板；末尾悬空 % 时抛出类型化错误
     let((out i len ch tok rep)
         len = length(t_pattern)
         i = 1
@@ -143,7 +143,7 @@ procedure(_ExpandPattern(t_pattern t_ctx "tt")  ; -> str
             if(ch == "%"
             then
                 when(len < i + 1
-                    error("%s: pattern ends with a dangling %%" t_ctx)
+                    ycException:::ParseError("%s: pattern ends with a dangling %%" t_ctx)->raise(?context nil)
                 )
                 tok = substring(t_pattern i + 1 1)
                 rep = case(tok
@@ -185,7 +185,7 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
     ;
     ; **返回**
     ;   (list[int]) - (Unix 秒, 纳秒)；文本与模板不匹配、字段越界、
-    ;                 日期不存在（如 2 月 30 日）、DST 空洞或明示的星期/序日不一致时 error() 中断
+    ;                 日期不存在（如 2 月 30 日）、DST 空洞或明示的星期/序日不一致时抛出类型化错误
     let((pat plen pp tlen pos ch tok res
          year short century month mday
          hour hour12 minute second ampm
@@ -206,10 +206,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("Y"
                         res = _ParseDigits(t_text pos 1 4)
                         unless(res
-                            error("%s: expected a year at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a year at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(year != nil
-                            error("%s: duplicate %%Y" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%Y" t_ctx)->raise(?context nil)
                         )
                         year = car(res)
                         pos = cadr(res)
@@ -217,10 +217,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("y"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a two-digit year at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a two-digit year at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(short != nil
-                            error("%s: duplicate %%y" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%y" t_ctx)->raise(?context nil)
                         )
                         short = car(res)
                         pos = cadr(res)
@@ -228,10 +228,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("C"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a century at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a century at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(century != nil
-                            error("%s: duplicate %%C" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%C" t_ctx)->raise(?context nil)
                         )
                         century = car(res)
                         pos = cadr(res)
@@ -239,10 +239,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("m"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a month at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a month at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(month != nil
-                            error("%s: duplicate month field" t_ctx)
+                            ycException:::ParseError("%s: duplicate month field" t_ctx)->raise(?context nil)
                         )
                         month = car(res)
                         pos = cadr(res)
@@ -250,10 +250,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("d"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a day at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a day at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(mday != nil
-                            error("%s: duplicate day field" t_ctx)
+                            ycException:::ParseError("%s: duplicate day field" t_ctx)->raise(?context nil)
                         )
                         mday = car(res)
                         pos = cadr(res)
@@ -264,10 +264,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                         )
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a day at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a day at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(mday != nil
-                            error("%s: duplicate day field" t_ctx)
+                            ycException:::ParseError("%s: duplicate day field" t_ctx)->raise(?context nil)
                         )
                         mday = car(res)
                         pos = cadr(res)
@@ -275,10 +275,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("H"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected an hour at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected an hour at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(hour != nil || hour12 != nil
-                            error("%s: duplicate hour field" t_ctx)
+                            ycException:::ParseError("%s: duplicate hour field" t_ctx)->raise(?context nil)
                         )
                         hour = car(res)
                         pos = cadr(res)
@@ -286,10 +286,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("I"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected an hour at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected an hour at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(hour != nil || hour12 != nil
-                            error("%s: duplicate hour field" t_ctx)
+                            ycException:::ParseError("%s: duplicate hour field" t_ctx)->raise(?context nil)
                         )
                         hour12 = car(res)
                         pos = cadr(res)
@@ -297,10 +297,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("M"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a minute at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a minute at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(minute != nil
-                            error("%s: duplicate minute field" t_ctx)
+                            ycException:::ParseError("%s: duplicate minute field" t_ctx)->raise(?context nil)
                         )
                         minute = car(res)
                         pos = cadr(res)
@@ -308,10 +308,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("S"
                         res = _ParseDigits(t_text pos 1 2)
                         unless(res
-                            error("%s: expected a second at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a second at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(second != nil
-                            error("%s: duplicate second field" t_ctx)
+                            ycException:::ParseError("%s: duplicate second field" t_ctx)->raise(?context nil)
                         )
                         second = car(res)
                         pos = cadr(res)
@@ -319,10 +319,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("j"
                         res = _ParseDigits(t_text pos 1 3)
                         unless(res
-                            error("%s: expected a day-of-year at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a day-of-year at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(yday != nil
-                            error("%s: duplicate %%j" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%j" t_ctx)->raise(?context nil)
                         )
                         yday = car(res)
                         pos = cadr(res)
@@ -330,10 +330,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("w"
                         res = _ParseDigits(t_text pos 1 1)
                         unless(res
-                            error("%s: expected a weekday at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a weekday at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(wday != nil || wdayISO != nil
-                            error("%s: duplicate weekday field" t_ctx)
+                            ycException:::ParseError("%s: duplicate weekday field" t_ctx)->raise(?context nil)
                         )
                         wday = car(res)
                         pos = cadr(res)
@@ -341,10 +341,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("u"
                         res = _ParseDigits(t_text pos 1 1)
                         unless(res
-                            error("%s: expected a weekday at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a weekday at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(wday != nil || wdayISO != nil
-                            error("%s: duplicate weekday field" t_ctx)
+                            ycException:::ParseError("%s: duplicate weekday field" t_ctx)->raise(?context nil)
                         )
                         wdayISO = car(res)
                         pos = cadr(res)
@@ -352,10 +352,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("p"
                         res = _ParseName(t_text pos list("AM" "PM"))
                         unless(res
-                            error("%s: expected AM or PM at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected AM or PM at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(ampm != nil
-                            error("%s: duplicate %%p" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%p" t_ctx)->raise(?context nil)
                         )
                         ampm = car(res)
                         pos = cadr(res)
@@ -363,10 +363,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("P"
                         res = _ParseName(t_text pos list("AM" "PM"))
                         unless(res
-                            error("%s: expected AM or PM at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected AM or PM at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(ampm != nil
-                            error("%s: duplicate %%p" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%p" t_ctx)->raise(?context nil)
                         )
                         ampm = car(res)
                         pos = cadr(res)
@@ -374,10 +374,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("a"
                         res = _ParseName(t_text pos _DayShort)
                         unless(res
-                            error("%s: expected a weekday name at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a weekday name at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(wday != nil || wdayISO != nil
-                            error("%s: duplicate weekday field" t_ctx)
+                            ycException:::ParseError("%s: duplicate weekday field" t_ctx)->raise(?context nil)
                         )
                         wday = car(res)
                         pos = cadr(res)
@@ -385,10 +385,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("A"
                         res = _ParseName(t_text pos _DayLong)
                         unless(res
-                            error("%s: expected a weekday name at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a weekday name at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(wday != nil || wdayISO != nil
-                            error("%s: duplicate weekday field" t_ctx)
+                            ycException:::ParseError("%s: duplicate weekday field" t_ctx)->raise(?context nil)
                         )
                         wday = car(res)
                         pos = cadr(res)
@@ -396,10 +396,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("b"
                         res = _ParseName(t_text pos _MonthShort)
                         unless(res
-                            error("%s: expected a month name at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a month name at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(month != nil
-                            error("%s: duplicate month field" t_ctx)
+                            ycException:::ParseError("%s: duplicate month field" t_ctx)->raise(?context nil)
                         )
                         month = car(res) + 1
                         pos = cadr(res)
@@ -407,10 +407,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("h"
                         res = _ParseName(t_text pos _MonthShort)
                         unless(res
-                            error("%s: expected a month name at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a month name at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(month != nil
-                            error("%s: duplicate month field" t_ctx)
+                            ycException:::ParseError("%s: duplicate month field" t_ctx)->raise(?context nil)
                         )
                         month = car(res) + 1
                         pos = cadr(res)
@@ -418,10 +418,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("B"
                         res = _ParseName(t_text pos _MonthLong)
                         unless(res
-                            error("%s: expected a month name at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a month name at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(month != nil
-                            error("%s: duplicate month field" t_ctx)
+                            ycException:::ParseError("%s: duplicate month field" t_ctx)->raise(?context nil)
                         )
                         month = car(res) + 1
                         pos = cadr(res)
@@ -429,10 +429,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("s"
                         res = _ParseSigned(t_text pos)
                         unless(res
-                            error("%s: expected an integer time at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected an integer time at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(epoch != nil
-                            error("%s: duplicate %%s" t_ctx)
+                            ycException:::ParseError("%s: duplicate %%s" t_ctx)->raise(?context nil)
                         )
                         epoch = car(res)
                         pos = cadr(res)
@@ -441,10 +441,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("N"
                         res = _ParseDigits(t_text pos 1 9)
                         unless(res
-                            error("%s: expected fractional seconds at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected fractional seconds at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(nanos != nil
-                            error("%s: duplicate fractional seconds" t_ctx)
+                            ycException:::ParseError("%s: duplicate fractional seconds" t_ctx)->raise(?context nil)
                         )
                         digits = cadr(res) - pos
                         nanos = car(res) * nth(9 - digits _Pow10)
@@ -453,10 +453,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     ("L"
                         res = _ParseDigits(t_text pos 1 3)
                         unless(res
-                            error("%s: expected milliseconds at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected milliseconds at position %d" t_ctx pos)->raise(?context nil)
                         )
                         when(nanos != nil || millis != nil
-                            error("%s: duplicate fractional seconds" t_ctx)
+                            ycException:::ParseError("%s: duplicate fractional seconds" t_ctx)->raise(?context nil)
                         )
                         digits = cadr(res) - pos
                         millis = car(res) * nth(3 - digits _Pow10)
@@ -464,36 +464,36 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     )
                     ("n"
                         unless(substring(t_text pos 1) == "\n"
-                            error("%s: expected a newline at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a newline at position %d" t_ctx pos)->raise(?context nil)
                         )
                         pos++
                     )
                     ("t"
                         unless(substring(t_text pos 1) == "\t"
-                            error("%s: expected a tab at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected a tab at position %d" t_ctx pos)->raise(?context nil)
                         )
                         pos++
                     )
                     ("%"
                         unless(substring(t_text pos 1) == "%"
-                            error("%s: expected %% at position %d" t_ctx pos)
+                            ycException:::ParseError("%s: expected %% at position %d" t_ctx pos)->raise(?context nil)
                         )
                         pos++
                     )
                     (t
-                        error("%s: cannot parse token %%%s" t_ctx tok)
+                        ycException:::ParseError("%s: cannot parse token %%%s" t_ctx tok)->raise(?context nil)
                     )
                 )
             else
                 unless(substring(t_text pos 1) == ch
-                    error("%s: expected %A at position %d" t_ctx ch pos)
+                    ycException:::ParseError("%s: expected %A at position %d" t_ctx ch pos)->raise(?context nil)
                 )
                 pos++
                 pp++
             )
         )
         unless(tlen + 1 == pos
-            error("%s: unexpected trailing text %A" t_ctx substring(t_text pos))
+            ycException:::ParseError("%s: unexpected trailing text %A" t_ctx substring(t_text pos))->raise(?context nil)
         )
 
         if(epoch != nil
@@ -502,10 +502,10 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     || mday != nil || hour != nil || hour12 != nil
                     || minute != nil || second != nil || ampm != nil
                     || wday != nil || wdayISO != nil || yday != nil
-                error("%s: %%s cannot be combined with date/time tokens" t_ctx)
+                ycException:::ParseError("%s: %%s cannot be combined with date/time tokens" t_ctx)->raise(?context nil)
             )
             when(nanos != nil && millis != nil
-                error("%s: %%N cannot be combined with %%L" t_ctx)
+                ycException:::ParseError("%s: %%N cannot be combined with %%L" t_ctx)->raise(?context nil)
             )
             when(nanos == nil && millis != nil
                 nanos = millis * fix(1e6)
@@ -514,16 +514,16 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                 nanos = 0
             )
             when(epochSign < 0 && nanos != 0
-                error("%s: a negative epoch cannot carry a fractional part; use %%F %%T.%%N" t_ctx)
+                ycException:::ParseError("%s: a negative epoch cannot carry a fractional part; use %%F %%T.%%N" t_ctx)->raise(?context nil)
             )
             list(epoch nanos)
         else
             ; --- year ---
             when(century != nil && short == nil
-                error("%s: %%C requires %%y" t_ctx)
+                ycException:::ParseError("%s: %%C requires %%y" t_ctx)->raise(?context nil)
             )
             when(year != nil && (short != nil || century != nil)
-                error("%s: %%Y cannot be combined with %%y or %%C" t_ctx)
+                ycException:::ParseError("%s: %%Y cannot be combined with %%y or %%C" t_ctx)->raise(?context nil)
             )
             when(year == nil && short != nil
                 when(century == nil
@@ -532,38 +532,38 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                 year = century * 100 + short
             )
             unless(year != nil
-                error("%s: pattern has no year field" t_ctx)
+                ycException:::ParseError("%s: pattern has no year field" t_ctx)->raise(?context nil)
             )
 
             ; --- month and day (or day-of-year) ---
             when(yday != nil && (month == nil || mday == nil)
                 when(month != nil || mday != nil
-                    error("%s: %%j cannot be combined with a partial month/day" t_ctx)
+                    ycException:::ParseError("%s: %%j cannot be combined with a partial month/day" t_ctx)->raise(?context nil)
                 )
                 when(yday < 1 || 366 < yday
-                    error("%s: day-of-year %d is out of range" t_ctx yday)
+                    ycException:::ParseError("%s: day-of-year %d is out of range" t_ctx yday)->raise(?context nil)
                 )
                 when(yday == 366 && !_IsLeapYear(year)
-                    error("%s: day-of-year 366 is invalid for %04d" t_ctx year)
+                    ycException:::ParseError("%s: day-of-year 366 is invalid for %04d" t_ctx year)->raise(?context nil)
                 )
                 md = _MonthDayFromYday(year yday)
                 month = car(md)
                 mday = cadr(md)
             )
             unless(month != nil && mday != nil
-                error("%s: pattern needs month and day, or %%j" t_ctx)
+                ycException:::ParseError("%s: pattern needs month and day, or %%j" t_ctx)->raise(?context nil)
             )
             when(month < 1 || 12 < month
-                error("%s: month %d is out of range" t_ctx month)
+                ycException:::ParseError("%s: month %d is out of range" t_ctx month)->raise(?context nil)
             )
             when(mday < 1 || _MonthLength(year month) < mday
-                error("%s: day %d is invalid for %04d-%02d" t_ctx mday year month)
+                ycException:::ParseError("%s: day %d is invalid for %04d-%02d" t_ctx mday year month)->raise(?context nil)
             )
 
             ; --- time ---
             when(hour12 != nil
                 when(hour12 < 1 || 12 < hour12
-                    error("%s: hour %d is out of range for %%I" t_ctx hour12)
+                    ycException:::ParseError("%s: hour %d is out of range for %%I" t_ctx hour12)->raise(?context nil)
                 )
                 hour = remainder(hour12 12) + if(ampm == 1 12 0)
             )
@@ -571,33 +571,33 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                 hour = 0
             )
             when(hour < 0 || 23 < hour
-                error("%s: hour %d is out of range" t_ctx hour)
+                ycException:::ParseError("%s: hour %d is out of range" t_ctx hour)->raise(?context nil)
             )
             when(ampm != nil && hour12 == nil
                 when((hour < 12 && ampm == 1) || (12 <= hour && ampm == 0)
-                    error("%s: %%p conflicts with %%H" t_ctx)
+                    ycException:::ParseError("%s: %%p conflicts with %%H" t_ctx)->raise(?context nil)
                 )
             )
             when(minute == nil
                 minute = 0
             )
             when(minute < 0 || 59 < minute
-                error("%s: minute %d is out of range" t_ctx minute)
+                ycException:::ParseError("%s: minute %d is out of range" t_ctx minute)->raise(?context nil)
             )
             when(second == nil
                 second = 0
             )
             when(second < 0 || 59 < second
-                error("%s: second %d is out of range" t_ctx second)
+                ycException:::ParseError("%s: second %d is out of range" t_ctx second)->raise(?context nil)
             )
             when(wdayISO != nil
                 when(wdayISO < 1 || 7 < wdayISO
-                    error("%s: ISO weekday %d is out of range" t_ctx wdayISO)
+                    ycException:::ParseError("%s: ISO weekday %d is out of range" t_ctx wdayISO)->raise(?context nil)
                 )
                 wday = remainder(wdayISO 7)
             )
             when(wday != nil && (wday < 0 || 6 < wday)
-                error("%s: weekday %d is out of range" t_ctx wday)
+                ycException:::ParseError("%s: weekday %d is out of range" t_ctx wday)->raise(?context nil)
             )
 
             ; --- build and verify ---
@@ -611,7 +611,7 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
             tm->tm_isdst = -1
             epoch = tmToTime(tm)
             unless(fixp(epoch)
-                error("%s: cannot convert %A to a time value" t_ctx t_text)
+                ycException:::ParseError("%s: cannot convert %A to a time value" t_ctx t_text)->raise(?context nil)
             )
             tm = timeToTm(epoch)
             unless(tm
@@ -619,18 +619,18 @@ procedure(_ParseTime(t_text t_pattern t_ctx "ttt")  ; -> list[int]
                     && tm->tm_mday == mday && tm->tm_hour == hour
                     && tm->tm_min == minute && tm->tm_sec == second
                 when(year < 1902 || 2037 < year
-                    error("%s: year %d is outside the representable time range" t_ctx year)
+                    ycException:::ParseError("%s: year %d is outside the representable time range" t_ctx year)->raise(?context nil)
                 )
-                error("%s: invalid local time %A" t_ctx t_text)
+                ycException:::ParseError("%s: invalid local time %A" t_ctx t_text)->raise(?context nil)
             )
             when(wday != nil && tm->tm_wday != wday
-                error("%s: weekday does not match %A" t_ctx t_text)
+                ycException:::ParseError("%s: weekday does not match %A" t_ctx t_text)->raise(?context nil)
             )
             when(yday != nil && tm->tm_yday + 1 != yday
-                error("%s: day-of-year does not match %A" t_ctx t_text)
+                ycException:::ParseError("%s: day-of-year does not match %A" t_ctx t_text)->raise(?context nil)
             )
             when(nanos != nil && millis != nil
-                error("%s: %%N cannot be combined with %%L" t_ctx)
+                ycException:::ParseError("%s: %%N cannot be combined with %%L" t_ctx)->raise(?context nil)
             )
             when(nanos == nil && millis != nil
                 nanos = millis * fix(1e6)
@@ -653,7 +653,7 @@ procedure(Parse(t_text \@optional t_pattern("%F %T") "tt")  ; -> DateTime
     ;
     ; **返回**
     ;   (DateTime) - 解析结果（驻留实例）；文本与模板不匹配、字段越界、
-    ;                 日期不存在或明示的星期/序日不一致时 error() 中断
+    ;                 日期不存在或明示的星期/序日不一致时抛出类型化错误
     let((res)
         res = _ParseTime(t_text t_pattern "ycDateTime::Parse")
         _MkDateTime(car(res) cadr(res))
