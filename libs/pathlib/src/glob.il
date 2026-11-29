@@ -188,7 +188,12 @@ self->iterdir = lambda(()  ; -> list[Path] | nil
     let((str)
         str = self->str()
         unless(self->isDir()
-            _error("iterdir" "not a directory: '%s'" str)
+            _error("iterdir" "not a directory: '%s'" str
+                ?errorClass if(self->exists()
+                    'ycException::NotADirectoryError
+                    if(self->isSymlink()
+                        'ycException::BrokenSymlinkError
+                        'ycException::PathNotFoundError)))
         )
         mapcar(lambda((t_s "t") self->join(t_s))
             _DirNames(str)

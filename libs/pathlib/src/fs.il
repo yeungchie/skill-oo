@@ -58,6 +58,13 @@ procedure(_error(t_method t_formatString \@key (errorClass 'ycPathLib::IOError) 
     )
 )
 
+procedure(_MissingClass(g_path "g")  ; -> sym
+    if(g_path->isSymlink()
+        'ycException::BrokenSymlinkError
+        'ycException::PathNotFoundError
+    )
+)
+
 self->exists = lambda(()  ; -> t | nil
     ; 判断路径指向的条目是否存在。
     ;
@@ -122,7 +129,7 @@ self->size = lambda(()  ; -> int
     let((str)
         str = self->str()
         unless(self->exists()
-            _error("size" "no such file: %s" str)
+            _error("size" "no such file: %s" str ?errorClass _MissingClass(self))
         )
         fileLength(_FsName(str))
     )
@@ -136,11 +143,11 @@ self->mtime = lambda(()  ; -> int
     let((str time)
         str = self->str()
         unless(self->exists()
-            _error("mtime" "no such file: %s" str)
+            _error("mtime" "no such file: %s" str ?errorClass _MissingClass(self))
         )
         time = fileTimeModified(_FsName(str))
         unless(time
-            _error("mtime" "no such file: %s" str)
+            _error("mtime" "no such file: %s" str ?errorClass 'ycException::PathNotFoundError)
         )
         time
     )

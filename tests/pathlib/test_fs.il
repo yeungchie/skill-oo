@@ -44,7 +44,7 @@ let((p_f)
     _Assert(p_f->size() == 1  "size: file size")
     _Assert(numberp(p_f->mtime()) && p_f->mtime() > 0  "mtime: file mtime positive")
     _Assert(numberp(p_base->mtime())  "mtime: dir mtime number")
-    _AssertErrorClass(lambda(() p_base->join("missing.txt")->size() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_base->join("missing.txt")->size() t) 'ycException::PathNotFoundError
         "size: missing file is typed as IO error")
     _AssertError(lambda(() p_base->join("missing.txt")->mtime() t)  "mtime: missing file errors")
 )
@@ -53,7 +53,7 @@ let((p_f)
 let((p_sub names)
     p_sub = p_base->join("sub")
     p_sub->mkdir()
-    _AssertErrorClass(lambda(() p_base->join("hello.txt")->iterdir() t) 'ycPathLib::IOError
+    _AssertErrorClass(lambda(() p_base->join("hello.txt")->iterdir() t) 'ycException::NotADirectoryError
         "iterdir: non-directory is typed as IO error")
     names = _Sl(p_base->iterdir())
     _Assert(length(names) == 3  "iterdir: three entries")
