@@ -89,6 +89,11 @@ _AssertErrorMsg(
     "ycTabulate::Render: unknown format"
     "render: format"
 )
+_AssertErrorClass(
+    lambda(() ycTabulate::Render(list(list("a")) ?format "html"))
+    'ycException::NotSupportedError
+    "render: format is NotSupportedError"
+)
 _AssertErrorMsg(
     lambda(() ycTabulate::Render(list(list("a")) ?align "justify"))
     "ycTabulate::Render: unknown align"
@@ -103,6 +108,16 @@ _AssertErrorMsg(
     lambda(() ycTabulate::Render(list(list("a")) ?maxColWidth 0))
     "ycTabulate::Render: maxColWidth must be"
     "render: maxColWidth"
+)
+_AssertErrorClass(
+    lambda(() ycTabulate::Render(list(list("a")) ?maxColWidth 0))
+    'ycException::RangeError
+    "render: maxColWidth range is RangeError"
+)
+_AssertErrorClass(
+    lambda(() ycTabulate::Render(list(list("a")) ?align "justify"))
+    'ycException::ArgumentError
+    "render: align is ArgumentError"
 )
 _AssertErrorMsg(
     lambda(() ycTabulate::Render(list(list("a")) ?maxColWidth 3.5))

@@ -20,10 +20,10 @@ procedure(_CheckUnit(t_ctx t_unit n_amb "ttx")  ; -> nil
     ; **返回**
     ;   (nil) - 合法时无返回值；非法时报错
     unless(t_unit == "display" || t_unit == "char"
-        error("%s: unknown unit %A" t_ctx t_unit)
+        ycException:::NotSupportedError("%s: unknown unit %A" t_ctx t_unit)->raise(?context nil)
     )
     when(t_unit == "display" && !(n_amb == 1 || n_amb == 2)
-        error("%s: ambiguous must be 1 or 2" t_ctx)
+        ycException:::ArgumentError("%s: ambiguous must be 1 or 2" t_ctx)->raise(?context nil)
     )
 )
 
@@ -241,7 +241,7 @@ procedure(_NormalizeAlign(g_align n_cols "gx")  ; -> list[str]
         if(stringp(g_align)
         then
             unless(member(g_align '("left" "right" "center" "decimal"))
-                error("ycTabulate::Render: unknown align %A" g_align)
+                ycException:::ArgumentError("ycTabulate::Render: unknown align %A" g_align)->raise(?context nil)
             )
             for(i 1 n_cols
                 res = tconc(res g_align)
@@ -250,16 +250,16 @@ procedure(_NormalizeAlign(g_align n_cols "gx")  ; -> list[str]
             if(listp(g_align)
             then
                 unless(length(g_align) == n_cols
-                    error("ycTabulate::Render: align list has %d entries for %d columns" length(g_align) n_cols)
+                    ycException:::ArgumentError("ycTabulate::Render: align list has %d entries for %d columns" length(g_align) n_cols)->raise(?context nil)
                 )
                 foreach(item g_align
                     unless(stringp(item) && member(item '("left" "right" "center" "decimal"))
-                        error("ycTabulate::Render: unknown align %A" item)
+                        ycException:::ArgumentError("ycTabulate::Render: unknown align %A" item)->raise(?context nil)
                     )
                     res = tconc(res item)
                 )
             else
-                error("ycTabulate::Render: align must be a string or a list (%A)" g_align)
+                ycException:::ArgumentError("ycTabulate::Render: align must be a string or a list (%A)" g_align)->raise(?context nil)
             )
         )
         car(res)

@@ -26,26 +26,26 @@ procedure(Render(l_rows \@key (headers nil) (format "simple") (align "left") (fl
     ; **返回**
     ;   (str) - 表格文本；无列时为空串
     unless(l_rows == nil || listp(l_rows)
-        error("ycTabulate::Render: rows must be a list (%A)" l_rows)
+        ycException:::ArgumentError("ycTabulate::Render: rows must be a list (%A)" l_rows)->raise(?context nil)
     )
     unless(headers == nil || listp(headers)
-        error("ycTabulate::Render: headers must be a list or nil (%A)" headers)
+        ycException:::ArgumentError("ycTabulate::Render: headers must be a list or nil (%A)" headers)->raise(?context nil)
     )
     unless(format == "plain" || format == "simple" || format == "grid" || format == "pipe"
-        error("ycTabulate::Render: unknown format %A" format)
+        ycException:::NotSupportedError("ycTabulate::Render: unknown format %A" format)->raise(?context nil)
     )
     unless(stringp(floatFmt)
-        error("ycTabulate::Render: floatFmt must be a string (%A)" floatFmt)
+        ycException:::ArgumentError("ycTabulate::Render: floatFmt must be a string (%A)" floatFmt)->raise(?context nil)
     )
     unless(stringp(missingVal)
-        error("ycTabulate::Render: missingVal must be a string (%A)" missingVal)
+        ycException:::ArgumentError("ycTabulate::Render: missingVal must be a string (%A)" missingVal)->raise(?context nil)
     )
     unless(maxColWidth == nil || (fixp(maxColWidth) && maxColWidth >= 1)
-        error("ycTabulate::Render: maxColWidth must be nil or a positive integer (%A)" maxColWidth)
+        ycException:::RangeError("ycTabulate::Render: maxColWidth must be nil or a positive integer (%A)" maxColWidth)->raise(?context nil)
     )
     _CheckUnit("ycTabulate::Render" unit ambiguous)
     unless(errset(sprintf(nil floatFmt 0.0) nil)
-        error("ycTabulate::Render: invalid floatFmt %A" floatFmt)
+        ycException:::ArgumentError("ycTabulate::Render: invalid floatFmt %A" floatFmt)->raise(?context nil)
     )
     let((cols row head cellRows aligns decs widths)
         cols = cond(
@@ -67,15 +67,15 @@ procedure(Render(l_rows \@key (headers nil) (format "simple") (align "left") (fl
             foreach(row2 l_rows
                 row++
                 unless(listp(row2)
-                    error("ycTabulate::Render: row %d is not a list" row)
+                    ycException:::ArgumentError("ycTabulate::Render: row %d is not a list" row)->raise(?context nil)
                 )
                 unless(length(row2) == cols
-                    error(
+                    ycException:::ArgumentError(
                         "ycTabulate::Render: row %d has %d cells, expected %d"
                         row
                         length(row2)
                         cols
-                    )
+                    )->raise(?context nil)
                 )
                 let((cells)
                     foreach(cell row2

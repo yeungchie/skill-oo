@@ -80,7 +80,7 @@ ycTabulate::Render(
 
 把行数据渲染为文本表格。每行须为列表且各行列数相同；`?headers` 为 nil 或与列数等长的列表。单元格转换：字符串原样；`nil` 替换为 `?missingVal`；整数按 `%d`；浮点按 `?floatFmt`；其他类型按 `%A`。
 
-列宽取该列表头与各单元格物理行的最大宽度；`?maxColWidth` 非 nil 时先折行再取宽度。`?format` 选择输出样式（见[格式](#格式)），`?align` 选择对齐方式（见[对齐](#对齐)）。无列（无表头且无行）时返回空串。行不齐、表头与行宽不一致、格式/对齐选项非法、浮点格式不可用等情形以 `error()` 中断。
+列宽取该列表头与各单元格物理行的最大宽度；`?maxColWidth` 非 nil 时先折行再取宽度。`?format` 选择输出样式（见[格式](#格式)），`?align` 选择对齐方式（见[对齐](#对齐)）。无列（无表头且无行）时返回空串。行不齐、表头与行宽不一致、对齐或浮点格式非法等情形抛出 `ycException::ArgumentError`，未知格式抛出 `ycException::NotSupportedError`，`?maxColWidth` 越界抛出 `ycException::RangeError`。
 
 **参数**
 
@@ -128,7 +128,7 @@ ycTabulate::Render(
 | 1 | East Asian Ambiguous 字符按 1 列计 |
 | 2 | East Asian Ambiguous 字符按 2 列计 |
 
-其他 `?format`、`?align`、`?unit` 值以 `error()` 中断；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略；`?align` 为列表时长度须等于列数，否则以 `error()` 中断。
+未知 `?format` / `?unit` 抛出 `ycException::NotSupportedError`，非法 `?align` 抛出 `ycException::ArgumentError`；`?ambiguous` 仅在 `?unit "display"` 时校验，`"char"` 模式忽略；`?align` 为列表时长度须等于列数，否则抛出 `ycException::ArgumentError`。
 
 **返回值**
 
@@ -160,7 +160,7 @@ ycTabulate::Render(list(list("a" 1) list("bb" 22)) ?headers list("name" "n") ?al
 ;    bb    22
 
 ycTabulate::Render(list(list("a" 1)) ?format "unknown")
-; => 以 error() 中断（未知格式）
+; => 抛出 ycException::NotSupportedError（未知格式）
 ```
 
 ## 格式
