@@ -47,6 +47,11 @@ _AssertErrorMsg(
     "ycUnits::Format: precision must be"
     "format: precision zero"
 )
+_AssertErrorClass(
+    lambda(() ycUnits::Format(1 ?precision 0))
+    'ycException::RangeError
+    "format: precision range is RangeError"
+)
 _AssertErrorMsg(
     lambda(() ycUnits::Format(1 ?precision 16))
     "ycUnits::Format: precision must be"

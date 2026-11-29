@@ -68,6 +68,11 @@ _AssertErrorMsg(
     "ycUnits::Parse: expected a number"
     "parse: non-number"
 )
+_AssertErrorClass(
+    lambda(() ycUnits::Parse("abc"))
+    'ycException::ParseError
+    "parse: non-number is ParseError"
+)
 _AssertErrorMsg(
     lambda(() ycUnits::Parse("1e"))
     "ycUnits::Parse: invalid exponent"

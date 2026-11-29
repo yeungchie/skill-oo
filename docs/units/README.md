@@ -11,7 +11,7 @@ Cadence SKILL++ 的 SI 工程计数与单位库：工程计数解析、格式化
 + 前缀区分大小写：`m` 为 milli、`M` 为 mega；femto 为小写 `f`，大写 `F` 是法拉单位。解析还接受 `K`（kilo 别名）与 `%`（0.01）。
 + 数值与后缀之间有空白时，后缀整体作为单位、不识别前缀：`"1m"` → 0.001，`"1 m"` → 1 米；`"1T"` → 1e12，`"1 T"` → 1 特斯拉。
 + 单位后缀按字符串保留，不做物理量纲或复合单位换算。
-+ 记法约定：例程注释中 `; =>` 标记返回值，错误行为写作「以 `error()` 中断」；库内校验错误以 `ycUnits::<过程>:` 为前缀，参数类型错误由参数绑定直接报告 `argument #N ...`。
++ 记法约定：例程注释中 `; =>` 标记返回值，错误行为写作「抛出 `ycException::<类>`」；库内校验错误以 `ycUnits::<过程>:` 为前缀，参数类型错误由参数绑定直接报告 `argument #N ...`。
 
 ## 快速上手
 
@@ -44,7 +44,7 @@ ycUnits::Parse(t_text)
 
 **描述**
 
-解析工程计数串，返回 `(数值 单位)`。数值部分支持符号、整数/小数与科学计数法；后缀按[前缀与单位规则](#前缀与单位规则)拆成前缀倍率与单位。数值与后缀之间允许空白；后缀内部空白、非法数值、空串以 `error()` 中断。
+解析工程计数串，返回 `(数值 单位)`。数值部分支持符号、整数/小数与科学计数法；后缀按[前缀与单位规则](#前缀与单位规则)拆成前缀倍率与单位。数值与后缀之间允许空白；后缀内部空白、非法数值、空串抛出 `ycException::ParseError`。
 
 **参数**
 
@@ -68,9 +68,9 @@ ycUnits::Parse("1f")       ; => (1e-15 "")
 ycUnits::Parse("1e3")      ; => (1000.0 "")
 ycUnits::Parse("-2.5u")    ; => (-2.5e-06 "")
 ycUnits::Parse("abc")
-; => 以 error() 中断（缺少数值）
+; => 抛出 ycException::ParseError（缺少数值）
 ycUnits::Parse("1e")
-; => 以 error() 中断（指数缺少数字）
+; => 抛出 ycException::ParseError（指数缺少数字）
 ```
 
 ### ycUnits::Format <sub>`function`</sub>
@@ -114,7 +114,7 @@ ycUnits::Format(2.5e-6 ?unit "F")             ; => "2.5uF"
 ycUnits::Format(0 ?unit "F")                  ; => "0F"
 ycUnits::Format(1e30)                         ; => "1e+30"
 ycUnits::Format(1 ?precision 0)
-; => 以 error() 中断（精度须为 1–15）
+; => 抛出 ycException::RangeError（精度须为 1–15）
 ```
 
 ### ycUnits::ToNumber <sub>`function`</sub>

@@ -215,7 +215,7 @@ procedure(_Parse(t_str t_ctx "tt")  ; -> list
             i++
         )
         unless(i <= len
-            error("%s: expected a number (%A)" t_ctx t_str)
+            ycException:::ParseError("%s: expected a number (%A)" t_ctx t_str)->raise(?context nil)
         )
         start = i
         b = charToInt(getchar(t_str i))
@@ -235,7 +235,7 @@ procedure(_Parse(t_str t_ctx "tt")  ; -> list
             )
         )
         unless(digits > 0
-            error("%s: expected a number (%A)" t_ctx t_str)
+            ycException:::ParseError("%s: expected a number (%A)" t_ctx t_str)->raise(?context nil)
         )
         when(i <= len && (charToInt(getchar(t_str i)) == 101 || charToInt(getchar(t_str i)) == 69)
             expStart = i
@@ -250,7 +250,7 @@ procedure(_Parse(t_str t_ctx "tt")  ; -> list
                 edigits++
             )
             unless(edigits > 0
-                error("%s: invalid exponent (%A)" t_ctx t_str)
+                ycException:::ParseError("%s: invalid exponent (%A)" t_ctx t_str)->raise(?context nil)
             )
         )
         num = substring(t_str start i - start)
@@ -265,12 +265,12 @@ procedure(_Parse(t_str t_ctx "tt")  ; -> list
             unitText = substring(unitText 1 length(unitText) - 1)
         )
         when(_HasWs(unitText)
-            error("%s: whitespace inside unit (%A)" t_ctx t_str)
+            ycException:::ParseError("%s: whitespace inside unit (%A)" t_ctx t_str)->raise(?context nil)
         )
         when(
             unitText != ""
             && (_IsDigit(charToInt(getchar(unitText 1))) || charToInt(getchar(unitText 1)) == 46)
-            error("%s: invalid number (%A)" t_ctx t_str)
+            ycException:::ParseError("%s: invalid number (%A)" t_ctx t_str)->raise(?context nil)
         )
         pf = _PrefixScale(unitText space)
         list(atof(num) * car(pf) cadr(pf))
@@ -301,7 +301,8 @@ procedure(Format(n_value \@key (unit "") (precision 6) "ntx")  ; -> str
     ; **返回**
     ;   (str) - 工程计数文本，如 "1.234k"、"2.5uF"
     unless(fixp(precision) && precision >= 1 && precision <= 15
-        error("ycUnits::Format: precision must be an integer from 1 to 15 (%A)" precision)
+        ycException:::RangeError("ycUnits::Format: precision must be an integer from 1 to 15 (%A)"
+            precision)->raise(?context nil)
     )
     if(n_value == 0
         strcat("0" unit)
