@@ -275,9 +275,6 @@ procedure(Decode(t_str \@key (maxDepth nil) "tg")  ; -> table
     ;
     ; **返回**
     ;   (table) - 文档根表；语法或语义错误抛出 ycToml::DecodeError，参数错误抛出 ycException::ArgumentError 或 ycException::RangeError
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycToml::Decode: expects a string")->raise(?context nil)
-    )
     unless(_ValidUtf8(t_str)
         ycToml::DecodeError("ycToml::Decode: invalid UTF-8")->raise(?context nil)
     )

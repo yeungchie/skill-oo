@@ -233,9 +233,6 @@ procedure(Decode(t_str \@key (format "json") (maxDepth nil) "ttg")  ; -> any | l
     ;
     ; **返回**
     ;   (any|list) - 解码产物；"jsonl" 返回按行序的列表
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycJson::Decode: expects a string")->raise(?context nil)
-    )
     when(maxDepth == nil
         maxDepth = _MaxDecodeDepth
     )

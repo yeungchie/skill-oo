@@ -184,6 +184,8 @@ let((v arr a b)
     _AssertError(lambda(() ycToml::Decode("a = 1\ntrailing\n"))  "decode: trailing garbage errors")
     _AssertError(lambda(() ycToml::Decode("[a\n"))  "decode: unterminated table errors")
     _AssertError(lambda(() ycToml::Decode(1))  "decode: non-string input errors")
+    _AssertErrorClass(lambda(() ycToml::Decode(1)) 'ycException::TypeError
+        "decode: non-string input is TypeError")
     _AssertError(lambda(() ycToml::Decode("a = 1" ?maxDepth 0))  "decode: zero maxDepth errors")
     _AssertErrorClass(lambda(() ycToml::Decode("a = 1" ?maxDepth 0)) 'ycException::RangeError
         "decode: zero maxDepth is RangeError")

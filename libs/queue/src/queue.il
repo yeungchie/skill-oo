@@ -21,7 +21,7 @@ procedure(_EmptyResult(g_obj t_method g_onEmpty "gtg")  ; -> any
     ;   g_onEmpty  (any) - 空读返回值；未指定时为共享标记 ycLang::NoneArg
     ;
     ; **返回**
-    ;   (any) - g_onEmpty 的原值；未指定时抛出 ycException:::StateError
+    ;   (any) - g_onEmpty 的原值；未指定时抛出 ycException::StateError
     when(g_onEmpty == 'ycLang:::NoneArg
         ycException:::StateError("%A->%s: queue is empty"
             className(g_obj) t_method)->raise(?context nil)
@@ -39,7 +39,7 @@ procedure(_Position(g_obj t_method n_index n_size "gtxx")  ; -> int
     ;   n_size     (int) - 队列当前元素数（调用方保证 > 0）
     ;
     ; **返回**
-    ;   (int) - 从表头起的位置（0 ≤ 位置 < n_size）；越界时抛出 ycException:::RangeError
+    ;   (int) - 从表头起的位置（0 ≤ 位置 < n_size）；越界时抛出 ycException::RangeError
     when(n_index >= n_size || n_index < -n_size
         ycException:::RangeError("%A->%s: index %d out of range (size %d)"
             className(g_obj) t_method n_index n_size)->raise(?context nil)

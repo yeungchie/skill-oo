@@ -27,6 +27,7 @@ _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(237) intToChar(160) intTo
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(244) intToChar(144) intToChar(128) intToChar(128))))  "decode: above max")
 _AssertError(lambda(() ycUtf8::Decode(strcat(intToChar(248) intToChar(136) intToChar(128) intToChar(128) intToChar(128))))  "decode: 5-byte")
 _AssertErrorMsg(lambda(() ycUtf8::Decode(123)) "argument #1 should be a string"  "decode: non-string")
+_AssertErrorClass(lambda(() ycUtf8::Decode(123)) 'ycException::TypeError  "decode: non-string is TypeError")
 
 _Assert(ycUtf8::Decode(strcat(intToChar(128)) ?strict nil) == list(65533)  "decode: lenient stray")
 _Assert(
@@ -50,6 +51,7 @@ _Assert(ycUtf8::CharCount("a中b") == 3  "CharCount: mixed")
 _Assert(ycUtf8::CharCount(strcat("a" intToChar(128)) ?strict nil) == 2  "CharCount: lenient")
 _AssertError(lambda(() ycUtf8::CharCount(strcat(intToChar(128))))  "CharCount: strict invalid")
 _AssertErrorMsg(lambda(() ycUtf8::CharCount(123)) "argument #1 should be a string"  "CharCount: non-string")
+_AssertErrorClass(lambda(() ycUtf8::CharCount(123)) 'ycException::TypeError  "CharCount: non-string is TypeError")
 
 _Assert(ycUtf8::Slice("a中b" 2 1) == "中"  "slice: middle")
 _Assert(ycUtf8::Slice("a中b" 3 9) == "b"  "slice: clips length")
@@ -61,6 +63,7 @@ _AssertErrorClass(lambda(() ycUtf8::Slice("a" 0 1)) 'ycException::RangeError
     "slice: start zero is RangeError")
 _AssertErrorMsg(lambda(() ycUtf8::Slice("a" 1 -1)) "ycUtf8::Slice: length must be an integer >= 0"  "slice: negative length errors")
 _AssertErrorMsg(lambda(() ycUtf8::Slice(123 1 1)) "argument #1 should be a string"  "slice: non-string")
+_AssertErrorClass(lambda(() ycUtf8::Slice(123 1 1)) 'ycException::TypeError  "slice: non-string is TypeError")
 _Assert(
     ycUtf8::Slice(strcat("a" intToChar(128) "b") 2 1 ?strict nil)
         == strcat(intToChar(239) intToChar(191) intToChar(189))
@@ -78,6 +81,7 @@ _Assert(!ycUtf8::IsValid(strcat(intToChar(228) intToChar(184)))  "isValid: trunc
 _Assert(!ycUtf8::IsValid(strcat(intToChar(192) intToChar(128)))  "isValid: overlong")
 _Assert(!ycUtf8::IsValid(strcat(intToChar(237) intToChar(160) intToChar(128)))  "isValid: surrogate")
 _AssertErrorMsg(lambda(() ycUtf8::IsValid(123)) "argument #1 should be a string"  "isValid: non-string")
+_AssertErrorClass(lambda(() ycUtf8::IsValid(123)) 'ycException::TypeError  "isValid: non-string is TypeError")
 
 _TestChildDone = t
 

@@ -100,6 +100,26 @@ let((res path dir l_bad)
     )
 )
 
+let((l_bad)
+    unless(and(
+            classp(ycJson::DecodeError("x") 'ycException::DecodeError)
+            classp(ycYaml::DecodeError("x") 'ycException::DecodeError)
+            classp(ycCsv::DecodeError("x") 'ycException::DecodeError)
+            classp(ycToml::DecodeError("x") 'ycException::DecodeError)
+            classp(ycIni::DecodeError("x") 'ycException::DecodeError)
+            classp(ycJson::EncodeError("x") 'ycException::EncodeError)
+            classp(ycYaml::EncodeError("x") 'ycException::EncodeError)
+            classp(ycCsv::EncodeError("x") 'ycException::EncodeError)
+            classp(ycToml::EncodeError("x") 'ycException::EncodeError)
+            classp(ycIni::EncodeError("x") 'ycException::EncodeError)
+        )
+        l_bad = tconc(l_bad "format error inheritance")
+    )
+    when(car(l_bad)
+        error("full load: missing %A" car(l_bad))
+    )
+)
+
 printf("FULL LOAD PASSED\n")
 
 ; END

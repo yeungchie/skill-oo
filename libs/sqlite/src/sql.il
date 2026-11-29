@@ -1,15 +1,16 @@
 useNamespace("ycSQLite")
 
 
-procedure(_HexValue(t_ch t_context "tt")  ; -> int
+procedure(_HexValue(t_ch t_context \@key (errorClass 'ycException::ArgumentError) "ttg")  ; -> int
     ; 把单个十六进制字符转换为 0..15。
     ;
     ; **参数**
     ;   t_ch       (str) - 单个字符
     ;   t_context  (str) - 错误消息上下文
+    ;   ?errorClass (sym) - 非法字符时的错误类；默认 ycException::ArgumentError
     ;
     ; **返回**
-    ;   (int) - 数值；非法字符时抛出 ycException::ArgumentError
+    ;   (int) - 数值；非法字符时抛出 ?errorClass 指定的错误类
     let((code)
         code = charToInt(getchar(t_ch 1))
         cond(
@@ -17,7 +18,9 @@ procedure(_HexValue(t_ch t_context "tt")  ; -> int
             (65 <= code && code <= 70 code - 55)
             (97 <= code && code <= 102 code - 87)
             (t
-                _ArgFail("%s: invalid hex digit %A" t_context t_ch)
+                ycException:::New(errorClass
+                    lsprintf("%s: invalid hex digit %A" t_context t_ch)
+                    nil nil nil)->raise(?context nil)
             )
         )
     )
@@ -32,22 +35,21 @@ procedure(_HexDecode(t_hex t_context "tt")  ; -> str
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (str) - 字节串；长度非法时抛出 ycException::ArgumentError
+    ;   (str) - 字节串；长度或字符非法时抛出 ycException::InternalError
     let((len res hi lo)
-        unless(stringp(t_hex)
-            _ArgFail("%s: hex text must be a string, got %A" t_context t_hex)
-        )
         len = length(t_hex)
         unless(remainder(len 2) == 0
-            _ArgFail("%s: hex length must be even, got %d" t_context len)
+            _InternalFail("%s: hex length must be even, got %d" t_context len)
         )
         if(len == 0
         then
             ""
         else
             for(i 1 len / 2
-                hi = _HexValue(substring(t_hex i * 2 - 1 1) t_context)
-                lo = _HexValue(substring(t_hex i * 2 1) t_context)
+                hi = _HexValue(substring(t_hex i * 2 - 1 1) t_context
+                    ?errorClass 'ycException::InternalError)
+                lo = _HexValue(substring(t_hex i * 2 1) t_context
+                    ?errorClass 'ycException::InternalError)
                 res = tconc(res intToChar(hi * 16 + lo))
             )
             buildString(car(res) "")
@@ -696,7 +698,7 @@ procedure(_ParseChanges(t_text t_context "tt")  ; -> list
     let((lines fields changes lastId total)
         lines = _SplitLines(t_text)
         unless(lines
-            _ArgFail("%s: missing changes() output" t_context)
+            _InternalFail("%s: missing changes() output" t_context)
         )
         fields = _SplitBy(car(lines) "|")
         unless(length(fields) == 3

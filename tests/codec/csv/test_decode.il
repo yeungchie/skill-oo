@@ -139,6 +139,8 @@ _AssertError(lambda(() ycCsv::Decode("a" ?format 'csv))  "decode: symbol format 
 _AssertError(lambda(() ycCsv::Decode("a" ?format "CSV"))  "decode: uppercase format errors")
 _AssertError(lambda(() ycCsv::Decode("a" ?format nil))  "decode: nil format errors")
 _AssertError(lambda(() ycCsv::Decode(1))  "decode: fixnum input errors")
+_AssertErrorClass(lambda(() ycCsv::Decode(1)) 'ycException::TypeError
+    "decode: non-string input is TypeError")
 _AssertError(lambda(() ycCsv::Decode('a))  "decode: symbol input errors")
 _AssertError(lambda(() ycCsv::Decode("a" ?delimiter ""))  "decode: empty delimiter errors")
 _AssertError(lambda(() ycCsv::Decode("a" ?delimiter "ab"))  "decode: multi-byte delimiter errors")

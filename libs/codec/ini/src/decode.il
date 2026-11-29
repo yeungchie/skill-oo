@@ -150,9 +150,6 @@ procedure(Decode(t_str \@key (delimiter nil) (duplicates nil) "tgg")  ; -> table
     ;
     ; **返回**
     ;   (table) - 根表；语法与重复项错误抛出 ycIni::DecodeError，选项非法抛出 ycException::ArgumentError
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycIni::Decode: expects a string")->raise(?context nil)
-    )
     let((delim dup)
         delim = _Delim(delimiter "ycIni::Decode")
         dup = _Policy(duplicates "ycIni::Decode")

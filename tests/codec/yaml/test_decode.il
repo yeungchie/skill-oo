@@ -298,6 +298,8 @@ let((v)
     _Assert(v["b"] == 2  "lines: CRLF input")
 )
 _AssertError(lambda(() ycYaml::Decode(1))  "error: non-string input")
+_AssertErrorClass(lambda(() ycYaml::Decode(1)) 'ycException::TypeError
+    "error: non-string input is TypeError")
 _AssertError(lambda(() ycYaml::Decode("1" ?format "xml"))  "error: unknown format")
 _AssertErrorClass(lambda(() ycYaml::Decode("1" ?format "xml")) 'ycException::ArgumentError
     "error: unknown format is ArgumentError")

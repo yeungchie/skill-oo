@@ -63,7 +63,7 @@ defmethod(initializeInstance (self(LIFO) \@key (maxLimit nil))
         data = makeInstance('_LIFOData ?maxLimit maxLimit)
 
         self->put = lambda((g_value "g")  ; -> self
-            ; 把 g_value 压到队首；满队列时抛出 ycException:::StateError 且不入队。
+            ; 把 g_value 压到队首；满队列时抛出 ycException::StateError 且不入队。
             ;
             ; **参数**
             ;   g_value  (any) - 任意 SKILL 值

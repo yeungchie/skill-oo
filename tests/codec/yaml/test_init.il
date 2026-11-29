@@ -17,7 +17,7 @@ procedure(_AssertYamlDumpEq(g_a g_b t_msg "ggt")  ; -> t | nil
     )
 )
 
-_TestRun("ycYaml" 236
+_TestRun("ycYaml" 237
     "test_decode.il"
     "test_encode.il"
 )

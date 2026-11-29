@@ -32,6 +32,7 @@ _Assert(
 _Assert(ycUtf8::Width(strcat("a" intToChar(128)) ?strict nil) == 2  "width: lenient replacement")
 _AssertErrorMsg(lambda(() ycUtf8::Width("a" ?ambiguous 0)) "ycUtf8::Width: ambiguous must be 1 or 2"  "width: invalid ambiguous")
 _AssertErrorMsg(lambda(() ycUtf8::Width(123 ?ambiguous 0)) "argument #1 should be a string"  "width: non-string")
+_AssertErrorClass(lambda(() ycUtf8::Width(123)) 'ycException::TypeError  "width: non-string is TypeError")
 _AssertError(lambda(() ycUtf8::Width(strcat(intToChar(128))))  "width: strict invalid")
 
 _Assert(ycUtf8::CharWidth(97) == 1  "charWidth: ascii")

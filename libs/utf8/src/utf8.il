@@ -150,9 +150,6 @@ procedure(Decode(t_str \@key (strict t) "tg")  ; -> list | nil
     ;
     ; **返回**
     ;   (list|nil) - 码点列表；空串为 nil
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycUtf8::Decode: expects a string")->raise(?context nil)
-    )
     let((res p i)
         i = 1
         while(i <= length(t_str)
@@ -203,9 +200,6 @@ procedure(CharCount(t_str \@key (strict t) "tg")  ; -> int
     ;
     ; **返回**
     ;   (int) - 码点个数；空串为 0
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycUtf8::CharCount: expects a string")->raise(?context nil)
-    )
     let((res i n)
         i = 1
         n = 0
@@ -229,9 +223,6 @@ procedure(Slice(t_str n_start n_len \@key (strict t) "txxg")  ; -> str | nil
     ;
     ; **返回**
     ;   (str|nil) - 切片结果；起点超过码点总数时为 nil
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycUtf8::Slice: expects a string")->raise(?context nil)
-    )
     unless(fixp(n_start) && n_start >= 1
         ycException:::RangeError("ycUtf8::Slice: start must be an integer >= 1")->raise(?context nil)
     )
@@ -268,9 +259,6 @@ procedure(IsValid(t_str "t")  ; -> t | nil
     ;
     ; **返回**
     ;   (t|nil) - 合法回 t；非法回 nil
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycUtf8::IsValid: expects a string")->raise(?context nil)
-    )
     let((res i ok)
         i = 1
         ok = t

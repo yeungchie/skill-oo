@@ -123,6 +123,8 @@ let((v item)
     _Assert(v["a"] == strcat("v" intToChar(9) "x")  "decode: internal tab in value is legal")
 
     _AssertError(lambda(() ycIni::Decode(1))  "decode: non-string input errors")
+    _AssertErrorClass(lambda(() ycIni::Decode(1)) 'ycException::TypeError
+        "decode: non-string input is TypeError")
     _AssertError(lambda(() ycIni::Decode("a = 1" ?delimiter ""))  "decode: empty delimiter errors")
     _AssertErrorClass(lambda(() ycIni::Decode("a = 1" ?delimiter "")) 'ycException::ArgumentError
         "decode: empty delimiter is ArgumentError")

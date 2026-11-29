@@ -59,9 +59,6 @@ procedure(Width(t_str \@key (strict t) (ambiguous 1) "tgx")  ; -> int
     unless(ambiguous == 1 || ambiguous == 2
         ycException:::ArgumentError("ycUtf8::Width: ambiguous must be 1 or 2")->raise(?context nil)
     )
-    unless(stringp(t_str)
-        ycException:::ArgumentError("ycUtf8::Width: expects a string")->raise(?context nil)
-    )
     let((res i sum)
         i = 1
         sum = 0

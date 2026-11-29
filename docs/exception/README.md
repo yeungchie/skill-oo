@@ -265,6 +265,7 @@ ycException::IOError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::IOError
@@ -289,6 +290,7 @@ ycException::ValueError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::ValueError
@@ -310,6 +312,7 @@ ycException::TypeError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::TypeError
@@ -331,6 +334,7 @@ ycException::ArgumentError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::ArgumentError
@@ -352,6 +356,7 @@ ycException::RangeError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::RangeError
@@ -373,6 +378,7 @@ ycException::ParseError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::ParseError
@@ -394,6 +400,7 @@ ycException::DecodeError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::DecodeError
@@ -415,6 +422,7 @@ ycException::EncodeError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::EncodeError
@@ -436,6 +444,7 @@ ycException::StateError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::StateError
@@ -457,6 +466,7 @@ ycException::DependencyError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::DependencyError
@@ -478,6 +488,7 @@ ycException::NotSupportedError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::NotSupportedError
@@ -499,6 +510,7 @@ ycException::InternalError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::InternalError
@@ -520,6 +532,7 @@ ycException::NativeError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::NativeError
@@ -545,6 +558,7 @@ ycException::ControlError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
+    [ ?details g_details ]
     [ g_args ... ]
 )
 => ycException::ControlError

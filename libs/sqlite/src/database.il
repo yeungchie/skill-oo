@@ -567,7 +567,7 @@ procedure(_InstallDatabase(self "g")  ; -> t
             )
             baselineText = car(lines)
             unless(pcreMatchp("^[0-9]+$" baselineText)
-                _ArgFail("ycSQLite::Database->execute: invalid total_changes() output %A"
+                _InternalFail("ycSQLite::Database->execute: invalid total_changes() output %A"
                     baselineText)
             )
             baseline = _ParseInteger(baselineText

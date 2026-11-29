@@ -108,6 +108,13 @@ let((db)
     _Assert(ycSQLite::_ClassifyDbMessage("no such table: missing")
         == 'ycSQLite::Error
         "errors: other runtime messages map to the base Error")
+
+    _AssertErrorClass(lambda(() ycSQLite::_HexDecode("zz" "errors"))
+        'ycException::InternalError
+        "errors: malformed engine hex output is InternalError")
+    _AssertErrorClass(lambda(() ycSQLite::_ParseChanges("" "errors"))
+        'ycException::InternalError
+        "errors: missing engine changes output is InternalError")
 )
 
 _TestChildDone = t
