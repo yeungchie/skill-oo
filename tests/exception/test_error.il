@@ -287,6 +287,13 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
                 "try: non-argument native error stays NativeError")
     )
 
+    ycTry(
+        error("argument rejected by caller")
+        ?except(e)
+            _Assert(classp(e 'ycException::NativeError)
+                "try: user error containing argument stays NativeError")
+    )
+
     _Assert(and(
             classp(ycException::PathNotFoundError("x") 'ycException::IOError)
             classp(ycException::BrokenSymlinkError("x") 'ycException::PathNotFoundError)

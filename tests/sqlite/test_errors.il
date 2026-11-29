@@ -115,6 +115,12 @@ let((db)
     _AssertErrorClass(lambda(() ycSQLite::_ParseChanges("" "errors"))
         'ycException::InternalError
         "errors: missing engine changes output is InternalError")
+    _AssertErrorClass(lambda(() ycSQLite::_EncodedSelect(nil))
+        'ycException::InternalError
+        "errors: missing encoded columns is InternalError")
+    _AssertErrorClass(lambda(() ycSQLite::_ParseRows("a|b\n" list("a") "errors"))
+        'ycException::InternalError
+        "errors: mismatched encoded row width is InternalError")
 )
 
 _TestChildDone = t

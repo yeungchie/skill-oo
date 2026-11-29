@@ -693,7 +693,7 @@ procedure(_ErrorFromInfo(g_info)  ; -> Error
                 'ControlError
             else
                 ; 只对本来会归为 NativeError 的原生错误按 argument 关键字细分。
-                if(pcreMatchp("(?i)(^|[^A-Za-z])argument([^A-Za-z]|$)" message)
+                if(pcreMatchp("(?i)argument (#[0-9]+|for keyword|should be)" message)
                 then
                     'TypeError
                 else

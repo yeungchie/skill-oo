@@ -543,7 +543,7 @@ procedure(_EncodedSelect(l_columns "l")  ; -> str
     ;   (str) - SQL 语句
     let((exprs)
         unless(l_columns && listp(l_columns)
-            _ArgFail("ycSQLite::Database->query: columns must be a non-nil list")
+            _InternalFail("ycSQLite::Database->query: columns must be a non-nil list")
         )
         foreach(name l_columns
             exprs = tconc(exprs _EncodedColumn(name))
@@ -582,7 +582,7 @@ procedure(_ParseHeader(t_text t_context "tt")  ; -> list[str]
     ;   t_context  (str) - 错误消息上下文
     ;
     ; **返回**
-    ;   (list[str]) - 列名；空表头抛出 ycException::InternalError，类型非法抛出 ycException::ArgumentError
+    ;   (list[str]) - 列名；空表头或列名类型非法时抛出 ycException::InternalError
     let((rows header)
         rows = ycCsv:::Decode(t_text ?header nil)->rows()
         unless(rows
@@ -591,7 +591,7 @@ procedure(_ParseHeader(t_text t_context "tt")  ; -> list[str]
         header = car(rows)
         for(i 1 length(header)
             unless(stringp(nth(i - 1 header))
-                _ArgFail("%s: invalid column name at position %d" t_context i)
+                _InternalFail("%s: invalid column name at position %d" t_context i)
             )
         )
         header
@@ -662,7 +662,7 @@ procedure(_ParseRows(t_text l_columns t_context "tlt")  ; -> list[Row]
             let((fields values pos field)
                 fields = _SplitBy(line "|")
                 unless(length(fields) == length(l_columns)
-                    _ArgFail("%s: row has %d fields but %d columns"
+                    _InternalFail("%s: row has %d fields but %d columns"
                         t_context length(fields) length(l_columns))
                 )
                 for(i 1 length(fields)

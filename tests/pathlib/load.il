@@ -3,14 +3,6 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-unless(and(
-        findNamespace("ycPathLib")
-        findSymbol("Path" ?namespace "ycPathLib")
-        fboundp(findSymbol("Path" ?namespace "ycPathLib"))
-    )
-    loadi("skill-oo/libs/load.il")
-)
-
 let((res path dir)
     res = errset(get_filename(piport) nil)
     path = when(res && car(res) && stringp(car(res)) && car(res) != ""
@@ -25,6 +17,13 @@ let((res path dir)
     dir = simplifyFilename(pcreReplace(pcreCompile("(?<=/)[^/]+/*$") path "" 0) t)
     unless(pcreMatchp("/$" dir)
         dir = strcat(dir "/")
+    )
+    unless(and(
+            findNamespace("ycPathLib")
+            findSymbol("Path" ?namespace "ycPathLib")
+            fboundp(findSymbol("Path" ?namespace "ycPathLib"))
+        )
+        loadi(strcat(dir "../../libs/load.il"))
     )
     unless(findNamespace("ycNamespace")
         loadi(strcat(dir "../../libs/registry.il"))
@@ -51,27 +50,12 @@ unless(fboundp('ycIO:::Open)
     loadi(strcat(_TestPathlibDir "../../libs/io/load.il"))
 )
 
-; load reads and evaluates one top-level form at a time; the ycJson shell
-; keeps the quoted symbol below readable on a fresh CIW.
-ycNamespace:::Require("ycJson")
-unless(fboundp('ycJson:::Decode)
-    loadi(strcat(_TestPathlibDir "../../libs/codec/json/load.il"))
-)
-ycNamespace:::Require("ycYaml")
-unless(fboundp('ycYaml:::Decode)
-    loadi(strcat(_TestPathlibDir "../../libs/codec/yaml/load.il"))
-)
-ycNamespace:::Require("ycCsv")
-unless(fboundp('ycCsv:::Decode)
-    loadi(strcat(_TestPathlibDir "../../libs/codec/csv/load.il"))
-)
-ycNamespace:::Require("ycToml")
-unless(fboundp('ycToml:::Decode)
-    loadi(strcat(_TestPathlibDir "../../libs/codec/toml/load.il"))
-)
-ycNamespace:::Require("ycIni")
-unless(fboundp('ycIni:::Decode)
-    loadi(strcat(_TestPathlibDir "../../libs/codec/ini/load.il"))
+unless(and(
+        findNamespace("ycCodec")
+        findSymbol("Type" ?namespace "ycCodec")
+        fboundp(findSymbol("Type" ?namespace "ycCodec"))
+    )
+    loadi(strcat(_TestPathlibDir "../../libs/codec/load.il"))
 )
 _TestDir = _TestPathlibDir
 unless(fboundp('_TestRun)

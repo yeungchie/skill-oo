@@ -12,7 +12,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycTry` 按语句捕获：本体在前，`?except` / `?finally` 分段；处理器先执行，`?finally` 最后执行。
 - `ycErrorCase` 按错误类分派，写法接近 `case`；分支先写具体子类，再写父类。
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
-- 参数类原生 `error()`（消息含 `argument`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
+- 参数类原生 `error()`（消息形如 `argument #N`、`argument for keyword` 或 `argument ... should be`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
 - `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
@@ -318,7 +318,7 @@ ycException::TypeError(
 => ycException::TypeError
 ```
 
-表示参数类型不符；继承 `ArgumentError` 的全部方法。`ycTry` 捕获的原生错误若消息含 `argument` 关键字，也自动归类为此类。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`。
+表示参数类型不符；继承 `ArgumentError` 的全部方法。`ycTry` 捕获的原生错误若消息形如 argstring 诊断（`argument #N`、`argument for keyword` 或 `argument ... should be`），也自动归类为此类。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`。
 
 **例程**
 
@@ -538,7 +538,7 @@ ycException::NativeError(
 => ycException::NativeError
 ```
 
-包装非参数类原生 `error()`；消息含 `argument` 的原生参数错误由 `TypeError` 包装。由 `ycTry` 自动创建时 `source()` 为 `nil`：`errset` 不提供原始调用函数，边界类别由 `NativeError` 类本身表达；消息开头的 `*Error* ` 前缀会被去掉。也可以手动构造；默认来源为 `"ycException::NativeError"`。
+包装非参数类原生 `error()`；消息形如 argstring 诊断的原生参数错误由 `TypeError` 包装。由 `ycTry` 自动创建时 `source()` 为 `nil`：`errset` 不提供原始调用函数，边界类别由 `NativeError` 类本身表达；消息开头的 `*Error* ` 前缀会被去掉。也可以手动构造；默认来源为 `"ycException::NativeError"`。
 
 **例程**
 
@@ -967,7 +967,7 @@ ycException::Error
 - 错误消息在对象中完整保留；`printself` / `%A` 与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。来源与原因链仍附在消息预览之后。
 - `details` 表按只读约定使用；换上下文重抛保留同一个表引用，不做深拷贝。需要独立副本时由调用方自行复制。
 - `LastRaised()` 只保留最近一次进入 `Raise` / `raise` 的错误对象；被 `ycTry` 捕获但未重抛的原生 `error()` 不更新记录。需要保留更早的错误时，应在处理器中自行复制或收集 `toSkill()` 快照。
-- 原生 `error()` 按消息中的 `argument` 关键字区分：参数类包装为 `TypeError`，其余包装为 `NativeError`；自动包装时 `source()` 为 `nil`。
+- 原生 `error()` 按消息中的 argstring 诊断格式区分：`argument #N`、`argument for keyword` 或 `argument ... should be` 包装为 `TypeError`，其余包装为 `NativeError`；自动包装时 `source()` 为 `nil`。
 - 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
 - 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError: 消息 @上下文` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。
 - 需要按类型处理时，必须在外层使用 `ycTry`；`ycTry` 没有 `?except` 时会把错误继续抛出，最外层最终仍以原生错误显示具体描述。

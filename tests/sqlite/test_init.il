@@ -1,4 +1,4 @@
-_TestRun("ycSQLite" 245
+_TestRun("ycSQLite" 247
     "test_client.il"
     "test_with.il"
     "test_edges.il"
