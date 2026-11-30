@@ -14,7 +14,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 - 参数类原生 `error()`（消息形如 `argument #N`、`argument for keyword` 或 `argument ... should be`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
-- `printself` / `%A` 输出对象字段形式 `ycException::IOError(message="...", source="...", context=..., cause=..., details=...)`；`message` 字段超长时只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
+- `printself` / `%A` 输出对象字段形式 `ycException::IOError(message="...", source="...", context=..., cause=..., details=...)`；`message` 字段超长时只显示前 1000 字节，`cause` 字段只显示原因对象的类名、不展开原因链。`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
 ## 快速上手
 
@@ -69,7 +69,7 @@ ycException::Error(
 
 构造通用错误对象。`t_fmt` 是消息或格式串；给出格式参数时按 `lsprintf` 规则展开，没有格式参数时原样作为消息，因此普通消息中的 `%` 不需要转义。`?source` 省略时默认为 `"ycException::Error"`，显式 `?source nil` 表示无来源。`?cause` 用于串接上一级错误。`?details` 接受表或 `nil`，用于携带标准字段之外的结构化信息；表按只读约定使用，换上下文重抛时保留。
 
-`printself` / `%A` 输出对象字段形式 `ycException::Error(message="...", source="...", context=..., cause=..., details=...)`；消息中的引号与反斜杠按字面量形式转义。完整消息保留在 `message()` 中，`printself` 的 `message` 字段最多取前 1000 字节，超出部分以 `... (N bytes omitted)` 标记，并保证不截断 UTF-8 字符。
+`printself` / `%A` 输出对象字段形式 `ycException::Error(message="...", source="...", context=..., cause=..., details=...)`；`cause` 字段只显示原因对象的类名，不展开原因链。消息中的引号与反斜杠按字面量形式转义。完整消息保留在 `message()` 中，`printself` 的 `message` 字段最多取前 1000 字节，超出部分以 `... (N bytes omitted)` 标记，并保证不截断 UTF-8 字符。
 
 构造器参数校验由共享工厂 `ycException::New` 执行，因此参数错误的消息前缀是 `ycException::New`，而不是具体子类名。
 
@@ -964,7 +964,7 @@ ycException::Error
 
 ## 边界
 
-- 错误消息在对象中完整保留；`printself` / `%A` 的 `message` 字段与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。顶层文本只含类名、可选上下文与消息预览，不显示来源与原因链。
+- 错误消息在对象中完整保留；`printself` / `%A` 的 `message` 字段与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。`printself` 的 `cause` 字段只显示类名；顶层文本只含类名、可选上下文与消息预览，不显示来源与原因链。
 - `details` 表按只读约定使用；换上下文重抛保留同一个表引用，不做深拷贝。需要独立副本时由调用方自行复制。
 - `LastRaised()` 只保留最近一次进入 `Raise` / `raise` 的错误对象；被 `ycTry` 捕获但未重抛的原生 `error()` 不更新记录。需要保留更早的错误时，应在处理器中自行复制或收集 `toSkill()` 快照。
 - 原生 `error()` 按消息中的 argstring 诊断格式区分：`argument #N`、`argument for keyword` 或 `argument ... should be` 包装为 `TypeError`，其余包装为 `NativeError`；自动包装时 `source()` 为 `nil`。

@@ -74,9 +74,12 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d top
         "error: printself without context")
 
     caught = _ExcCatch(lambda(()
-        ycException::IOError("ctx")->raise(?context "where")
+        ycException::IOError("ctx" ?cause inner)->raise(?context "where")
     ))
-    _Assert(printself(caught) == "ycException::IOError(message=\"ctx\", source=\"ycException::IOError\", context=\"where\", cause=nil, details=nil)"
+    _Assert(printself(caught) == strcat(
+            "ycException::IOError(message=\"ctx\", source=\"ycException::IOError\", "
+            "context=\"where\", cause=ycException::ValueError, details=nil)"
+        )
         "error: printself with context")
 
     long1000 = ""

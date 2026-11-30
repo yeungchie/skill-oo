@@ -195,14 +195,18 @@ defmethod(printself (self(Error))  ; -> str
     ;   self  (Error) - 错误实例
     ;
     ; **返回**
-    ;   (str) - 类名(字段=值, ...) 形式；message 只显示前 1000 字节
-    lsprintf("%A(message=%A, source=%A, context=%A, cause=%A, details=%A)"
-        className(self)
-        _PreviewText(self->_data->message _MaxMessageBytes)
-        self->_data->source
-        self->_data->context
-        self->_data->cause
-        self->_data->details)
+    ;   (str) - 类名(字段=值, ...) 形式；message 只显示前 1000 字节，
+    ;           cause 只显示类名、不展开原因链
+    let((g_cause)
+        g_cause = when(self->_data->cause className(self->_data->cause))
+        lsprintf("%A(message=%A, source=%A, context=%A, cause=%A, details=%A)"
+            className(self)
+            _PreviewText(self->_data->message _MaxMessageBytes)
+            self->_data->source
+            self->_data->context
+            g_cause
+            self->_data->details)
+    )
 )
 
 
