@@ -189,22 +189,20 @@ procedure(_PreviewText(t_text n_max)  ; -> str
 
 
 defmethod(printself (self(Error))  ; -> str
-    ; 返回错误的打印描述串。
+    ; 返回错误对象的打印描述串。
     ;
     ; **参数**
     ;   self  (Error) - 错误实例
     ;
     ; **返回**
-    ;   (str) - ycException::IOError | 消息预览；有上下文时类名后附 @上下文
-    let((t_message)
-        t_message = _PreviewText(self->_data->message _MaxMessageBytes)
-        if(self->_data->context
-        then
-            lsprintf("%A @%s | %s" className(self) self->_data->context t_message)
-        else
-            lsprintf("%A | %s" className(self) t_message)
-        )
-    )
+    ;   (str) - 类名(字段=值, ...) 形式；message 只显示前 1000 字节
+    lsprintf("%A(message=%A, source=%A, context=%A, cause=%A, details=%A)"
+        className(self)
+        _PreviewText(self->_data->message _MaxMessageBytes)
+        self->_data->source
+        self->_data->context
+        self->_data->cause
+        self->_data->details)
 )
 
 
@@ -575,20 +573,19 @@ procedure(_Throw(g_err)  ; -> never
 
 
 procedure(_TopDescription(g_err)  ; -> str
-    ; 生成顶层错误描述：类名、消息预览、上下文，并附来源。
+    ; 生成顶层错误描述：类名、可选上下文与消息预览。
     ;
     ; **参数**
     ;   g_err  (Error) - 错误对象
     ;
     ; **返回**
-    ;   (str) - 可读的单行描述；超长消息裁剪，非默认来源附在消息之后
+    ;   (str) - 可读的单行描述；超长消息按显示上限裁剪
     let((text)
-        text = lsprintf("%A" g_err)
-        when(g_err->source()
-                && g_err->source() != lsprintf("%A" className(g_err))
-            text = lsprintf("%s source=%s" text g_err->source())
+        text = lsprintf("%A" className(g_err))
+        when(g_err->context()
+            text = lsprintf("%s @%s" text g_err->context())
         )
-        text
+        lsprintf("%s | %s" text _PreviewText(g_err->message() _MaxMessageBytes))
     )
 )
 

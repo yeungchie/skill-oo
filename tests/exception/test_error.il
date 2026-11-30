@@ -70,13 +70,13 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d top
         "error: toSkill snapshot")
 
     e = ycException::IOError("printed")
-    _Assert(printself(e) == "ycException::IOError | printed"
+    _Assert(printself(e) == "ycException::IOError(message=\"printed\", source=\"ycException::IOError\", context=nil, cause=nil, details=nil)"
         "error: printself without context")
 
     caught = _ExcCatch(lambda(()
         ycException::IOError("ctx")->raise(?context "where")
     ))
-    _Assert(printself(caught) == "ycException::IOError @where | ctx"
+    _Assert(printself(caught) == "ycException::IOError(message=\"ctx\", source=\"ycException::IOError\", context=\"where\", cause=nil, details=nil)"
         "error: printself with context")
 
     long1000 = ""
@@ -99,14 +99,17 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d top
     _Assert(length(ycException::LastRaised()->message()) == 1500
         "last raised: long message kept complete")
     preview = printself(e)
-    _Assert(substring(preview 1 21) == "ycException::Error | "
+    _Assert(index(preview "ycException::Error(message=\"")
         "error: long printself keeps class prefix")
     _Assert(index(preview "bytes omitted")
         "error: long printself marks truncation")
-    _Assert(length(preview) < 1100  "error: long printself is shortened")
+    _Assert(length(preview) < 1200  "error: long printself is shortened")
 
     e = ycException::Error(long1000)
-    _Assert(printself(e) == strcat("ycException::Error | " long1000)
+    _Assert(printself(e) == lsprintf(
+            "ycException::Error(message=\"%s\", source=\"ycException::Error\", context=nil, cause=nil, details=nil)"
+            long1000
+        )
         "error: 1000-byte message is not truncated")
     e = ycException::Error(long1001)
     _Assert(index(printself(e) "1 byte omitted")
@@ -339,10 +342,11 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d top
     )
     _Assert(and(
             topMsg
-            index(topMsg "source=src")
+            index(topMsg "outer-detail")
+            !index(topMsg "source=")
             !index(topMsg "cause=")
         )
-        "raise: top-level displays source but not cause")
+        "raise: top-level omits source and cause")
 
     _AssertErrorMsg(lambda(()
         ycException::IOError(long1500)->raise(?context nil)

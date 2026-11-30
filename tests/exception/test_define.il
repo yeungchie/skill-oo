@@ -59,7 +59,7 @@ let((e inner caught d)
     _Assert(e->source() == "src"  "define: New factory source")
     _Assert(e->cause() == inner  "define: New factory cause")
 
-    _Assert(printself(ExcBBError("print")) == "ExcBBError | print"
+    _Assert(printself(ExcBBError("print")) == "ExcBBError(message=\"print\", source=\"test::BB\", context=nil, cause=nil, details=nil)"
         "define: inherited printself")
 
     _Assert(_TestSeqEq(
