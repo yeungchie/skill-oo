@@ -70,13 +70,13 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
         "error: toSkill snapshot")
 
     e = ycException::IOError("printed")
-    _Assert(printself(e) == "ycException::IOError: printed"
+    _Assert(printself(e) == "ycException::IOError | printed"
         "error: printself without context")
 
     caught = _ExcCatch(lambda(()
         ycException::IOError("ctx")->raise(?context "where")
     ))
-    _Assert(printself(caught) == "ycException::IOError: ctx @where"
+    _Assert(printself(caught) == "ycException::IOError @where | ctx"
         "error: printself with context")
 
     long1000 = ""
@@ -99,14 +99,14 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
     _Assert(length(ycException::LastRaised()->message()) == 1500
         "last raised: long message kept complete")
     preview = printself(e)
-    _Assert(substring(preview 1 20) == "ycException::Error: "
+    _Assert(substring(preview 1 21) == "ycException::Error | "
         "error: long printself keeps class prefix")
     _Assert(index(preview "bytes omitted")
         "error: long printself marks truncation")
     _Assert(length(preview) < 1100  "error: long printself is shortened")
 
     e = ycException::Error(long1000)
-    _Assert(printself(e) == strcat("ycException::Error: " long1000)
+    _Assert(printself(e) == strcat("ycException::Error | " long1000)
         "error: 1000-byte message is not truncated")
     e = ycException::Error(long1001)
     _Assert(index(printself(e) "1 byte omitted")
@@ -332,12 +332,12 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
             ?source "src"
             ?cause ycException::ValueError("inner-detail")
         )->raise()
-    ) "cause=ycException::ValueError: inner-detail"
+    ) "cause=ycException::ValueError | inner-detail"
         "raise: top-level displays source and cause")
 
     _AssertErrorMsg(lambda(()
-        ycException::IOError(long1500)->raise()
-    ) "ycException::IOError: "
+        ycException::IOError(long1500)->raise(?context nil)
+    ) "ycException::IOError | "
         "raise: top-level long message keeps class prefix")
 
     errset(ycException::Error("last-top")->raise() nil)

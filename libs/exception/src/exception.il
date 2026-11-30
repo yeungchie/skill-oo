@@ -195,14 +195,14 @@ defmethod(printself (self(Error))  ; -> str
     ;   self  (Error) - 错误实例
     ;
     ; **返回**
-    ;   (str) - ycException::IOError: 消息预览；有上下文时末尾附 @上下文
+    ;   (str) - ycException::IOError | 消息预览；有上下文时类名后附 @上下文
     let((t_message)
         t_message = _PreviewText(self->_data->message _MaxMessageBytes)
         if(self->_data->context
         then
-            lsprintf("%A: %s @%s" className(self) t_message self->_data->context)
+            lsprintf("%A @%s | %s" className(self) self->_data->context t_message)
         else
-            lsprintf("%A: %s" className(self) t_message)
+            lsprintf("%A | %s" className(self) t_message)
         )
     )
 )

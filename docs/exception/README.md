@@ -14,7 +14,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 - `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 - 参数类原生 `error()`（消息形如 `argument #N`、`argument for keyword` 或 `argument ... should be`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
 - 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
-- `printself` / `%A` 输出 `ycException::IOError: 消息`；有上下文时末尾附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
+- `printself` / `%A` 输出 `ycException::IOError | 消息`；有上下文时类名后附 `@上下文`，消息本身不额外包引号。超长消息只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`，截断点保持 UTF-8 字符完整；`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
 ## 快速上手
 
@@ -69,7 +69,7 @@ ycException::Error(
 
 构造通用错误对象。`t_fmt` 是消息或格式串；给出格式参数时按 `lsprintf` 规则展开，没有格式参数时原样作为消息，因此普通消息中的 `%` 不需要转义。`?source` 省略时默认为 `"ycException::Error"`，显式 `?source nil` 表示无来源。`?cause` 用于串接上一级错误。`?details` 接受表或 `nil`，用于携带标准字段之外的结构化信息；表按只读约定使用，换上下文重抛时保留。
 
-`printself` / `%A` 输出 `ycException::Error: 消息`；有上下文时末尾附 `@上下文`，消息中的引号与反斜杠按原文显示，不再转义。完整消息保留在 `message()` 中，显示时最多取前 1000 字节，超出部分以 `... (N bytes omitted)` 标记，并保证不截断 UTF-8 字符。
+`printself` / `%A` 输出 `ycException::Error | 消息`；有上下文时类名后附 `@上下文`，消息中的引号与反斜杠按原文显示，不再转义。完整消息保留在 `message()` 中，显示时最多取前 1000 字节，超出部分以 `... (N bytes omitted)` 标记，并保证不截断 UTF-8 字符。
 
 构造器参数校验由共享工厂 `ycException::New` 执行，因此参数错误的消息前缀是 `ycException::New`，而不是具体子类名。
 
@@ -969,7 +969,7 @@ ycException::Error
 - `LastRaised()` 只保留最近一次进入 `Raise` / `raise` 的错误对象；被 `ycTry` 捕获但未重抛的原生 `error()` 不更新记录。需要保留更早的错误时，应在处理器中自行复制或收集 `toSkill()` 快照。
 - 原生 `error()` 按消息中的 argstring 诊断格式区分：`argument #N`、`argument for keyword` 或 `argument ... should be` 包装为 `TypeError`，其余包装为 `NativeError`；自动包装时 `source()` 为 `nil`。
 - 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
-- 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError: 消息 @上下文` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。
+- 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError @上下文 | 消息` 的描述；非默认来源与原因链会继续附在末尾，不再只显示通用 throw 信息。此时无法再按类型捕获。
 - 需要按类型处理时，必须在外层使用 `ycTry`；`ycTry` 没有 `?except` 时会把错误继续抛出，最外层最终仍以原生错误显示具体描述。
 - 顶层没有活动 `ycTry` 时，`errset` 能拿到具体消息但拿不到错误对象；活动 `ycTry` 内再用 `errset` 截住 `Raise` 的 `throw` 时，`?except` 看不到该错误。不要用 `errset` 包住可能 `raise` 的调用。
 - `err(err)` 不能按标签捕获；本模块只用 `throw` 与内部标签。
