@@ -575,21 +575,18 @@ procedure(_Throw(g_err)  ; -> never
 
 
 procedure(_TopDescription(g_err)  ; -> str
-    ; 生成顶层错误描述：类名、消息预览、上下文，并附来源与原因链。
+    ; 生成顶层错误描述：类名、消息预览、上下文，并附来源。
     ;
     ; **参数**
     ;   g_err  (Error) - 错误对象
     ;
     ; **返回**
-    ;   (str) - 可读的单行描述；超长消息裁剪，非默认来源与原因链递归展开
+    ;   (str) - 可读的单行描述；超长消息裁剪，非默认来源附在消息之后
     let((text)
         text = lsprintf("%A" g_err)
         when(g_err->source()
                 && g_err->source() != lsprintf("%A" className(g_err))
             text = lsprintf("%s source=%s" text g_err->source())
-        )
-        when(g_err->cause()
-            text = lsprintf("%s cause=%A" text g_err->cause())
         )
         text
     )

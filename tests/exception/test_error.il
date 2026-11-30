@@ -1,4 +1,4 @@
-let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
+let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d topMsg)
     ; ---------- construction ----------
 
     e = ycException::Error("hello")
@@ -326,14 +326,23 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d)
         ycException::IOError("top-level %s" "detail")->raise()
     ) "top-level detail" "raise: top-level displays specific message")
 
-    _AssertErrorMsg(lambda(()
+    errset(
         ycException::IOError(
             "outer-detail"
             ?source "src"
             ?cause ycException::ValueError("inner-detail")
         )->raise()
-    ) "cause=ycException::ValueError | inner-detail"
-        "raise: top-level displays source and cause")
+        nil
+    )
+    topMsg = when(errset.errset && 4 <= length(errset.errset)
+        car(car(cdr(cdr(cdr(cdr(errset.errset))))))
+    )
+    _Assert(and(
+            topMsg
+            index(topMsg "source=src")
+            !index(topMsg "cause=")
+        )
+        "raise: top-level displays source but not cause")
 
     _AssertErrorMsg(lambda(()
         ycException::IOError(long1500)->raise(?context nil)
