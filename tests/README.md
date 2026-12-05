@@ -24,6 +24,7 @@ load("<path-to-dir>/skill-oo/tests/queue/load.il")
 load("<path-to-dir>/skill-oo/tests/sqlite/load.il")
 load("<path-to-dir>/skill-oo/tests/lang/load.il")
 load("<path-to-dir>/skill-oo/tests/exception/load.il")
+load("<path-to-dir>/skill-oo/tests/namespace/load.il")
 load("<path-to-dir>/skill-oo/tests/geom/load.il")
 ```
 
@@ -49,7 +50,7 @@ subprocess 套件同理：首次加载时先在未加载 `ycQueue` / `ycString` 
 
 > 修改某个 `libs/<模块>/src/` 后必须**重启 CIW** 再跑对应 `load.il`：同一会话内已加载过对应库时，`load.il` 会打印提示并复用内存中的旧代码，改动静默无效。
 
-pathlib、io、regex、log 与 sqlite 套件会在 cwd 下创建并清理各自的临时夹具；subprocess 套件直接运行短命令，codec、utf8、string、units、radix、textwrap、tabulate、datetime、lang、exception 与 queue 套件仅做内存运算，均无夹具。
+pathlib、io、regex、log 与 sqlite 套件会在 cwd 下创建并清理各自的临时夹具；subprocess 套件直接运行短命令，codec、utf8、string、units、radix、textwrap、tabulate、datetime、lang、exception、namespace 与 queue 套件仅做内存运算，均无夹具。
 
 ## 套件结果
 
@@ -72,6 +73,7 @@ pathlib、io、regex、log 与 sqlite 套件会在 cwd 下创建并清理各自�
 - [sqlite](sqlite/RESULTS.md)
 - [lang](lang/RESULTS.md)
 - [exception](exception/RESULTS.md)
+- [namespace](namespace/RESULTS.md)
 - [geom](geom/RESULTS.md)
 
 所有套件共用 `tests/kit.il` 里的断言、计时与汇总工具；各 `load.il` 先载入它，`test_init.il` 只保留模块专用辅助过程与一行 `_TestRun(...)`。每条测试用例的输出形如：

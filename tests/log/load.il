@@ -19,7 +19,7 @@ let((res path dir dtReady)
         dir = strcat(dir "/")
     )
     unless(findNamespace("ycNamespace")
-        loadi(strcat(dir "../../libs/registry.il"))
+        loadi(strcat(dir "../../libs/namespace.il"))
     )
     unless(and(
             findNamespace("ycException")

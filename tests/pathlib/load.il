@@ -26,7 +26,7 @@ let((res path dir)
         loadi(strcat(dir "../../libs/load.il"))
     )
     unless(findNamespace("ycNamespace")
-        loadi(strcat(dir "../../libs/registry.il"))
+        loadi(strcat(dir "../../libs/namespace.il"))
     )
     unless(and(
             findNamespace("ycException")
