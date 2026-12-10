@@ -67,6 +67,4 @@ load("<path-to-dir>/skill-oo/load.il")
 
 Copyright (c) 2026 YEUNGCHIE
 
-本仓库以 [GNU General Public License v3.0](LICENSE)（GPL-3.0）发布。任何再分发（含修改版）必须保留本版权声明、注明修改，并以 GPL-3.0 提供完整源码。
-
-可免费用于个人学习和团队内部开发。
+本仓库以 [MIT License](LICENSE)（MIT）发布。允许自由使用、修改、再分发与商业使用，仅需保留版权声明与许可声明。
