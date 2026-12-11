@@ -13,7 +13,7 @@ procedure(_ResolveErrorClass(s_class "s")  ; -> sym
     let((cls t_name errorClass sym)
         t_name = symbolToString(s_class)
         cls = findClass(s_class)
-        unless(cls || pcreMatchp("::" t_name)
+        unless(cls || getSymbolNamespace(s_class) != getSymbolNamespace('t)
             sym = findSymbol(t_name ?namespace "ycException")
             when(sym
                 cls = findClass(sym)
