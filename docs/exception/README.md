@@ -1169,7 +1169,16 @@ ycErrorCase(ycException::TypeError("bad")
 
 **类名简写**
 
-标准写法是使用全限定类名；未限定名属于扩展特性。例如，在 `ycJson` 命名空间中：
+标准写法是全限定类名；未限定名只作为 `ycErrorCase` 的扩展写法，不影响其他类名解析。
+
+解析顺序：
+
+1. 已带命名空间的类名原样使用。
+2. 未限定名先在当前 `useNamespace` 的命名空间查找。
+3. 当前命名空间没有同名类时，回退到 `ycException::同名类`。
+4. 类不存在，或找到的类不是 `ycException::Error` 子类时，在宏展开期抛出 `ycException::ArgumentError`；当前命名空间命中后不再回退。
+
+例如，在 `ycJson` 命名空间中：
 
 | 写法 | 解析为 |
 | --- | --- |
@@ -1178,24 +1187,32 @@ ycErrorCase(ycException::TypeError("bad")
 | `ycException::EncodeError` | `ycException::EncodeError` |
 
 ```lisp
+; 当前命名空间优先
 ycErrorCase(ycJson::EncodeError("bad")
-    (EncodeError
-        "json"
-    )
-    (ValueError
-        "value"
-    )
-    (ycException::EncodeError
-        "base"
-    )
-    (t
-        "other"
-    )
+    (EncodeError "json")
+    (ycException::EncodeError "base")
+    (t "other")
 )
 ; => "json"
+
+; 当前命名空间没有 ValueError，回退到 ycException
+ycErrorCase(ycException::ValueError("bad")
+    (ValueError "value")
+    (t "other")
+)
+; => "value"
+
+; 多类分支逐项解析
+ycErrorCase(ycException::TypeError("bad")
+    ((ValueError TypeError) "value-or-type")
+    (t "other")
+)
+; => "value-or-type"
 ```
 
-同名类存在但不是 `ycException::Error` 子类时，分支在展开期抛出 `ycException::ArgumentError`，不会回退。
+在 `ycSQLite` 命名空间中写 `Error` 会解析为 `ycSQLite::Error`；要匹配基础类必须写 `ycException::Error`。
+
+当前命名空间存在同名类但不是 `ycException::Error` 子类时，宏展开期抛出 `ycException::ArgumentError`，不会回退。
 
 ### ycExceptionDef <sub>`macro`</sub>
 
