@@ -157,6 +157,16 @@ let((v n)
     _AssertError(lambda(()
         evalstring("ycErrorCase(ycException::Error(\"x\") ((ycException::IOError 1) 2))")
     ) "case: rejects non-symbol class list element")
+
+    let((probeSym)
+        makeNamespace("ycCaseProbe")
+        addToNamespace("ycCaseProbe" list("ValueError"))
+        probeSym = findSymbol("ValueError" ?namespace "ycCaseProbe")
+        _AssertErrorClass(lambda(()
+            ycException::_ResolveErrorClass(probeSym)
+        ) 'ycException::ArgumentError
+            "case: qualified non-class does not fall back")
+    )
 )
 
 _TestChildDone = t
