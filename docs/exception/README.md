@@ -110,7 +110,9 @@ outer->cause() == inner
 
 > 必须使用 `->` 符号调用方法。
 
-#### message <sub>`method`</sub>
+#### 方法
+
+##### message <sub>`method`</sub>
 
 ```text
 e->message()
@@ -126,7 +128,7 @@ ycException::Error("hello")->message()
 ; => "hello"
 ```
 
-#### source <sub>`method`</sub>
+##### source <sub>`method`</sub>
 
 ```text
 e->source()
@@ -144,7 +146,7 @@ ycException::IOError("x" ?source nil)->source()
 ; => nil
 ```
 
-#### context <sub>`method`</sub>
+##### context <sub>`method`</sub>
 
 ```text
 e->context()
@@ -168,7 +170,7 @@ ycTry(
 ; => "ycLib::Load"
 ```
 
-#### cause <sub>`method`</sub>
+##### cause <sub>`method`</sub>
 
 ```text
 e->cause()
@@ -185,7 +187,7 @@ ycException::IOError("outer" ?cause inner)->cause() == inner
 ; => t
 ```
 
-#### details <sub>`method`</sub>
+##### details <sub>`method`</sub>
 
 ```text
 e->details()
@@ -204,7 +206,7 @@ e->details()['line]
 ; => 7
 ```
 
-#### raise <sub>`method`</sub>
+##### raise <sub>`method`</sub>
 
 ```text
 e->raise(
@@ -232,7 +234,7 @@ ycTry(
 ; => "ycRun"
 ```
 
-#### toSkill <sub>`method`</sub>
+##### toSkill <sub>`method`</sub>
 
 ```text
 e->toSkill(
@@ -258,7 +260,7 @@ length(e->toSkill(?includeDetails t))
 ; => 6
 ```
 
-### ycException::IOError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::IOError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::IOError(
@@ -283,51 +285,359 @@ classp(e 'ycException::Error)
 ; => t
 ```
 
-### ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
+##### ycException::PathNotFoundError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
-ycException::ValueError(
+ycException::PathNotFoundError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
     [ ?details g_details ]
     [ g_args ... ]
 )
-=> ycException::ValueError
+=> ycException::PathNotFoundError
 ```
 
-表示取值非法或格式不符；继承 `ArgumentError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`。
+表示目标路径不存在；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::PathNotFoundError"`。
 
 **例程**
 
 ```lisp
-classp(ycException::ValueError("bad") 'ycException::Error)
+classp(ycException::PathNotFoundError("p") 'ycException::IOError)
 ; => t
 ```
 
-### ycException::TypeError <sub>`function`</sub> <sub>`class`</sub>
+###### ycException::BrokenSymlinkError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
-ycException::TypeError(
+ycException::BrokenSymlinkError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
     [ ?details g_details ]
     [ g_args ... ]
 )
-=> ycException::TypeError
+=> ycException::BrokenSymlinkError
 ```
 
-表示参数类型不符；继承 `ArgumentError` 的全部方法。`ycTry` 捕获的原生错误若消息形如 argstring 诊断（`argument #N`、`argument for keyword` 或 `argument ... should be`），也自动归类为此类。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`。
+表示符号链接本身存在但目标不存在；继承 `PathNotFoundError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::BrokenSymlinkError"`。
 
 **例程**
 
 ```lisp
-ycException::TypeError("expected a list, got %A" 42)->message()
-; => "expected a list, got 42"
+classp(ycException::BrokenSymlinkError("b") 'ycException::PathNotFoundError)
+; => t
 ```
 
-### ycException::ArgumentError <sub>`function`</sub> <sub>`class`</sub>
+##### ycException::NotAFileError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotAFileError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::NotAFileError
+```
+
+表示目标存在但不是普通文件；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotAFileError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotAFileError("f") 'ycException::IOError)
+; => t
+```
+
+##### ycException::NotADirectoryError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotADirectoryError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::NotADirectoryError
+```
+
+表示目标存在但不是目录；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotADirectoryError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotADirectoryError("d") 'ycException::IOError)
+; => t
+```
+
+##### ycException::AlreadyExistsError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::AlreadyExistsError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::AlreadyExistsError
+```
+
+表示创建目标时路径已存在；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::AlreadyExistsError"`。
+
+**例程**
+
+```lisp
+classp(ycException::AlreadyExistsError("a") 'ycException::IOError)
+; => t
+```
+
+##### ycException::DirectoryNotEmptyError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::DirectoryNotEmptyError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::DirectoryNotEmptyError
+```
+
+表示删除目录时目录非空；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::DirectoryNotEmptyError"`。
+
+**例程**
+
+```lisp
+classp(ycException::DirectoryNotEmptyError("d") 'ycException::IOError)
+; => t
+```
+
+##### ycException::PermissionError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::PermissionError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::PermissionError
+```
+
+表示权限不足的错误基类；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::PermissionError"`。
+
+**例程**
+
+```lisp
+classp(ycException::PermissionError("p") 'ycException::IOError)
+; => t
+```
+
+###### ycException::NotReadableError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotReadableError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::NotReadableError
+```
+
+表示目标不可读；继承 `PermissionError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotReadableError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotReadableError("r") 'ycException::PermissionError)
+; => t
+```
+
+###### ycException::NotWritableError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotWritableError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::NotWritableError
+```
+
+表示目标不可写；继承 `PermissionError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotWritableError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotWritableError("w") 'ycException::PermissionError)
+; => t
+```
+
+###### ycException::NotExecutableError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::NotExecutableError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::NotExecutableError
+```
+
+表示目标不可执行；继承 `PermissionError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotExecutableError"`。
+
+**例程**
+
+```lisp
+classp(ycException::NotExecutableError("x") 'ycException::PermissionError)
+; => t
+```
+
+##### ycException::OpenError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::OpenError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::OpenError
+```
+
+表示无法打开目标；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::OpenError"`。
+
+**例程**
+
+```lisp
+classp(ycException::OpenError("o") 'ycException::IOError)
+; => t
+```
+
+##### ycException::ReadError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ReadError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::ReadError
+```
+
+表示底层读取失败；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ReadError"`。
+
+**例程**
+
+```lisp
+classp(ycException::ReadError("r") 'ycException::IOError)
+; => t
+```
+
+##### ycException::WriteError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::WriteError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::WriteError
+```
+
+表示底层写入失败；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::WriteError"`。
+
+**例程**
+
+```lisp
+classp(ycException::WriteError("w") 'ycException::IOError)
+; => t
+```
+
+##### ycException::FlushError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::FlushError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::FlushError
+```
+
+表示刷新缓冲失败；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::FlushError"`。
+
+**例程**
+
+```lisp
+classp(ycException::FlushError("f") 'ycException::IOError)
+; => t
+```
+
+##### ycException::SeekError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::SeekError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::SeekError
+```
+
+表示定位失败；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::SeekError"`。
+
+**例程**
+
+```lisp
+classp(ycException::SeekError("s") 'ycException::IOError)
+; => t
+```
+
+##### ycException::OperationError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::OperationError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::OperationError
+```
+
+表示无法归入更具体类别的文件系统操作失败；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::OperationError"`。
+
+**例程**
+
+```lisp
+classp(ycException::OperationError("o") 'ycException::IOError)
+; => t
+```
+
+#### ycException::ArgumentError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ArgumentError(
@@ -349,7 +659,51 @@ classp(ycException::TypeError("t") 'ycException::ArgumentError)
 ; => t
 ```
 
-### ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
+##### ycException::TypeError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::TypeError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::TypeError
+```
+
+表示参数类型不符；继承 `ArgumentError` 的全部方法。`ycTry` 捕获的原生错误若消息形如 argstring 诊断（`argument #N`、`argument for keyword` 或 `argument ... should be`），也自动归类为此类。构造参数与 `Error` 相同，默认来源为 `"ycException::TypeError"`。
+
+**例程**
+
+```lisp
+ycException::TypeError("expected a list, got %A" 42)->message()
+; => "expected a list, got 42"
+```
+
+##### ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::ValueError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::ValueError
+```
+
+表示取值非法或格式不符；继承 `ArgumentError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`。
+
+**例程**
+
+```lisp
+classp(ycException::ValueError("bad") 'ycException::Error)
+; => t
+```
+
+###### ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::RangeError(
@@ -371,7 +725,7 @@ classp(ycException::RangeError("r") 'ycException::ValueError)
 ; => t
 ```
 
-### ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
+###### ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ParseError(
@@ -393,7 +747,7 @@ classp(ycException::ParseError("p") 'ycException::ValueError)
 ; => t
 ```
 
-### ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
+###### ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DecodeError(
@@ -415,7 +769,7 @@ classp(ycException::DecodeError("d") 'ycException::ParseError)
 ; => t
 ```
 
-### ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
+###### ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::EncodeError(
@@ -437,7 +791,7 @@ classp(ycException::EncodeError("e") 'ycException::ValueError)
 ; => t
 ```
 
-### ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::StateError(
@@ -459,7 +813,7 @@ classp(ycException::StateError("s") 'ycException::Error)
 ; => t
 ```
 
-### ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
+##### ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DependencyError(
@@ -481,7 +835,7 @@ classp(ycException::DependencyError("d") 'ycException::StateError)
 ; => t
 ```
 
-### ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotSupportedError(
@@ -503,7 +857,7 @@ classp(ycException::NotSupportedError("n") 'ycException::Error)
 ; => t
 ```
 
-### ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::InternalError(
@@ -525,7 +879,7 @@ classp(ycException::InternalError("i") 'ycException::Error)
 ; => t
 ```
 
-### ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NativeError(
@@ -551,7 +905,7 @@ ycTry(
 ; => (ycException::NativeError "native boom")
 ```
 
-### ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
+#### ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ControlError(
