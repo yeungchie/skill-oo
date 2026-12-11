@@ -65,6 +65,7 @@ addToNamespace("ycException"
         _Try  ; proc
 
         ; case.il
+        _ResolveErrorClass  ; proc
     ))
 )
 unuseNamespace("ycException")

@@ -173,6 +173,27 @@ _AssertErrorClass(lambda(() ycJson::Decode("1" ?format 5)) 'ycException::TypeErr
 _Assert(ycJson::Decode("1 // c" ?format "jsonc") == 1  "decode: jsonc format dispatch")
 _AssertErrorMsg(lambda(() ycJson::Decode("1" ?format "xml")) "unknown format"  "decode: unknown format errors")
 _AssertErrorClass(lambda(() ycJson::Decode("x")) 'ycException::DecodeError  "decode: DecodeError inherits ycException::DecodeError")
+
+; --- ycErrorCase 类名简写 ---
+useNamespace("ycJson")
+_Assert(ycErrorCase(ycJson::EncodeError("x")
+        (EncodeError "local")
+        (ycException::EncodeError "base")
+        (t "other")
+    ) == "local"
+    "case: unqualified picks current namespace")
+_Assert(ycErrorCase(ycException::ValueError("v")
+        (ValueError "base")
+        (t "other")
+    ) == "base"
+    "case: unqualified falls back to ycException")
+_Assert(ycErrorCase(ycException::TypeError("t")
+        ((ValueError TypeError) "multi")
+        (t "other")
+    ) == "multi"
+    "case: unqualified multi-class list")
+unuseNamespace("ycJson")
+
 _TestChildDone = t
 
 ; END
