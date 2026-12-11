@@ -1171,12 +1171,21 @@ ycErrorCase(ycException::TypeError("bad")
 
 标准写法是全限定类名；未限定名只作为 `ycErrorCase` 的扩展写法，不影响其他类名解析。
 
-解析顺序：
+解析流程：
 
-1. 已带命名空间的类名原样使用。
-2. 未限定名先在当前 `useNamespace` 的命名空间查找。
-3. 当前命名空间没有同名类时，回退到 `ycException::同名类`。
-4. 类不存在，或找到的类不是 `ycException::Error` 子类时，在宏展开期抛出 `ycException::ArgumentError`；当前命名空间命中后不再回退。
+```text
+类名
+├─ 含 ::
+│  ├─ 类存在且是 Error 子类 → 使用
+│  └─ 否则 → 展开期 ArgumentError
+└─ 未限定
+   ├─ 当前命名空间有同名类
+   │  ├─ 是 Error 子类 → 使用 当前命名空间::类名
+   │  └─ 否则 → 展开期 ArgumentError
+   └─ 没有同名类
+      ├─ ycException::同名类存在且是 Error 子类 → 使用
+      └─ 否则 → 展开期 ArgumentError
+```
 
 例如，在 `ycJson` 命名空间中：
 
