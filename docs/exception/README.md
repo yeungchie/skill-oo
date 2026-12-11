@@ -275,7 +275,7 @@ ycException::IOError(
 => ycException::IOError
 ```
 
-表示文件、端口、子进程等 I/O 类失败。数据库错误由具体模块自己的错误基类表达，不要依赖 `ycException::IOError` 统一捕获。构造参数与 `Error` 相同，默认来源为 `"ycException::IOError"`；继承 `Error` 的全部方法。
+表示文件、端口等底层 I/O 失败。数据库错误由具体模块自己的错误基类表达，不要依赖 `ycException::IOError` 统一捕获。构造参数与 `Error` 相同，默认来源为 `"ycException::IOError"`；继承 `Error` 的全部方法。
 
 **例程**
 
@@ -815,7 +815,7 @@ classp(ycException::StateError("s") 'ycException::Error)
 ; => t
 ```
 
-##### 4.1. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
+#### 5. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DependencyError(
@@ -828,16 +828,16 @@ ycException::DependencyError(
 => ycException::DependencyError
 ```
 
-表示操作依赖的模块或特性尚未加载；继承 `StateError` 的全部方法。默认来源为 `"ycException::DependencyError"`。
+表示操作依赖的模块或特性尚未加载；继承 `Error` 的全部方法。默认来源为 `"ycException::DependencyError"`。
 
 **例程**
 
 ```lisp
-classp(ycException::DependencyError("d") 'ycException::StateError)
+classp(ycException::DependencyError("d") 'ycException::Error)
 ; => t
 ```
 
-#### 5. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
+#### 6. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotSupportedError(
@@ -859,7 +859,7 @@ classp(ycException::NotSupportedError("n") 'ycException::Error)
 ; => t
 ```
 
-#### 6. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
+#### 7. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::InternalError(
@@ -881,7 +881,7 @@ classp(ycException::InternalError("i") 'ycException::Error)
 ; => t
 ```
 
-#### 7. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
+#### 8. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NativeError(
@@ -907,7 +907,7 @@ ycTry(
 ; => (ycException::NativeError "native boom")
 ```
 
-#### 8. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
+#### 9. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ControlError(
@@ -1252,7 +1252,7 @@ ycException::Error
 │   ├── DecodeError
 │   └── EncodeError
 ├── StateError
-│   └── DependencyError
+├── DependencyError
 ├── NotSupportedError
 ├── InternalError
 ├── NativeError

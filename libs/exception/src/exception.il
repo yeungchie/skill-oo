@@ -227,7 +227,7 @@ procedure(Error(t_fmt \@key (source "ycException::Error") (cause nil) (details n
 
 
 ycExceptionDef(IOError Error ?source "ycException::IOError")
-    ; IOError：文件、端口、子进程、数据库访问等 I/O 失败。
+    ; IOError：文件、端口等底层 I/O 失败。
     ;
     ; **返回**
     ;   (IOError) - 构造器 ycException::IOError(t_fmt ...) 返回错误对象
@@ -376,7 +376,7 @@ ycExceptionDef(StateError Error ?source "ycException::StateError")
     ; **返回**
     ;   (StateError) - 构造器 ycException::StateError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(DependencyError StateError ?source "ycException::DependencyError")
+ycExceptionDef(DependencyError Error ?source "ycException::DependencyError")
     ; DependencyError：操作依赖的模块或特性尚未加载。
     ;
     ; **返回**
