@@ -3,7 +3,8 @@ useNamespace("ycException")
 
 procedure(_ResolveErrorClass(s_class "s")  ; -> sym
     ; 解析 ycErrorCase 分支中的类名：全限定名原样解析；未限定名先在当前命名空间
-    ; 查找，找不到再回退到 ycException::同名类。
+    ; 查找同名符号，找到但不是 Error 子类时直接报错，不回落；找不到再回退到
+    ; ycException::同名类。
     ;
     ; **参数**
     ;   s_class  (sym) - 分支中的类符号
@@ -37,8 +38,8 @@ defmacro(ycErrorCase (g_expr \@rest l_clauses)
     ; 每个分支是一个表：首元素为类符号、类符号列表或 t；t 必须最后。
     ; 表达式只求值一次；无匹配且无 t 时返回 nil。分支先写具体子类，
     ; 再写父类，否则父类分支会截走子类。
-    ; 未限定类名先在当前命名空间查找，找不到再回退到 ycException::同名类；
-    ; 已限定类名原样解析。解析不到或不是 Error 子类时在展开期报错。
+    ; 未限定类名先在当前命名空间查找同名符号，找到但不是 Error 子类时直接报错，
+    ; 不回落；找不到再回退到 ycException::同名类。已限定类名原样解析。
     ;
     ; **参数**
     ;   g_expr     (form) - 待检查的错误表达式（不求值，交给展开）

@@ -1179,10 +1179,10 @@ ycErrorCase(ycException::TypeError("bad")
 │  ├─ 类存在且是 Error 子类 → 使用
 │  └─ 否则 → 展开期 ArgumentError
 └─ 未限定
-   ├─ 当前命名空间有同名类
+   ├─ 当前命名空间有同名符号
    │  ├─ 是 Error 子类 → 使用 当前命名空间::类名
    │  └─ 否则 → 展开期 ArgumentError
-   └─ 没有同名类
+   └─ 没有同名符号
       ├─ ycException::同名类存在且是 Error 子类 → 使用
       └─ 否则 → 展开期 ArgumentError
 ```
@@ -1221,7 +1221,7 @@ ycErrorCase(ycException::TypeError("bad")
 
 在 `ycSQLite` 命名空间中写 `Error` 会解析为 `ycSQLite::Error`；要匹配基础类必须写 `ycException::Error`。
 
-当前命名空间存在同名类但不是 `ycException::Error` 子类时，宏展开期抛出 `ycException::ArgumentError`，不会回退。
+当前命名空间存在同名函数、变量或非 Error 类时，同样会阻止回退，并在宏展开期抛出 `ycException::ArgumentError`；需要基础类时请写全限定名。
 
 ### ycExceptionDef <sub>`macro`</sub>
 
