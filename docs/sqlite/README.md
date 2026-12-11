@@ -296,14 +296,14 @@ db->transaction(g_body)
 => any
 ```
 
-在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛错时回滚并重新抛出错误：`ycSQLite::Error` 子类保留原类别与消息，参数类原生 `error()` 包装为 `ycException::TypeError`，其余原生 `error()` 包装为 `ycException::NativeError`；嵌套调用使用保存点。
+在事务中调用回调。回调接收当前 `Database`；返回值为回调结果。回调抛出异常时回滚并重新抛出错误：`ycSQLite::Error` 子类保留原类别与消息，参数类原生 `error()` 包装为 `ycException::TypeError`，其余原生 `error()` 包装为 `ycException::NativeError`；嵌套调用使用保存点。
 
 ```lisp
 db = ycSQLite::Open(":memory:")
 db->execute("create table t(a);")
 
 ; 回调内的两条插入属于同一个事务：
-; 回调正常结束则一起提交，回调报错则整体回滚
+; 回调正常结束则一起提交，回调抛出异常则整体回滚
 db->transaction(lambda((d)
     d->execute("insert into t values (1);")
     d->execute("insert into t values (2);")
@@ -645,6 +645,14 @@ ycSQLite::Blob(
 
 `ycSQLite::Blob` — 新的 BLOB 对象。
 
+**例程**
+
+```lisp
+b = ycSQLite::Blob("48656c6c6f")
+b->hex()
+; => "48656c6c6f"
+```
+
 **方法**
 
 > 必须使用 `->` 符号调用方法。
@@ -720,6 +728,14 @@ ycSQLite::Client(
 
 `ycSQLite::Client` — 未验证的客户端对象。
 
+**例程**
+
+```lisp
+c = ycSQLite::Client()
+c->command()
+; => ("sqlite3")
+```
+
 **方法**
 
 > 必须使用 `->` 符号调用方法。
@@ -759,7 +775,7 @@ c->validate()
 => ycSQLite::Client
 ```
 
-执行版本、内存数据库、`stdbuf` 与会话往返验证。失败时只记录诊断，不抛错；重复调用复用已有结果。
+执行版本、内存数据库、`stdbuf` 与会话往返验证。失败时只记录诊断，不抛出异常；重复调用复用已有结果。
 
 ```lisp
 c = ycSQLite::Client(?executable "sqlite3" ?unsetEnv list("LD_LIBRARY_PATH"))

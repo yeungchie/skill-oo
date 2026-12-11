@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="信息藏在格式里的 Excel 表">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-labelledby="title">
+  <title id="title">Excel 把信息藏在颜色、合并单元格和批注里</title>
   <rect width="760" height="360" fill="#ffffff"/>
   <text x="30" y="32" font-family="sans-serif" font-size="17" fill="#111">一张“看起来很清楚”的 DRC 表</text>
 
@@ -18,12 +19,12 @@
   <line x1="320" y1="55" x2="320" y2="305" stroke="#cbd5e1"/>
   <line x1="390" y1="55" x2="390" y2="305" stroke="#cbd5e1"/>
 
-  <text x="38" y="75" font-family="sans-serif" font-size="12" fill="#334155">No.</text>
-  <text x="88" y="75" font-family="sans-serif" font-size="12" fill="#334155">Rule</text>
-  <text x="158" y="75" font-family="sans-serif" font-size="12" fill="#334155">Layer</text>
-  <text x="248" y="75" font-family="sans-serif" font-size="12" fill="#334155">Cell</text>
-  <text x="328" y="75" font-family="sans-serif" font-size="12" fill="#334155">Status</text>
-  <text x="398" y="75" font-family="sans-serif" font-size="12" fill="#334155">Owner</text>
+  <text x="38" y="75" font-family="sans-serif" font-size="12" fill="#334155">序号</text>
+  <text x="88" y="75" font-family="sans-serif" font-size="12" fill="#334155">规则</text>
+  <text x="158" y="75" font-family="sans-serif" font-size="12" fill="#334155">层</text>
+  <text x="248" y="75" font-family="sans-serif" font-size="12" fill="#334155">单元</text>
+  <text x="328" y="75" font-family="sans-serif" font-size="12" fill="#334155">状态</text>
+  <text x="398" y="75" font-family="sans-serif" font-size="12" fill="#334155">负责人</text>
 
   <rect x="150" y="115" width="90" height="60" fill="#dbeafe" stroke="#93c5fd"/>
   <text x="165" y="150" font-family="sans-serif" font-size="12" fill="#1e3a8a">M1.S.1</text>

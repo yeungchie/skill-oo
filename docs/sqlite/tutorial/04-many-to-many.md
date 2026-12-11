@@ -11,7 +11,7 @@
 **本章从**：`full` 教程库。`signoff.db` 在 `flat` 和 `full` 两个阶段都会建好。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'full)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 sdb = ycSQLite::Open("./sqlite-tutorial/signoff.db")
@@ -30,10 +30,10 @@ sdb = ycSQLite::Open("./sqlite-tutorial/signoff.db")
 
 四个 block、四个检查，看起来只有 16 个格子。问题是：
 
-- 空白表示“还没做”还是“这个 block 不需要做”？
-- 新增一个检查 `ESD`，要加一列，还要改所有公式和脚本；
-- 想查“哪些 block 没做 ANT”，要在四列里分别判断；
-- 想记录每个检查的签字时间，列会变成 `DRC_signed_at`、`LVS_signed_at`……越来越多。
++ 空白表示“还没做”还是“这个 block 不需要做”？
++ 新增一个检查 `ESD`，要加一列，还要改所有公式和脚本；
++ 想查“哪些 block 没做 ANT”，要在四列里分别判断；
++ 想记录每个检查的签字时间，列会变成 `DRC_signed_at`、`LVS_signed_at`……越来越多。
 
 宽表把“关系”塞进了列名。数据库的做法是把关系放回行：一张 `block_checks` 中间表，一行表示一个 block 做了一项检查。
 
@@ -238,11 +238,11 @@ car(sdb->query("select count(*) from block_checks;")->rows())->get(0)
 
 ## 4.9 常见错误
 
-- **把多个 check 写成逗号分隔的一列。** `'DRC,LVS,ANT'` 无法用 SQL 按 check 筛选，也无法加唯一约束。
-- **用空白表示“没做”。** 空白和“不需要做”分不清；用有没有记录区分。
-- **新增检查就加列。** 加列要改表结构、公式和脚本；中间表只加一行 `checks`。
-- **把状态放在 block 上。** 一个 block 的不同检查状态不同，状态属于关系。
-- **复合主键只写一半。** 多对多关系要两边的键一起做主键。
++ **把多个 check 写成逗号分隔的一列。** `'DRC,LVS,ANT'` 无法用 SQL 按 check 筛选，也无法加唯一约束。
++ **用空白表示“没做”。** 空白和“不需要做”分不清；用有没有记录区分。
++ **新增检查就加列。** 加列要改表结构、公式和脚本；中间表只加一行 `checks`。
++ **把状态放在 block 上。** 一个 block 的不同检查状态不同，状态属于关系。
++ **复合主键只写一半。** 多对多关系要两边的键一起做主键。
 
 ## 4.10 练习
 

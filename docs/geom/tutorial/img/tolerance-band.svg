@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" role="img" aria-label="容差带示意">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 180" role="img" aria-labelledby="title">
+  <title id="title">容差带：只有落在 ε 邻域内的两点才被视为同一点</title>
   <rect width="520" height="180" fill="#ffffff"/>
   <line x1="40" y1="110" x2="480" y2="110" stroke="#666" stroke-width="1.5"/>
   <polygon points="480,110 470,105 470,115" fill="#666"/>

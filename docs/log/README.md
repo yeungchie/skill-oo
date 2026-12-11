@@ -6,13 +6,14 @@ Cadence SKILL++ 的分级日志库：按级别过滤，同时写 CIW 与控制�
 
 ## 概要
 
-- 级别固定为 `debug` / `info` / `warn` / `error` 四级，按优先级过滤；默认阈值为 `info`。
-- 输出目标可组合：`?console t` 写 CIW / 标准输出，`?file` 指定日志文件；两者可同时开启。
-- 文件默认追加打开；`?append nil` 时截断重写。
-- `?flush t`（默认）在每条记录后立即落盘，文件可被外部实时读取；高吞吐场景可置 `nil`，由 `flush()` 或 `close()` 统一落盘。
-- 时间戳默认 `[%F %T]`（形如 `[2026-11-14 21:32:47]`），可用 `?timeFormat` 传模板自定义；`?timeFormat nil` 关闭。
-- 时间戳依赖 `ycDateTime`：默认模板要求 `ycDateTime` 已加载，未加载时构造器抛出类型化的 `ycException` 错误；`?timeFormat nil` 可完全避开该依赖。
-- 构造器错误以 `ycLog::Logger:` 开头，方法错误以 `ycLog::Logger-><方法>:` 开头。级别方法（`debug`/`info`/`warn`/`error`/`log`）带可变参数，格式串类型错误由方法报告，额外参数交给格式化处理；普通方法（如 `setLevel`）的参数类型错误由参数绑定报告 `argument #N ...`。
++ 级别固定为 `debug` / `info` / `warn` / `error` 四级，按优先级过滤；默认阈值为 `info`。
++ 输出目标可组合：`?console t` 写 CIW / 标准输出，`?file` 指定日志文件；两者可同时开启。
++ 文件默认追加打开；`?append nil` 时截断重写。
++ `?flush t`（默认）在每条记录后立即落盘，文件可被外部实时读取；高吞吐场景可置 `nil`，由 `flush()` 或 `close()` 统一落盘。
++ 时间戳默认 `[%F %T]`（形如 `[2026-11-14 21:32:47]`），可用 `?timeFormat` 传模板自定义；`?timeFormat nil` 关闭。
++ 时间戳依赖 `ycDateTime`：默认模板要求 `ycDateTime` 已加载，未加载时构造器抛出类型化的 `ycException` 错误；`?timeFormat nil` 可完全避开该依赖。
++ 构造器错误以 `ycLog::Logger:` 开头，方法错误以 `ycLog::Logger-><方法>:` 开头。级别方法（`debug`/`info`/`warn`/`error`/`log`）带可变参数，格式串类型错误由方法报告，额外参数交给格式化处理；普通方法（如 `setLevel`）的参数类型错误由参数绑定报告 `argument #N ...`。
+
 ## 快速上手
 
 ```lisp
@@ -296,7 +297,7 @@ lg->close()
 => t
 ```
 
-关闭文件端口并落盘；可重复调用。关闭后不再写文件，控制台输出仍然有效。若底层关闭报错，文件端口仍会被释放（后续写日志不再访问已关闭端口），错误照常外传。
+关闭文件端口并落盘；可重复调用。关闭后不再写文件，控制台输出仍然有效。若底层关闭失败，文件端口仍会被释放（后续写日志不再访问已关闭端口），错误照常外传。
 
 ```lisp
 lg = ycLog::Logger("demo" ?file "./run.log")

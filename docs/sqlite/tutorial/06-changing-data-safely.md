@@ -11,7 +11,7 @@
 **本章从**：`full` 教程库，12 条违例、2 次运行。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'full)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -124,7 +124,7 @@ db->execute(
 
 ## 6.4 事务：一组修改当成一个整体
 
-`Database->transaction` 接收一个回调。回调正常返回，事务提交；回调报错，事务回滚。
+`Database->transaction` 接收一个回调。回调正常返回，事务提交；回调抛出异常，事务回滚。
 
 ```lisp
 db->transaction(lambda((d)
@@ -151,7 +151,7 @@ car(db->query("select count(*) from violations;")->rows())->get(0)
 
 现在有 14 条（12 条原始 + 6.2 的 13 + 6.4 的 `ATOMIC_DEMO`）。
 
-在事务里删全表，然后故意报错：
+在事务里删全表，然后故意触发错误：
 
 ```lisp
 errset(db->transaction(lambda((d)
@@ -187,7 +187,7 @@ db->transaction(lambda((d)
 ))
 ```
 
-内层插入 `SAVEPOINT_DEMO` 后报错，保存点回滚；外层继续插入 `OUTER_COMMIT`，最后提交。
+内层插入 `SAVEPOINT_DEMO` 后抛出异常，保存点回滚；外层继续插入 `OUTER_COMMIT`，最后提交。
 
 ```lisp
 db->query("select violation_id, run_id, cell from violations where cell in ('SAVEPOINT_DEMO', 'OUTER_COMMIT') order by violation_id;")->toList()
@@ -218,7 +218,7 @@ ycWith(tmp ycSQLite::Open("./sqlite-tutorial/drc.db")
 )
 ```
 
-正常退出和体内报错都会关闭。详细行为见 API 手册的 `ycWith` 示例。
+正常退出和体内抛出异常都会关闭。详细行为见 API 手册的 `ycWith` 示例。
 
 ## 6.9 本章检查点
 
@@ -235,19 +235,19 @@ car(db->query("select count(*) from runs;")->rows())->get(0)
 再回答：
 
 1. `update` 漏写 `where` 会怎样？
-2. `transaction` 的回调报错时，已经执行的语句会怎样？
+2. `transaction` 的回调抛出异常时，已经执行的语句会怎样？
 3. 嵌套 `transaction` 的内层失败，外层还能不能继续？
 
 答案：改所有行；整体回滚；能，内层用保存点撤销。
 
 ## 6.10 常见错误
 
-- **改数据前不 `select`。** 先确认要改哪些行。
-- **`update`/`delete` 漏 `where`。** 这是最常见的事故。
-- **一条一条自动提交。** 中途失败会留下半套数据；用事务。
-- **事务里做很慢的操作。** 事务会占锁；把文件读写、网络请求放到事务外。
-- **先删父表再删子表。** 外键会拒绝；先子后父。
-- **以为 `changes` 是最终落盘行数。** 事务回滚后它也计数；它表示执行过的 DML 行数。
++ **改数据前不 `select`。** 先确认要改哪些行。
++ **`update`/`delete` 漏 `where`。** 这是最常见的事故。
++ **一条一条自动提交。** 中途失败会留下半套数据；用事务。
++ **事务里做很慢的操作。** 事务会占锁；把文件读写、网络请求放到事务外。
++ **先删父表再删子表。** 外键会拒绝；先子后父。
++ **以为 `changes` 是最终落盘行数。** 事务回滚后它也计数；它表示执行过的 DML 行数。
 
 ## 6.11 练习
 

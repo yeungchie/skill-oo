@@ -1,4 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260" role="img" aria-labelledby="title desc">
+  <title id="title">Route 与 Path</title>
+  <desc id="desc">上方为开放折线表示的 Route，下方为带宽度描边的 Path。</desc>
   <rect x="0" y="0" width="640" height="260" fill="#ffffff"/>
   <text x="20" y="28" font-family="sans-serif" font-size="18" fill="#222">Route 是零宽度中心线，Path 是带宽度描边</text>
 

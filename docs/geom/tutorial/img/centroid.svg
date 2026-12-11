@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" role="img" aria-label="面积加权质心">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 250" role="img" aria-labelledby="title">
+  <title id="title">面积加权质心</title>
   <rect width="520" height="250" fill="#ffffff"/>
   <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#111">质心：每个有向三角形按自己的面积加权</text>
 

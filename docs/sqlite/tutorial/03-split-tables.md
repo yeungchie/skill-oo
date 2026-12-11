@@ -11,7 +11,7 @@
 **本章从**：`flat` 教程库。上一章没有改数据的话可以直接用；改过就重建：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'flat)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -55,10 +55,10 @@ ycSQLiteTutorialShow(db->query(strcat(
 
 关系是：
 
-- 一条规则对应多条违例：1:N；
-- 一次运行对应多条违例：1:N；
-- 一个图层对应多条违例：1:N；
-- 一条违例只属于一条规则、一次运行、一个图层。
++ 一条规则对应多条违例：1:N；
++ 一次运行对应多条违例：1:N；
++ 一个图层对应多条违例：1:N；
++ 一条违例只属于一条规则、一次运行、一个图层。
 
 1:N 的“1”那边放主键，“N”那边放外键。`violations` 是 N 这边，所以要存 `rule_id`、`run_id`、`layer_id`。
 
@@ -151,9 +151,9 @@ create table violations_new(
 
 `references` 就是外键。它告诉数据库：
 
-- `run_id` 必须是 `runs.run_id` 里存在的值；
-- `rule_id` 必须是 `rules.rule_id` 里存在的值；
-- `layer_id` 必须是 `layers.layer_id` 里存在的值。
++ `run_id` 必须是 `runs.run_id` 里存在的值；
++ `rule_id` 必须是 `rules.rule_id` 里存在的值；
++ `layer_id` 必须是 `layers.layer_id` 里存在的值。
 
 `Open` 默认开启外键检查；不需要在每个脚本里写 `pragma foreign_keys = on`。
 
@@ -186,9 +186,9 @@ join layers l on l.name = v.layer;
 
 这段 `select` 做了三次翻译：
 
-- `v.run_label` 的文本换成 `runs.run_id`；
-- `v.rule_name` 的文本换成 `rules.rule_id`；
-- `v.layer` 的文本换成 `layers.layer_id`。
++ `v.run_label` 的文本换成 `runs.run_id`；
++ `v.rule_name` 的文本换成 `rules.rule_id`；
++ `v.layer` 的文本换成 `layers.layer_id`。
 
 最后删掉旧表，把新表改名：
 
@@ -200,7 +200,7 @@ alter table violations_new rename to violations;
 完整文件在 `data/03_relational.sql`。执行：
 
 ```lisp
-db->executeScript(ycPathLib::Path("skill-oo/docs/sqlite/tutorial/data/03_relational.sql")->readText())
+db->executeScript(ycPathLib::Path("projects/skill-oo/docs/sqlite/tutorial/data/03_relational.sql")->readText())
 ```
 
 `ycPathLib::Path(...)->readText()` 只是把文件内容读成字符串，再交给 `executeScript`。`ycPathLib` 随库一起加载，不需要单独配置。
@@ -263,10 +263,10 @@ ycSQLiteTutorialShow(db->query(strcat(
 
 读法：
 
-- `from violations v`：主表是 `violations`，别名 `v`；
-- `join rules ru on ...`：把 `rules` 接进来，别名 `ru`；
-- `select` 里用 `ru.name`、`r.label`、`l.name` 取名字；
-- `as rule`、`as run` 给结果列起短名。
++ `from violations v`：主表是 `violations`，别名 `v`；
++ `join rules ru on ...`：把 `rules` 接进来，别名 `ru`；
++ `select` 里用 `ru.name`、`r.label`、`l.name` 取名字；
++ `as rule`、`as run` 给结果列起短名。
 
 `join` 默认是内连接：两边都有匹配才保留。如果一条违例的 `rule_id` 指向不存在的规则，它不会出现在结果里。正常情况下外键会阻止这种数据。
 
@@ -308,11 +308,11 @@ car(db->query("select count(*) from violations;")->rows())->get(0)
 
 ## 3.11 常见错误
 
-- **忘记写连接条件。** `from a, b` 不写 `where`/`on` 会得到笛卡尔积，行数是两表行数相乘。
-- **用名字连接。** `on r.name = v.rule_name` 能跑，但名字一改就断；用 id。
-- **把 `join` 当成 `left join`。** 内连接会丢掉没有匹配的行。
-- **删除还有子记录的父行。** 外键会拒绝；先处理子记录，或者设计 `on delete cascade`。
-- **`NULL` 参与连接。** `NULL = NULL` 不成立；外键列应尽量 `not null`。
++ **忘记写连接条件。** `from a, b` 不写 `where`/`on` 会得到笛卡尔积，行数是两表行数相乘。
++ **用名字连接。** `on r.name = v.rule_name` 能跑，但名字一改就断；用 id。
++ **把 `join` 当成 `left join`。** 内连接会丢掉没有匹配的行。
++ **删除还有子记录的父行。** 外键会拒绝；先处理子记录，或者设计 `on delete cascade`。
++ **`NULL` 参与连接。** `NULL = NULL` 不成立；外键列应尽量 `not null`。
 
 ## 3.12 练习
 

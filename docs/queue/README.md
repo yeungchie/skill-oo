@@ -7,7 +7,7 @@ Cadence SKILL++ 的队列库：提供先进先出与后进先出两个队列类�
 ## 概要
 
 + 两个队列类：`ycQueue::FIFO`（先进先出）与 `ycQueue::LIFO`（后进先出）；接口完全同构，只有取放顺序相反。
-+ 成员可以是任意 SKILL 值——字符串、数字、符号、列表、`nil`、对象都能入队；`nil` 是合法成员，与「队列为空」互不混淆。
++ 成员可以是任意 SKILL 值：字符串、数字、符号、列表、`nil`、对象都能入队；`nil` 是合法成员，与「队列为空」互不混淆。
 + `put` / `get` / `size` / `isEmpty` / `isFull` / `maxLimit` / `clear` 均为 O(1)；`peek` 的两个端点 O(1)，其余位置 O(n)。
 + 空队列读取默认抛出 `ycException::StateError`；用 `?onEmpty` 指定返回值可改为返回给定值。
 + 空读的缺省标记是语言层共享符号常量 `ycLang::NoneArg`；调用方一般无需关心，显式把它传给 `?onEmpty` 等同未指定。

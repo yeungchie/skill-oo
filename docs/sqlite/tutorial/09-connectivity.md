@@ -11,7 +11,7 @@
 **本章从**：`sch` 教程库。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'sch)
 sch = ycSQLite::Open("./sqlite-tutorial/sch.db")
 ```
@@ -28,11 +28,11 @@ sch = ycSQLite::Open("./sqlite-tutorial/sch.db")
 
 这张表能看，但不好查：
 
-- 想知道 `Y` 网络上有哪些 pin，要在所有 pin 列里找 `Y`；
-- 不同 cell 的 pin 名不一样，列会越来越多；
-- 一个 net 连了几个 pin，要横着数；
-- 想区分“输入、输出、电源、地”，只能靠列名或颜色；
-- 想找“没有接网络的 pin”，空白既可能是没接，也可能是这一列不适用。
++ 想知道 `Y` 网络上有哪些 pin，要在所有 pin 列里找 `Y`；
++ 不同 cell 的 pin 名不一样，列会越来越多；
++ 一个 net 连了几个 pin，要横着数；
++ 想区分“输入、输出、电源、地”，只能靠列名或颜色；
++ 想找“没有接网络的 pin”，空白既可能是没接，也可能是这一列不适用。
 
 连接本质上是图：instance 是节点，net 是连线，pin 是节点上的连接点。数据库把图拆成三张表，而不是塞进一张宽表。
 
@@ -124,9 +124,9 @@ ycSQLiteTutorialShow(sch->query(strcat(
 
 读法：
 
-- 先在 `nets` 里找到 `Y` 的 `net_id`；
-- 再到 `terminals` 里找 `net_id` 相同的行；
-- 用 `join instances` 把 instance 名字拼回来。
++ 先在 `nets` 里找到 `Y` 的 `net_id`；
++ 再到 `terminals` 里找 `net_id` 相同的行；
++ 用 `join instances` 把 instance 名字拼回来。
 
 `Y` 上有 3 个 terminal：一个输出、一个输入、一个端口。输出 `I2.ZN` 驱动这条网络，`BUF.A` 接收，`PORT_Y.P` 把网络引到顶层。
 
@@ -293,12 +293,12 @@ car(sch->query("select count(*) from terminals;")->rows())->get(0)
 
 ## 9.10 常见错误
 
-- **把 pin 名做成列。** 不同 cell 的 pin 不一样，列会越来越多；用 terminal 行表达更稳。
-- **用空字符串表示未连接。** `''` 是一个值，不会被 `is null` 找到；未连接必须用 `NULL`。
-- **连接条件只看 instance 名。** 同一个 instance 有多个 pin，必须同时约束 pin 或 terminal。
-- **追踪时不过滤方向。** 不加 `input` / `output` 会反向走，也会穿过电源、地。
-- **把 `x`、`y` 当成连接信息。** 坐标只用于摆放；两个 pin 坐标相同不代表连在一起。
-- **认为一端网络一定是错误。** 备用输出、顶层端口都可能只有一端；要结合设计意图判断。
++ **把 pin 名做成列。** 不同 cell 的 pin 不一样，列会越来越多；用 terminal 行表达更稳。
++ **用空字符串表示未连接。** `''` 是一个值，不会被 `is null` 找到；未连接必须用 `NULL`。
++ **连接条件只看 instance 名。** 同一个 instance 有多个 pin，必须同时约束 pin 或 terminal。
++ **追踪时不过滤方向。** 不加 `input` / `output` 会反向走，也会穿过电源、地。
++ **把 `x`、`y` 当成连接信息。** 坐标只用于摆放；两个 pin 坐标相同不代表连在一起。
++ **认为一端网络一定是错误。** 备用输出、顶层端口都可能只有一端；要结合设计意图判断。
 
 ## 9.11 练习
 

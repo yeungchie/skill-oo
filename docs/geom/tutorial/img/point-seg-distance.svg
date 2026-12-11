@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" role="img" aria-label="点到线段的距离">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" role="img" aria-labelledby="title">
+  <title id="title">投影落在段内取垂足，落在段外取最近端点</title>
   <rect width="520" height="220" fill="#ffffff"/>
   <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#111">点到线段：先投影，再把参数夹到 0..1</text>
 

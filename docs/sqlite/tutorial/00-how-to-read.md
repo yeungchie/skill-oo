@@ -14,11 +14,11 @@
 
 Excel 上手快，但信息经常藏在格式里：
 
-- 红色表示 open，绿色表示 fixed，黄色表示 waived；
-- 同一个规则名只写在合并单元格的第一行；
-- 批注里写着 waiver 的原因和有效期；
-- 文件名带 `final`、`final_v2`、`final_v3_真的最终版`；
-- 同一份数据复制给三个人，各自改一版。
++ 红色表示 open，绿色表示 fixed，黄色表示 waived；
++ 同一个规则名只写在合并单元格的第一行；
++ 批注里写着 waiver 的原因和有效期；
++ 文件名带 `final`、`final_v2`、`final_v3_真的最终版`；
++ 同一份数据复制给三个人，各自改一版。
 
 人少的时候还能靠记忆和口头约定。数据一多，问题就来了：换个人看不懂颜色，排序后合并单元格错位，批注没人维护，两个文件不知道哪个是真的。
 
@@ -66,12 +66,12 @@ Excel 上手快，但信息经常藏在格式里：
 
 ## 0.4 准备教程数据库
 
-先确认 CIW 当前目录下有 `skill-oo` 软链接。下面的 `load("skill-oo/...")` 都从这个位置开始找文件；如果报找不到文件，先检查这一点。
+先确认 CIW 当前目录下有 `projects` 软链接。下面的 `load("projects/skill-oo/...")` 都从这个位置开始找文件；如果找不到文件，先检查这一点。
 
 在 CIW 里执行：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ```
 
 这条命令只定义教程辅助函数，不会立刻建库。接着建第 1、2 章要用的扁平库：
@@ -99,7 +99,7 @@ ycSQLiteTutorialSetup(?stage 'full)
 只想清空、不想建库时：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/reset.il")
+load("projects/skill-oo/docs/sqlite/tutorial/reset.il")
 ; 输出 tutorial reset: removed databases under ./sqlite-tutorial
 ```
 
@@ -220,9 +220,9 @@ ycSQLite::Configure(?executable "sqlite3" ?unsetEnv list("LD_LIBRARY_PATH"))
 
 ## 0.11 常见误解
 
-- **“数据库就是高级 Excel。”** 不是。Excel 以单元格为中心，数据库以表和关系为中心；第 3 章会看到差别。
-- **“数据库能替代 OA。”** 不能。OA 是设计数据的事实来源；数据库适合保存检查结果、waiver、运行记录这类可以重建的数据。不要把 `drc.db` 当成版图库。
-- **“`NULL` 就是空字符串。”** 不是。空字符串是一个值，`NULL` 是“没有值”。
-- **“SQL 写得越长越厉害。”** 不是。能清楚表达结果、能被人读懂的 SQL 更好。
++ **“数据库就是高级 Excel。”** 不是。Excel 以单元格为中心，数据库以表和关系为中心；第 3 章会看到差别。
++ **“数据库能替代 OA。”** 不能。OA 是设计数据的事实来源；数据库适合保存检查结果、waiver、运行记录这类可以重建的数据。不要把 `drc.db` 当成版图库。
++ **“`NULL` 就是空字符串。”** 不是。空字符串是一个值，`NULL` 是“没有值”。
++ **“SQL 写得越长越厉害。”** 不是。能清楚表达结果、能被人读懂的 SQL 更好。
 
 [返回目录](README.md) ｜ [下一章：从 Excel 到数据库](01-from-excel-to-database.md)

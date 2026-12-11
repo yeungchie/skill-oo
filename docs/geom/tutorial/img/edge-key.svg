@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-label="无向边键">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-labelledby="title">
+  <title id="title">A→B 与 B→A 得到同一个边键</title>
   <rect width="520" height="200" fill="#ffffff"/>
   <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#111">边键与方向无关：两个端点键按字典序拼接</text>
 

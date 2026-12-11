@@ -11,7 +11,7 @@
 **本章从**：干净的 `full` 教程库。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'full)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -20,8 +20,8 @@ db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 
 昨晚的 DRC 跑完了。结果文件里有两条新违例：
 
-- `INV_X1` 的 `M1.S.1`，坐标 `(12.4, 8.2)`，没有 owner；
-- `NAND2_X1` 的 `V1.E.1`，坐标 `(31.0, 15.0)`，owner 是 `li`。
++ `INV_X1` 的 `M1.S.1`，坐标 `(12.4, 8.2)`，没有 owner；
++ `NAND2_X1` 的 `V1.E.1`，坐标 `(31.0, 15.0)`，owner 是 `li`。
 
 这次运行叫 `2026-11-12-nightly`，deck 是 `drc_deck_v3.3`。
 
@@ -202,19 +202,19 @@ car(db->query("select count(*) from rules;")->rows())->get(0)
 
 再看三个数字：
 
-- `M1.S.1` open 4，waived 1；
-- `INV_X1` open 6，`NAND2_X1` open 4；
-- 没有 owner 的 open 违例 5 条。
++ `M1.S.1` open 4，waived 1；
++ `INV_X1` open 6，`NAND2_X1` open 4；
++ 没有 owner 的 open 违例 5 条。
 
 全对上，说明你已经能从建库走到看板。
 
 ## 8.10 常见错误
 
-- **把数据库放进 OA 库。** 数据库是工作数据，不是设计数据；放工作目录。
-- **多个会话同时写。** 容易锁库或互相覆盖；一个写入者。
-- **边写边备份。** 先关闭，再复制文件。
-- **导入不走事务。** 中途失败会留下半套运行记录。
-- **把数据库当几何引擎。** 查坐标、算包围盒可以；真正的图形运算仍用 OA 或几何库。
++ **把数据库放进 OA 库。** 数据库是工作数据，不是设计数据；放工作目录。
++ **多个会话同时写。** 容易锁库或互相覆盖；一个写入者。
++ **边写边备份。** 先关闭，再复制文件。
++ **导入不走事务。** 中途失败会留下半套运行记录。
++ **把数据库当几何引擎。** 查坐标、算包围盒可以；真正的图形运算仍用 OA 或几何库。
 
 ## 8.11 练习
 

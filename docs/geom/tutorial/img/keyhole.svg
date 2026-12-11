@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" role="img" aria-label="keyhole 多边形">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 240" role="img" aria-labelledby="title">
+  <title id="title">keyhole 多边形：外环、洞，以及把洞接入外环的切割线</title>
   <rect width="520" height="240" fill="#ffffff"/>
   <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#111">keyhole：用一条往返切割线把洞接到外环</text>
 

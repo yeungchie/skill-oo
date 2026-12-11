@@ -12,6 +12,7 @@ Cadence SKILL++ 编解码库共享的哨兵类型库：统一表示 `true`、`fa
 + `->toSkill()` 转为 SKILL 原生值，转换有损：`False` 与空容器同域，`Null` 与 `Missing` 同域。
 + 构造器接受大小写不敏感的四名：`"true"`、`"false"`、`"null"`、`"missing"`。
 + 例程中 `; =>` 表示返回值。
+
 ## 快速上手
 
 ```lisp
@@ -40,7 +41,7 @@ ycCodec::Type(t_name)
 
 **描述**
 
-构造哨兵对象（`true`/`false`/`null` 与缺键标记 `missing` 的库内表示）：`t_name` 接受任意大小写，返回规范名对应的**唯一实例**——相同参数总是同一对象，可直接用 `==` 比较。规范名随实例显示为 `"True"`、`"False"`、`"Null"`、`"Missing"`；显示串由 `printself` 生成，可直接重新求值得到同一实例。非字符串参数抛出 `ycException::TypeError`；未知类型名或绕过构造器创建时抛出 `ycException::ArgumentError`。
+构造哨兵对象（`true`/`false`/`null` 与缺键标记 `missing` 的库内表示）：`t_name` 接受任意大小写，返回规范名对应的**唯一实例**；相同参数总是同一对象，可直接用 `==` 比较。规范名随实例显示为 `"True"`、`"False"`、`"Null"`、`"Missing"`；显示串由 `printself` 生成，可直接重新求值得到同一实例。非字符串参数抛出 `ycException::TypeError`；未知类型名或绕过构造器创建时抛出 `ycException::ArgumentError`。
 
 **参数**
 

@@ -68,7 +68,7 @@ ycSubProcess::Run(
 
 命令参数中形如 `?xxx` 的裸符号会被当作关键字参数解析；需要原样传给命令时写成字符串 `"?xxx"`。
 
-非字符串参数按 `%A` 转换；过程字面量不要直接写在实参位置——SKILL 会先以 0 个参数求值它，需要传递过程对象时先赋给变量。
+非字符串参数按 `%A` 转换；过程字面量不要直接写在实参位置：SKILL 会先以 0 个参数求值它，需要传递过程对象时先赋给变量。
 
 多参数调用按「参数列表」处理：每个参数单独加单引号保护，参数里的空格与 `;` `|` `&` `>` `*` 等字符原样交给命令，不再由 shell 解释。需要管道、重定向、变量展开或 `sh -c` 时，改用单参数形式写完整命令串。
 
@@ -80,7 +80,7 @@ ycSubProcess::Run(
 
 ```lisp
 ycSubProcess::Run("whoami")
-; yeung
+; user（示例值）
 ; => t
 ```
 
@@ -286,7 +286,7 @@ aj->start()
 + 不要依赖 `afterBegin` 与输出回调的先后；需要确定顺序时，把顺序逻辑放进 `stdout` 或 `post` 回调内。
 + 当前实现下，`post` 之后不再触发行回调；该顺序取决于底层事件派发，不是 API 保证。
 + 回调槽建议在 `start()` 前设置；运行中修改只对后续事件生效，行回调不会补发此前已经过去的数据。
-+ 把 `aj->callback` 换成回调集合以外的值（如数字、函数或 `nil`）时，所有回调一律跳过，任务照常运行，不报错；换回回调集合对象后回调重新生效。
++ 把 `aj->callback` 换成回调集合以外的值（如数字、函数或 `nil`）时，所有回调一律跳过，任务照常运行，不产生错误；换回回调集合对象后回调重新生效。
 + 回调抛出的错误会被打印，但不会中断任务。
 
 ```lisp
@@ -458,7 +458,7 @@ aj->await(
 
 ```lisp
 ycSubProcess::CreateJob("whoami")->await()
-; => "yeung\n"
+; => "user\n"（示例值）
 ```
 
 设置 `?check t` 时，进程返回码非零会以 `ycSubProcess::ProcessError` 抛出。
@@ -1017,9 +1017,9 @@ ycException::Error
     └── ycSubProcess::ProcessError
 ```
 
-- `ycSubProcess::TimeoutError`：`Run` / `RunWithRead` 在 `?timeout` 内未等到进程结束。
-- `ycSubProcess::ProcessError`：`await(?check t)` 遇到非零退出码，或进程结束但退出码不可用。
-- `ycSubProcess::Error`：上述两类之外的子进程运行时错误基类。
++ `ycSubProcess::TimeoutError`：`Run` / `RunWithRead` 在 `?timeout` 内未等到进程结束。
++ `ycSubProcess::ProcessError`：`await(?check t)` 遇到非零退出码，或进程结束但退出码不可用。
++ `ycSubProcess::Error`：上述两类之外的子进程运行时错误基类。
 
 任务未启动、重复启动、已暂停、已过期等调用方式或状态错误抛出 `ycException::StateError` 或 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；回调抛出的错误只打印，不改变任务结果。
 

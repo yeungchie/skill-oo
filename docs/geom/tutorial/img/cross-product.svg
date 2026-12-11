@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" role="img" aria-label="叉积符号示意">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 220" role="img" aria-labelledby="title">
+  <title id="title">叉积的符号表示点在有向直线的哪一侧</title>
   <rect width="520" height="220" fill="#ffffff"/>
   <text x="24" y="30" font-family="sans-serif" font-size="15" fill="#111">叉积的符号表示点在有向直线的哪一侧</text>
 

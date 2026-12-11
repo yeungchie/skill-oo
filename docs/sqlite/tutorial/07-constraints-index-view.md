@@ -7,7 +7,7 @@
 **本章从**：`full` 教程库。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'full)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -44,11 +44,11 @@ printf("%s\n" db->schema(?table "waivers"))
 
 逐条读：
 
-- 每条 waiver 有独立 `waiver_id`；
-- `violation_id` 不能为空，不能重复，必须指向一条存在的违例；
-- `reason`、`owner`、`created_at` 不能为空；
-- `expires_on` 可以为空，表示长期有效；
-- `on delete cascade` 表示违例被删除时，对应的 waiver 也跟着删。
++ 每条 waiver 有独立 `waiver_id`；
++ `violation_id` 不能为空，不能重复，必须指向一条存在的违例；
++ `reason`、`owner`、`created_at` 不能为空；
++ `expires_on` 可以为空，表示长期有效；
++ `on delete cascade` 表示违例被删除时，对应的 waiver 也跟着删。
 
 ## 7.2 约束怎么拒绝坏数据
 
@@ -113,9 +113,9 @@ errset(fk->execute("insert into child(pid) values (99);") nil)
 
 主键也是唯一，但一个表只能有一个主键；唯一约束可以有多个。
 
-- `violations.violation_id` 是主键：每条违例只能有一个 id。
-- `waivers.violation_id` 是唯一约束：一条违例最多一个 waiver，但 waiver 自己还有主键 `waiver_id`。
-- `layers.name` 是唯一约束：图层名不能重复。
++ `violations.violation_id` 是主键：每条违例只能有一个 id。
++ `waivers.violation_id` 是唯一约束：一条违例最多一个 waiver，但 waiver 自己还有主键 `waiver_id`。
++ `layers.name` 是唯一约束：图层名不能重复。
 
 SQLite 的 `UNIQUE` 允许多个 `NULL`。如果业务上要求“不能为空且不能重复”，要同时写 `not null unique`。
 
@@ -146,10 +146,10 @@ ycSQLiteTutorialShow(db->query(strcat(
 
 索引不是越多越好：
 
-- 查询会变快；
-- 插入、更新、删除要维护索引，会变慢；
-- 索引占空间；
-- 重复值很多的列，索引收益有限。
++ 查询会变快；
++ 插入、更新、删除要维护索引，会变慢；
++ 索引占空间；
++ 重复值很多的列，索引收益有限。
 
 常给外键列建索引，例如 `violations.rule_id`、`violations.run_id`、`block_checks.check_id`。不要给每个列都建。
 
@@ -201,10 +201,10 @@ printf("%s\n" db->schema(?table "open_violations"))
 
 SQL 的 `VIEW` 只是一条保存的 `SELECT`：
 
-- 不包含版图数据；
-- 不产生新的 OA cellview；
-- 不能替代 `dbOpenCellViewByType`；
-- 默认只读，除非额外写触发器。
++ 不包含版图数据；
++ 不产生新的 OA cellview；
++ 不能替代 `dbOpenCellViewByType`；
++ 默认只读，除非额外写触发器。
 
 名字一样，东西完全不同。读文档时看到 `VIEW`，先看上下文。
 
@@ -233,11 +233,11 @@ car(db->query("select count(*) from open_violations;")->rows())->get(0)
 
 ## 7.8 常见错误
 
-- **以为 `UNIQUE` 不允许 `NULL`。** SQLite 允许多个 `NULL`；需要非空就加 `not null`。
-- **给每一列建索引。** 写入会变慢，空间也会涨。
-- **把视图当备份。** 视图不存数据；删了基表，视图也查不出东西。
-- **用 `CHECK` 修旧数据。** 约束只影响之后的插入和修改；旧数据要自己清理。
-- **把 SQL `VIEW` 和 OA view 混为一谈。** 两者没有关系。
++ **以为 `UNIQUE` 不允许 `NULL`。** SQLite 允许多个 `NULL`；需要非空就加 `not null`。
++ **给每一列建索引。** 写入会变慢，空间也会涨。
++ **把视图当备份。** 视图不存数据；删了基表，视图也查不出东西。
++ **用 `CHECK` 修旧数据。** 约束只影响之后的插入和修改；旧数据要自己清理。
++ **把 SQL `VIEW` 和 OA view 混为一谈。** 两者没有关系。
 
 ## 7.9 练习
 

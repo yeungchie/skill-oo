@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-label="共线重叠的交集">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 200" role="img" aria-labelledby="title">
+  <title id="title">共线重叠时返回的是一段线段</title>
   <rect width="520" height="200" fill="#ffffff"/>
   <text x="24" y="28" font-family="sans-serif" font-size="15" fill="#111">共线：交集是一段线段，不是一个点</text>
 

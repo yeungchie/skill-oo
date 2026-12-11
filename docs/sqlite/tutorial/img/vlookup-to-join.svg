@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="VLOOKUP 与 JOIN 的对照">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-labelledby="title">
+  <title id="title">VLOOKUP 靠位置找值，JOIN 靠键连表</title>
   <rect width="760" height="380" fill="#ffffff"/>
   <text x="30" y="32" font-family="sans-serif" font-size="17" fill="#111">VLOOKUP 靠位置找值，JOIN 靠键连表</text>
 

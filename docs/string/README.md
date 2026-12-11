@@ -561,7 +561,7 @@ s->unescape(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?strict g_strict | any | nil | 非 `nil` 时未知转义与悬尾反斜杠报错 |
+| ?strict g_strict | any | nil | 非 `nil` 时未知转义与悬尾反斜杠抛出 `ycException::ParseError` |
 
 **返回值**
 

@@ -7,7 +7,7 @@
 **本章从**：`flat` 教程库。如果上一章改过数据，先重建：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'flat)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -176,9 +176,9 @@ ycSQLiteTutorialShow(db->query(strcat(
 ;    12      8        2
 ```
 
-- `count(*)` 数行数，12 行；
-- `count(owner)` 只数 `owner` 不为 `NULL` 的行，8 行；
-- `count(distinct cell)` 数不同的 cell，2 个。
++ `count(*)` 数行数，12 行；
++ `count(owner)` 只数 `owner` 不为 `NULL` 的行，8 行；
++ `count(distinct cell)` 数不同的 cell，2 个。
 
 `count(column)` 和 `count(*)` 的差别是数据库新手最常踩的坑之一。想数“有多少行”用 `count(*)`；想数“有多少行填了这个字段”用 `count(column)`。
 
@@ -223,8 +223,8 @@ ycSQLiteTutorialShow(db->query(strcat(
 
 `having` 和 `where` 的区别：
 
-- `where` 在分组前过滤行；
-- `having` 在分组后过滤组。
++ `where` 在分组前过滤行；
++ `having` 在分组后过滤组。
 
 上面的 `having count(*) > 1` 不能写成 `where count(*) > 1`。
 
@@ -243,21 +243,21 @@ car(db->query("select count(*) from violations where status = 'open' and layer =
 
 再加上：
 
-- 没有 owner 的行有 4 条；
-- 不同 cell 有 2 个；
-- 不同图层有 3 个；
-- 两次运行分别是 7 条和 5 条。
++ 没有 owner 的行有 4 条；
++ 不同 cell 有 2 个；
++ 不同图层有 3 个；
++ 两次运行分别是 7 条和 5 条。
 
 全部对上，说明筛选、排序和分组都跑通了。
 
 ## 2.10 常见错误
 
-- **`select *` 上瘾。** 表一变，输出就变。写清楚要哪些列。
-- **`where owner = null`。** 永远查不到；用 `is null`。
-- **把数字存成文本。** 排序和比较会按字符串来。
-- **`count(owner)` 当成行数。** 它只数非 `NULL` 的 owner。
-- **`where` 里用聚合函数。** `count(*)`、`sum()` 这类要放到 `having`。
-- **没有 `order by` 就取 `limit`。** 结果顺序没有保证。
++ **`select *` 上瘾。** 表一变，输出就变。写清楚要哪些列。
++ **`where owner = null`。** 永远查不到；用 `is null`。
++ **把数字存成文本。** 排序和比较会按字符串来。
++ **`count(owner)` 当成行数。** 它只数非 `NULL` 的 owner。
++ **`where` 里用聚合函数。** `count(*)`、`sum()` 这类要放到 `having`。
++ **没有 `order by` 就取 `limit`。** 结果顺序没有保证。
 
 ## 2.11 练习
 

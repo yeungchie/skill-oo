@@ -546,7 +546,7 @@ p->match(t_pattern)
 
 **描述**
 
-按部件匹配：以 `/` 开头的 pattern 要求锚相等并按整路径部件比较；否则右对齐到部件边界比较。支持 `*`、`?`、字符类 `[seq]` / `[!seq]`（均不跨部件），以及整段 `**`——单部件通配且允许匹配空部件，在 `match` 中不表示递归；仅根路径例外：`/` 可与 `**` 对齐。字符类区间须升序，降序区间（如 `[z-a]`）按永不匹配处理，不抛出类型化的 `ycException` 错误。大小写敏感；pattern 锚为空且解析后无部件（如 `"."`、`""`）时抛出类型化的 `ycException` 错误，消息 `empty pattern`。
+按部件匹配：以 `/` 开头的 pattern 要求锚相等并按整路径部件比较；否则右对齐到部件边界比较。支持 `*`、`?`、字符类 `[seq]` / `[!seq]`（均不跨部件），以及整段 `**`：单部件通配且允许匹配空部件，在 `match` 中不表示递归；仅根路径例外：`/` 可与 `**` 对齐。字符类区间须升序，降序区间（如 `[z-a]`）按永不匹配处理，不抛出类型化的 `ycException` 错误。大小写敏感；pattern 锚为空且解析后无部件（如 `"."`、`""`）时抛出类型化的 `ycException` 错误，消息 `empty pattern`。
 
 **参数**
 
@@ -580,7 +580,7 @@ p->expandUser(
 
 **描述**
 
-展开首部件的 `~` 或 `~user`：`~` 使用当前用户的 `HOME`，`~user` 使用该用户的主目录。展开只做路径处理，默认不检查结果是否存在、也不输出提示。用户不在用户库时，按当前 `HOME` 的父目录推导（如 `HOME` 为 `/home/yeung` 时 `~no_such_user` 展开为 `/home/no_such_user`），推导同样不检查该路径是否存在。`HOME` 未设置或为空串、且无法从用户库取得主目录时抛出类型化的 `ycException` 错误。
+展开首部件的 `~` 或 `~user`：`~` 使用当前用户的 `HOME`，`~user` 使用该用户的主目录。展开只做路径处理，默认不检查结果是否存在、也不输出提示。用户不在用户库时，按当前 `HOME` 的父目录推导（如 `HOME` 为 `/home/user` 时 `~no_such_user` 展开为 `/home/no_such_user`），推导同样不检查该路径是否存在。`HOME` 未设置或为空串、且无法从用户库取得主目录时抛出类型化的 `ycException` 错误。
 
 **参数**
 
@@ -1518,7 +1518,7 @@ p->glob(t_pattern)
 按 pattern 匹配直接/递归后代。
 
 + 模式按 `/` 分段，每段按通配符匹配（`*` `?`、字符类 `[seq]`/`[!seq]`，不跨部件）；字符类区间须升序，降序区间（如 `[z-a]`）按永不匹配处理。
-+ `**` 段匹配零级或多级目录；非整段 `**`（如 `a**b`、`**txt`）按单个 `*` 处理；`**` 递归不跟随目录符号链接（链接目录只产出条目、不进入），显式段（如 `linkdir/*`）按普通目录处理并跟随符号链接；终端 `**` 产出自身与全部条目（文件、目录、链接目录条目——链接目录只产出不进入）。
++ `**` 段匹配零级或多级目录；非整段 `**`（如 `a**b`、`**txt`）按单个 `*` 处理；`**` 递归不跟随目录符号链接（链接目录只产出条目、不进入），显式段（如 `linkdir/*`）按普通目录处理并跟随符号链接；终端 `**` 产出自身与全部条目（文件、目录、链接目录条目；链接目录只产出不进入）。
 + 点开头的隐藏名与普通名同等待遇：`*`、`**` 均可匹配、可进入。
 + 尾部 `/` 要求匹配项为目录；`..` 段按字面拼接（`p->glob("..")` 产出 `dir/..`）。
 + 绝对 pattern → 抛出类型化的 `ycException` 错误，消息 `ycPathLib::Path->glob: non-relative patterns are unsupported`；解析后无有效段（如空、`.`、`./`）→ 抛出类型化的 `ycException` 错误，消息 `ycPathLib::Path->glob: unacceptable pattern: ...`。
@@ -1709,11 +1709,11 @@ ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 
 文件系统错误统一使用 `ycException::IOError` 的具体子类：
 
-- `size` / `mtime`：目标不存在抛出 `PathNotFoundError`，符号链接断裂抛出 `BrokenSymlinkError`。
-- `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标类型不符、已存在、目录非空、父目录缺失或底层操作失败，分别抛出 `NotFileError` / `NotDirectoryError` / `AlreadyExistsError` / `DirectoryNotEmptyError` / `PathNotFoundError` / `OperationError`。
-- `open` / `readText` / `writeText`：目录、缺失、不可读、不可写、打开、读取或写入失败，分别抛出 `NotFileError` / `PathNotFoundError` / `NotReadableError` / `NotWritableError` / `OpenError` / `ReadError` / `WriteError`。
-- `load` / `loadi`：目标为目录或缺失，分别抛出 `NotFileError` / `PathNotFoundError`。
-- `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotDirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
++ `size` / `mtime`：目标不存在抛出 `PathNotFoundError`，符号链接断裂抛出 `BrokenSymlinkError`。
++ `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标类型不符、已存在、目录非空、父目录缺失或底层操作失败，分别抛出 `NotFileError` / `NotDirectoryError` / `AlreadyExistsError` / `DirectoryNotEmptyError` / `PathNotFoundError` / `OperationError`。
++ `open` / `readText` / `writeText`：目录、缺失、不可读、不可写、打开、读取或写入失败，分别抛出 `NotFileError` / `PathNotFoundError` / `NotReadableError` / `NotWritableError` / `OpenError` / `ReadError` / `WriteError`。
++ `load` / `loadi`：目标为目录或缺失，分别抛出 `NotFileError` / `PathNotFoundError`。
++ `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotDirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
 
 纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
 

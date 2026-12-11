@@ -7,7 +7,7 @@
 **本章从**：`full` 教程库。
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'full)
 db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 ```
@@ -16,9 +16,9 @@ db = ycSQLite::Open("./sqlite-tutorial/drc.db")
 
 Excel 透视表通常有三块：
 
-- 行：按什么分组，例如按 rule；
-- 列：按什么展开，例如按 status；
-- 值：每组算什麼，例如 count。
++ 行：按什么分组，例如按 rule；
++ 列：按什么展开，例如按 status；
++ 值：每组算什麼，例如 count。
 
 SQL 用 `group by` 做“行”，用 `case when` 做“列”，用 `count`/`sum` 做“值”。
 
@@ -134,9 +134,9 @@ ycSQLiteTutorialShow(db->query(strcat(
 
 这就是一张透视表：
 
-- 行是 `layer`；
-- 列是 `open_n`、`waived_n`、`fixed_n`；
-- 值来自 `sum(case when ...)`。
++ 行是 `layer`；
++ 列是 `open_n`、`waived_n`、`fixed_n`；
++ 值来自 `sum(case when ...)`。
 
 用 `left join` 是为了让没有违例的图层也出现。现在三个图层都有数据，所以结果一样；以后新增一个空图层时，`left join` 会保留它，计数为 0。
 
@@ -221,18 +221,18 @@ db->query(strcat(
 
 再确认：
 
-- `INV_X1` 有 8 条，其中 5 条 open；
-- 按规则统计是 6、3、2、1；
-- 图层 × 状态矩阵是 M1 `5/1/2`、PO `1/0/0`、V1 `2/0/1`；
-- 有一条 active waiver 和一条 expired waiver。
++ `INV_X1` 有 8 条，其中 5 条 open；
++ 按规则统计是 6、3、2、1；
++ 图层 × 状态矩阵是 M1 `5/1/2`、PO `1/0/0`、V1 `2/0/1`；
++ 有一条 active waiver 和一条 expired waiver。
 
 ## 5.10 常见错误
 
-- **在 `where` 里用聚合函数。** `where count(*) > 4` 会报错；用 `having`。
-- **`count(column)` 当行数。** 它跳过 `NULL`；行数用 `count(*)`。
-- **`sum` 没行时当成 0。** 它是 `NULL`；需要 0 就用 `coalesce`。
-- **分组后 `select` 了没分组的列。** 结果不可预测；把非聚合列写进 `group by`。
-- **`left join` 后再用 `where` 过滤右表。** 会把外连接变成内连接；条件写进 `on`，或者接受这个语义。
++ **在 `where` 里用聚合函数。** `where count(*) > 4` 会被 SQLite 拒绝；用 `having`。
++ **`count(column)` 当行数。** 它跳过 `NULL`；行数用 `count(*)`。
++ **`sum` 没行时当成 0。** 它是 `NULL`；需要 0 就用 `coalesce`。
++ **分组后 `select` 了没分组的列。** 结果不可预测；把非聚合列写进 `group by`。
++ **`left join` 后再用 `where` 过滤右表。** 会把外连接变成内连接；条件写进 `on`，或者接受这个语义。
 
 ## 5.11 练习
 

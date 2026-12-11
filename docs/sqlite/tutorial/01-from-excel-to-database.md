@@ -11,7 +11,7 @@
 **本章从**：第 0 章的 `flat` 教程库开始。如果还没建，先执行：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialSetup(?stage 'flat)
 ```
 
@@ -91,11 +91,11 @@ create table layers(
 );
 ```
 
-- `create table layers`：建一张叫 `layers` 的表；
-- `layer_id integer primary key`：整数主键；
-- `name text not null unique`：文本，不能为空，不能重复；
-- `purpose text`：文本，可以为空；
-- 逗号分隔列定义，最后一行不加逗号。
++ `create table layers`：建一张叫 `layers` 的表；
++ `layer_id integer primary key`：整数主键；
++ `name text not null unique`：文本，不能为空，不能重复；
++ `purpose text`：文本，可以为空；
++ 逗号分隔列定义，最后一行不加逗号。
 
 `insert into` 写数据：
 
@@ -234,9 +234,9 @@ SQLite 的类型比较宽松。例如你把 `'12.4'` 存进 `real` 列，它会�
 
 `drc.db` 不存版图，也不替代 OA。它存的是“检查结果”和“人对结果的处理”：
 
-- 哪次运行、哪条规则、哪个 cell、哪个坐标；
-- 谁负责、当前状态、有没有 waiver；
-- waiver 的原因、批准人、有效期。
++ 哪次运行、哪条规则、哪个 cell、哪个坐标；
++ 谁负责、当前状态、有没有 waiver；
++ waiver 的原因、批准人、有效期。
 
 这些数据可以从 DRC 结果重新导入，也可以随时删掉重建。把它们放进 OA 反而不合适：OA 管的是设计数据，不是检查流水账。
 
@@ -260,11 +260,11 @@ car(db->query("select count(*) from layers;")->rows())->get(0)
 
 ## 1.10 常见错误
 
-- **把 Excel 行号当主键。** 排序一次就变了。用独立的 `id` 列。
-- **用颜色代替状态列。** 颜色可以辅助阅读，但状态必须有一列明确的值。
-- **用空字符串表示“没有”。** 没有 owner 就写 `NULL`，不要写 `''`。
-- **把数字存成文本再排序。** `'10'` 会排在 `'9'` 前面；该用 `real` 或 `integer` 就用。
-- **以为什么都能往一张表塞。** 第 2 章先塞一次，第 3 章会看到代价。
++ **把 Excel 行号当主键。** 排序一次就变了。用独立的 `id` 列。
++ **用颜色代替状态列。** 颜色可以辅助阅读，但状态必须有一列明确的值。
++ **用空字符串表示“没有”。** 没有 owner 就写 `NULL`，不要写 `''`。
++ **把数字存成文本再排序。** `'10'` 会排在 `'9'` 前面；该用 `real` 或 `integer` 就用。
++ **以为什么都能往一张表塞。** 第 2 章先塞一次，第 3 章会看到代价。
 
 ## 1.11 练习
 

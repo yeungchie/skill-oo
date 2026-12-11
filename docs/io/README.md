@@ -6,16 +6,17 @@ Cadence SKILL++ 的文件与字符串端口库：包装原生 port，提供方�
 
 ## 概要
 
-- `ycIO::Open` 按模式打开文件并返回 `ycIO::Port`：`"r"` 读取、`"w"` 截断写入、`"a"` 追加写入。
-- `ycIO::FromString` 从字符串创建只读 `ycIO::StringPort`；`ycIO::ToString` 创建只写 `StringPort`。
-- 读取方法保留行尾换行；`readLine` 在末尾返回 `nil`，`readAll` 在空内容上返回 `""`。
-- `write` 返回端口自身，可以链式调用；文件写入可能需要 `flush()` 或 `close()` 才落盘，字符串 writer 用 `text()` 取内容。
-- `fscanf` 的变量名以符号列表传入；`seek` / `tell` 基于原生定位接口，两个端口类的 `seek` 对越界目标都返回 `nil`。
-- `close` 幂等；关闭后的读写、格式化与定位抛出 `ycException::StateError`。
-- `StringPort` 的 writer 在 `close()` 时捕获文本，因此 `text()` 在 `ycWith` 退出后仍可读取。
-- `Port` 与 `StringPort` 是两个独立类，共享同一套端口方法协议；`StringPort` 内部组合一个 `Port`。
-- `port()` 返回原生 port，仅作逃生口；常规读写、格式化与定位不需要它。
-- 只包装文件与字符串 port，不涉及标准输入输出与管道。
++ `ycIO::Open` 按模式打开文件并返回 `ycIO::Port`：`"r"` 读取、`"w"` 截断写入、`"a"` 追加写入。
++ `ycIO::FromString` 从字符串创建只读 `ycIO::StringPort`；`ycIO::ToString` 创建只写 `StringPort`。
++ 读取方法保留行尾换行；`readLine` 在末尾返回 `nil`，`readAll` 在空内容上返回 `""`。
++ `write` 返回端口自身，可以链式调用；文件写入可能需要 `flush()` 或 `close()` 才落盘，字符串 writer 用 `text()` 取内容。
++ `fscanf` 的变量名以符号列表传入；`seek` / `tell` 基于原生定位接口，两个端口类的 `seek` 对越界目标都返回 `nil`。
++ `close` 幂等；关闭后的读写、格式化与定位抛出 `ycException::StateError`。
++ `StringPort` 的 writer 在 `close()` 时捕获文本，因此 `text()` 在 `ycWith` 退出后仍可读取。
++ `Port` 与 `StringPort` 是两个独立类，共享同一套端口方法协议；`StringPort` 内部组合一个 `Port`。
++ `port()` 返回原生 port，仅作逃生口；常规读写、格式化与定位不需要它。
++ 只包装文件与字符串 port，不涉及标准输入输出与管道。
+
 ## 快速上手
 
 ```lisp
@@ -413,7 +414,7 @@ p->close()
 => t
 ```
 
-关闭底层原生 port。可重复调用；已关闭时直接返回 `t`。若底层关闭报错，端口仍标记为已关闭，错误照常外传；后续 `close()` 直接返回 `t`。
+关闭底层原生 port。可重复调用；已关闭时直接返回 `t`。若底层关闭失败，端口仍标记为已关闭，错误照常外传；后续 `close()` 直接返回 `t`。
 
 **返回值**
 
@@ -822,12 +823,12 @@ w->close()
 
 文件错误统一使用 `ycException::IOError` 的具体子类：
 
-- `Open`：目录、符号链接断裂、缺失或无法打开，分别抛出 `NotFileError`、`BrokenSymlinkError`、`PathNotFoundError`、`OpenError`。
-- `fscanf`：底层读取失败抛出 `ReadError`。
-- `seek` / `tell`：原生定位失败抛出 `SeekError`。
-- `readLine` / `readAll`：底层读取失败抛出 `ReadError`。
-- `write`：底层写入失败抛出 `WriteError`。
-- `flush`：刷新失败抛出 `FlushError`。
++ `Open`：目录、符号链接断裂、缺失或无法打开，分别抛出 `NotFileError`、`BrokenSymlinkError`、`PathNotFoundError`、`OpenError`。
++ `fscanf`：底层读取失败抛出 `ReadError`。
++ `seek` / `tell`：原生定位失败抛出 `SeekError`。
++ `readLine` / `readAll`：底层读取失败抛出 `ReadError`。
++ `write`：底层写入失败抛出 `WriteError`。
++ `flush`：刷新失败抛出 `FlushError`。
 
 参数类型错误抛出 `ycException::TypeError`；空路径、非法模式、非法 `?whence` 抛出 `ycException::ArgumentError`；已关闭端口、非读/写端口抛出 `ycException::StateError`。
 

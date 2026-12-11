@@ -144,7 +144,7 @@ db->transaction(lambda((d)
 ))
 ```
 
-回调报错时整体回滚；嵌套调用使用保存点。
+回调抛出异常时整体回滚；嵌套调用使用保存点。
 
 ### 索引与视图
 
@@ -219,7 +219,7 @@ drop view if exists open_violations;
 教程状态乱了，按顺序执行：
 
 ```lisp
-load("skill-oo/docs/sqlite/tutorial/setup.il")
+load("projects/skill-oo/docs/sqlite/tutorial/setup.il")
 ycSQLiteTutorialReset()
 ycSQLiteTutorialSetup(?stage 'full)
 ```
