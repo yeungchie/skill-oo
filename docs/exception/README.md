@@ -1177,14 +1177,14 @@ ycErrorCase(ycException::TypeError("bad")
 类名
 ├─ 含 ::
 │  ├─ 类存在且是 Error 子类 → 使用
-│  └─ 否则 → 展开期 ArgumentError
+│  └─ 否则 → 展开期抛出 ArgumentError
 └─ 未限定
    ├─ 当前命名空间有同名符号
    │  ├─ 是 Error 子类 → 使用 当前命名空间::类名
-   │  └─ 否则 → 展开期 ArgumentError
+   │  └─ 否则 → 展开期抛出 ArgumentError
    └─ 没有同名符号
       ├─ ycException::同名类存在且是 Error 子类 → 使用
-      └─ 否则 → 展开期 ArgumentError
+      └─ 否则 → 展开期抛出 ArgumentError
 ```
 
 例如，在 `ycJson` 命名空间中：
