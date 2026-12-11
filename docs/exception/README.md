@@ -52,7 +52,7 @@ MyError("bad record: %d" 7)->message()
 
 ## API 参考
 
-错误类子类条目标题前的编号与「错误类」章节的树状层级一一对应；根类 `Error` 与其余符号不参与编号。
+错误类条目的编号与「错误类」树逐级对应：根类 `Error` 不编号，直接子类从 `1.` 起，更深层按 `1.1.`、`1.1.1.` 展开；其余符号不参与编号。
 
 ### ycException::Error <sub>`function`</sub> <sub>`class`</sub>
 
@@ -262,7 +262,7 @@ length(e->toSkill(?includeDetails t))
 ; => 6
 ```
 
-### 1.1. ycException::IOError <sub>`function`</sub> <sub>`class`</sub>
+#### 1. ycException::IOError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::IOError(
@@ -287,7 +287,7 @@ classp(e 'ycException::Error)
 ; => t
 ```
 
-### 1.1.1. ycException::PathNotFoundError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.1. ycException::PathNotFoundError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::PathNotFoundError(
@@ -309,7 +309,7 @@ classp(ycException::PathNotFoundError("p") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.1.1. ycException::BrokenSymlinkError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.1.1. ycException::BrokenSymlinkError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::BrokenSymlinkError(
@@ -331,7 +331,7 @@ classp(ycException::BrokenSymlinkError("b") 'ycException::PathNotFoundError)
 ; => t
 ```
 
-### 1.1.2. ycException::NotAFileError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.2. ycException::NotAFileError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotAFileError(
@@ -353,7 +353,7 @@ classp(ycException::NotAFileError("f") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.3. ycException::NotADirectoryError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.3. ycException::NotADirectoryError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotADirectoryError(
@@ -375,7 +375,7 @@ classp(ycException::NotADirectoryError("d") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.4. ycException::AlreadyExistsError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.4. ycException::AlreadyExistsError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::AlreadyExistsError(
@@ -397,7 +397,7 @@ classp(ycException::AlreadyExistsError("a") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.5. ycException::DirectoryNotEmptyError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.5. ycException::DirectoryNotEmptyError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DirectoryNotEmptyError(
@@ -419,7 +419,7 @@ classp(ycException::DirectoryNotEmptyError("d") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.6. ycException::PermissionError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.6. ycException::PermissionError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::PermissionError(
@@ -441,7 +441,7 @@ classp(ycException::PermissionError("p") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.6.1. ycException::NotReadableError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.6.1. ycException::NotReadableError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotReadableError(
@@ -463,7 +463,7 @@ classp(ycException::NotReadableError("r") 'ycException::PermissionError)
 ; => t
 ```
 
-### 1.1.6.2. ycException::NotWritableError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.6.2. ycException::NotWritableError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotWritableError(
@@ -485,7 +485,7 @@ classp(ycException::NotWritableError("w") 'ycException::PermissionError)
 ; => t
 ```
 
-### 1.1.6.3. ycException::NotExecutableError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.6.3. ycException::NotExecutableError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotExecutableError(
@@ -507,7 +507,7 @@ classp(ycException::NotExecutableError("x") 'ycException::PermissionError)
 ; => t
 ```
 
-### 1.1.7. ycException::OpenError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.7. ycException::OpenError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::OpenError(
@@ -529,7 +529,7 @@ classp(ycException::OpenError("o") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.8. ycException::ReadError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.8. ycException::ReadError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ReadError(
@@ -551,7 +551,7 @@ classp(ycException::ReadError("r") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.9. ycException::WriteError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.9. ycException::WriteError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::WriteError(
@@ -573,7 +573,7 @@ classp(ycException::WriteError("w") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.10. ycException::FlushError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.10. ycException::FlushError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::FlushError(
@@ -595,7 +595,7 @@ classp(ycException::FlushError("f") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.11. ycException::SeekError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.11. ycException::SeekError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::SeekError(
@@ -617,7 +617,7 @@ classp(ycException::SeekError("s") 'ycException::IOError)
 ; => t
 ```
 
-### 1.1.12. ycException::OperationError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.12. ycException::OperationError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::OperationError(
@@ -639,7 +639,7 @@ classp(ycException::OperationError("o") 'ycException::IOError)
 ; => t
 ```
 
-### 1.2. ycException::ArgumentError <sub>`function`</sub> <sub>`class`</sub>
+#### 2. ycException::ArgumentError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ArgumentError(
@@ -661,7 +661,7 @@ classp(ycException::TypeError("t") 'ycException::ArgumentError)
 ; => t
 ```
 
-### 1.2.1. ycException::TypeError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.1. ycException::TypeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::TypeError(
@@ -683,7 +683,7 @@ ycException::TypeError("expected a list, got %A" 42)->message()
 ; => "expected a list, got 42"
 ```
 
-### 1.2.2. ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.2. ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ValueError(
@@ -705,7 +705,7 @@ classp(ycException::ValueError("bad") 'ycException::Error)
 ; => t
 ```
 
-### 1.2.2.1. ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.2.1. ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::RangeError(
@@ -727,7 +727,7 @@ classp(ycException::RangeError("r") 'ycException::ValueError)
 ; => t
 ```
 
-### 1.2.2.2. ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.2.2. ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ParseError(
@@ -749,7 +749,7 @@ classp(ycException::ParseError("p") 'ycException::ValueError)
 ; => t
 ```
 
-### 1.2.2.2.1. ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.2.2.1. ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DecodeError(
@@ -771,7 +771,7 @@ classp(ycException::DecodeError("d") 'ycException::ParseError)
 ; => t
 ```
 
-### 1.2.2.3. ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
+##### 2.2.3. ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::EncodeError(
@@ -793,7 +793,7 @@ classp(ycException::EncodeError("e") 'ycException::ValueError)
 ; => t
 ```
 
-### 1.3. ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
+#### 3. ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::StateError(
@@ -815,7 +815,7 @@ classp(ycException::StateError("s") 'ycException::Error)
 ; => t
 ```
 
-### 1.3.1. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
+##### 3.1. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DependencyError(
@@ -837,7 +837,7 @@ classp(ycException::DependencyError("d") 'ycException::StateError)
 ; => t
 ```
 
-### 1.4. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
+#### 4. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotSupportedError(
@@ -859,7 +859,7 @@ classp(ycException::NotSupportedError("n") 'ycException::Error)
 ; => t
 ```
 
-### 1.5. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
+#### 5. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::InternalError(
@@ -881,7 +881,7 @@ classp(ycException::InternalError("i") 'ycException::Error)
 ; => t
 ```
 
-### 1.6. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
+#### 6. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NativeError(
@@ -907,7 +907,7 @@ ycTry(
 ; => (ycException::NativeError "native boom")
 ```
 
-### 1.7. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
+#### 7. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ControlError(
