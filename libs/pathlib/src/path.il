@@ -321,22 +321,36 @@ procedure(Home()  ; -> Path
     )
 )
 
-procedure(CurrentFile()  ; -> Path
-    ; 返回当前正在加载的文件路径（表达式所在文件在加载时求值）。
+procedure(CurrentFile(\@rest l_args "g")  ; -> Path
+    ; 返回当前正在加载的文件路径；带路径段时以其父目录为基准拼接。
+    ;
+    ; **参数**
+    ;   l_args  (list) - 可选路径段；省略返回当前文件本身，提供时按当前文件父目录拼接；
+    ;                    无当前文件时直接按这些段构造 Path（相对路径以当前工作目录为基准）
     ;
     ; **返回**
-    ;   (Path) - 文件加载期间顶层调用返回该文件的 Path；CIW 直接调用、
-    ;            加载完成后调用或取不到有效文件时抛出 ycException::StateError
-    let((l_res t_file)
-        l_res = errset(get_filename(piport) nil)
-        t_file = when(l_res && car(l_res) && stringp(car(l_res)) && car(l_res) != ""
-            car(l_res)
+    ;   (Path) - 文件加载期间无参数返回该文件，带参数返回父目录与各段的拼接结果；
+    ;            CIW 等无当前文件的场景下，无参数抛出 ycException::StateError，
+    ;            带参数返回 Path(l_args)
+    prog((res file p)
+        res = errset(get_filename(piport) nil)
+        file = when(res && car(res) && stringp(car(res)) && (car(res) != "")
+            car(res)
         )
-        unless(t_file && isFile(t_file)
-            ycException:::StateError("%A: no current file - call it at the top level of a file while it is being loaded (not from the CIW)"
-                'ycPathLib::CurrentFile)->raise(?context nil)
+        unless(file && isFile(file)
+            if(l_args
+                return(apply('Path l_args))
+                ycException:::StateError(
+                    "%A: no current file - call it at the top level of a file while it is being loaded (not from the CIW)"
+                    'ycPathLib::CurrentFile
+                )->raise(?context nil)
+            )
         )
-        Path(t_file)
+        p = Path(file)
+        when(l_args
+            p = apply(p->parent()->join l_args)
+        )
+        return(p)
     )
 )
 

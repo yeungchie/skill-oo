@@ -250,6 +250,11 @@ _AssertError(lambda(() _P("a")->match("") t)  "match: empty string errors")
 ; --- CurrentFile ---
 _Assert(ycPathLib::CurrentFile()->name() == "test_pure.il"  "CurrentFile: name is loading file")
 _Assert(ycPathLib::CurrentFile()->parent()->name() == "pathlib"  "CurrentFile: parent dir name")
+_Assert(ycPathLib::CurrentFile("sub" "x.il")->str()
+    == ycPathLib::CurrentFile()->parent()->join("sub" "x.il")->str()
+    "CurrentFile: args join parent")
+_Assert(ycPathLib::CurrentFile("/abs/x.il")->str() == "/abs/x.il"
+    "CurrentFile: absolute arg resets")
 
 ; --- expandUser / absolute ---
 let((home)

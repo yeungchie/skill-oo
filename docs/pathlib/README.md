@@ -1633,25 +1633,40 @@ ycPathLib::Home()->str()  ; => $HOME
 ### ycPathLib::CurrentFile <sub>`function`</sub>
 
 ```text
-ycPathLib::CurrentFile()
+ycPathLib::CurrentFile(
+    [ g_args ... ]
+)
 => Path
 ```
 
 **描述**
 
-仅在文件加载期间的顶层调用有效；在 CIW 直接调用或加载完成后调用会抛出类型化的 `ycException` 错误，不会返回错误值。建议在文件顶部取一次存入变量：
+返回当前正在加载的文件路径。无参数时返回当前文件本身；提供路径段时以当前文件父目录为基准拼接，等价于 `CurrentFile()->parent()->join(g_args...)`。绝对路径段按 `join` 规则重置结果。
+
+在 CIW 等取不到当前文件的场景，无参数调用抛出类型化的 `ycException::StateError`；提供参数时直接构造 `Path(g_args...)`，相对路径以当前工作目录为基准。建议在文件顶部取一次存入变量：
 
 **参数**
 
-无
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_args | str / Path | | 可选路径段；省略时返回当前文件，提供时按当前文件父目录拼接；无当前文件时直接按这些段构造 `Path` |
 
 **返回值**
 
-`Path` — 当前正在加载的文件路径。
+`Path` — 当前文件路径或拼接结果。
 
 **例程**
 
 ```lisp
+; 在文件 /a/b/main.il 加载期间：
+ycPathLib::CurrentFile()->str()                ; => "/a/b/main.il"
+ycPathLib::CurrentFile("sub" "x.il")->str()    ; => "/a/b/sub/x.il"
+ycPathLib::CurrentFile("/abs/x.il")->str()     ; => "/abs/x.il"
+
+; 在 CIW 中：
+ycPathLib::CurrentFile("sub" "x.il")->str()    ; => "sub/x.il"
+ycPathLib::CurrentFile()                       ; => 抛出 ycException::StateError（无当前文件）
+
 here = ycPathLib::CurrentFile()->parent()
 ```
 
