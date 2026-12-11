@@ -53,7 +53,7 @@ let((p_f)
 let((p_sub names)
     p_sub = p_base->join("sub")
     p_sub->mkdir()
-    _AssertErrorClass(lambda(() p_base->join("hello.txt")->iterdir() t) 'ycException::NotADirectoryError
+    _AssertErrorClass(lambda(() p_base->join("hello.txt")->iterdir() t) 'ycException::NotDirectoryError
         "iterdir: non-directory is typed as IO error")
     names = _Sl(p_base->iterdir())
     _Assert(length(names) == 3  "iterdir: three entries")

@@ -14,8 +14,8 @@ addToNamespace("ycException"
         IOError  ; proc, class
         PathNotFoundError  ; proc, class
         BrokenSymlinkError  ; proc, class
-        NotAFileError  ; proc, class
-        NotADirectoryError  ; proc, class
+        NotFileError  ; proc, class
+        NotDirectoryError  ; proc, class
         AlreadyExistsError  ; proc, class
         DirectoryNotEmptyError  ; proc, class
         PermissionError  ; proc, class

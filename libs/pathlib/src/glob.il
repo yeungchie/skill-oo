@@ -184,14 +184,14 @@ self->iterdir = lambda(()  ; -> list[Path] | nil
     ; 列出直接子项的 Path 列表（不含 "."/".."）。
     ;
     ; **返回**
-    ;   (list[Path]|nil) - 空目录返回 nil；非目录抛出 ycException::NotADirectoryError /
+    ;   (list[Path]|nil) - 空目录返回 nil；非目录抛出 ycException::NotDirectoryError /
     ;                      BrokenSymlinkError / PathNotFoundError；含点开头名与子目录，顺序未定义
     let((str)
         str = self->str()
         unless(self->isDir()
             _error("iterdir" "not a directory: '%s'" str
                 ?errorClass if(self->exists()
-                    'ycException::NotADirectoryError
+                    'ycException::NotDirectoryError
                     if(self->isSymlink()
                         'ycException::BrokenSymlinkError
                         'ycException::PathNotFoundError)))

@@ -331,47 +331,47 @@ classp(ycException::BrokenSymlinkError("b") 'ycException::PathNotFoundError)
 ; => t
 ```
 
-##### 1.2. ycException::NotAFileError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.2. ycException::NotFileError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
-ycException::NotAFileError(
+ycException::NotFileError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
     [ ?details g_details ]
     [ g_args ... ]
 )
-=> ycException::NotAFileError
+=> ycException::NotFileError
 ```
 
-表示目标存在但不是普通文件；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotAFileError"`。
+表示目标存在但不是普通文件；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotFileError"`。
 
 **例程**
 
 ```lisp
-classp(ycException::NotAFileError("f") 'ycException::IOError)
+classp(ycException::NotFileError("f") 'ycException::IOError)
 ; => t
 ```
 
-##### 1.3. ycException::NotADirectoryError <sub>`function`</sub> <sub>`class`</sub>
+##### 1.3. ycException::NotDirectoryError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
-ycException::NotADirectoryError(
+ycException::NotDirectoryError(
     t_fmt
     [ ?source g_source ]
     [ ?cause g_cause ]
     [ ?details g_details ]
     [ g_args ... ]
 )
-=> ycException::NotADirectoryError
+=> ycException::NotDirectoryError
 ```
 
-表示目标存在但不是目录；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotADirectoryError"`。
+表示目标存在但不是目录；继承 `IOError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::NotDirectoryError"`。
 
 **例程**
 
 ```lisp
-classp(ycException::NotADirectoryError("d") 'ycException::IOError)
+classp(ycException::NotDirectoryError("d") 'ycException::IOError)
 ; => t
 ```
 
@@ -652,7 +652,7 @@ ycException::ArgumentError(
 => ycException::ArgumentError
 ```
 
-表示调用方传参或调用方式错误；`ValueError` 与 `TypeError` 都是它的子类。构造参数与 `Error` 相同，默认来源为 `"ycException::ArgumentError"`。
+表示调用方传参或调用方式错误；`TypeError` 是它的子类。构造参数与 `Error` 相同，默认来源为 `"ycException::ArgumentError"`。
 
 **例程**
 
@@ -683,7 +683,7 @@ ycException::TypeError("expected a list, got %A" 42)->message()
 ; => "expected a list, got 42"
 ```
 
-##### 2.2. ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
+#### 3. ycException::ValueError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ValueError(
@@ -696,7 +696,7 @@ ycException::ValueError(
 => ycException::ValueError
 ```
 
-表示取值非法或格式不符；继承 `ArgumentError` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`。
+表示取值非法或内容/格式不符；继承 `Error` 的全部方法。构造参数与 `Error` 相同，默认来源为 `"ycException::ValueError"`。
 
 **例程**
 
@@ -705,7 +705,7 @@ classp(ycException::ValueError("bad") 'ycException::Error)
 ; => t
 ```
 
-##### 2.2.1. ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
+##### 3.1. ycException::RangeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::RangeError(
@@ -727,7 +727,7 @@ classp(ycException::RangeError("r") 'ycException::ValueError)
 ; => t
 ```
 
-##### 2.2.2. ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
+##### 3.2. ycException::ParseError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ParseError(
@@ -749,7 +749,7 @@ classp(ycException::ParseError("p") 'ycException::ValueError)
 ; => t
 ```
 
-##### 2.2.2.1. ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
+##### 3.3. ycException::DecodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DecodeError(
@@ -762,16 +762,16 @@ ycException::DecodeError(
 => ycException::DecodeError
 ```
 
-表示输入文本解码失败；继承 `ParseError` 的全部方法。默认来源为 `"ycException::DecodeError"`。
+表示输入文本解码失败；继承 `ValueError` 的全部方法。默认来源为 `"ycException::DecodeError"`。
 
 **例程**
 
 ```lisp
-classp(ycException::DecodeError("d") 'ycException::ParseError)
+classp(ycException::DecodeError("d") 'ycException::ValueError)
 ; => t
 ```
 
-##### 2.2.3. ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
+##### 3.4. ycException::EncodeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::EncodeError(
@@ -793,7 +793,7 @@ classp(ycException::EncodeError("e") 'ycException::ValueError)
 ; => t
 ```
 
-#### 3. ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
+#### 4. ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::StateError(
@@ -815,7 +815,7 @@ classp(ycException::StateError("s") 'ycException::Error)
 ; => t
 ```
 
-##### 3.1. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
+##### 4.1. ycException::DependencyError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::DependencyError(
@@ -837,7 +837,7 @@ classp(ycException::DependencyError("d") 'ycException::StateError)
 ; => t
 ```
 
-#### 4. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
+#### 5. ycException::NotSupportedError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NotSupportedError(
@@ -859,7 +859,7 @@ classp(ycException::NotSupportedError("n") 'ycException::Error)
 ; => t
 ```
 
-#### 5. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
+#### 6. ycException::InternalError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::InternalError(
@@ -881,7 +881,7 @@ classp(ycException::InternalError("i") 'ycException::Error)
 ; => t
 ```
 
-#### 6. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
+#### 7. ycException::NativeError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::NativeError(
@@ -907,7 +907,7 @@ ycTry(
 ; => (ycException::NativeError "native boom")
 ```
 
-#### 7. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
+#### 8. ycException::ControlError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
 ycException::ControlError(
@@ -1230,8 +1230,8 @@ ycException::Error
 ├── IOError
 │   ├── PathNotFoundError
 │   │   └── BrokenSymlinkError
-│   ├── NotAFileError
-│   ├── NotADirectoryError
+│   ├── NotFileError
+│   ├── NotDirectoryError
 │   ├── AlreadyExistsError
 │   ├── DirectoryNotEmptyError
 │   ├── PermissionError
@@ -1245,12 +1245,12 @@ ycException::Error
 │   ├── SeekError
 │   └── OperationError
 ├── ArgumentError
-│   ├── TypeError
-│   └── ValueError
-│       ├── RangeError
-│       ├── ParseError
-│       │   └── DecodeError
-│       └── EncodeError
+│   └── TypeError
+├── ValueError
+│   ├── RangeError
+│   ├── ParseError
+│   ├── DecodeError
+│   └── EncodeError
 ├── StateError
 │   └── DependencyError
 ├── NotSupportedError
@@ -1265,8 +1265,8 @@ ycException::Error
 | --- | --- |
 | `PathNotFoundError` | 目标路径不存在 |
 | `BrokenSymlinkError` | 符号链接本身存在，但目标不存在 |
-| `NotAFileError` | 目标存在，但不是普通文件 |
-| `NotADirectoryError` | 目标存在，但不是目录 |
+| `NotFileError` | 目标存在，但不是普通文件 |
+| `NotDirectoryError` | 目标存在，但不是目录 |
 | `AlreadyExistsError` | 创建目标时路径已存在 |
 | `DirectoryNotEmptyError` | 删除目录时目录非空 |
 | `PermissionError` | 权限不足的基类 |

@@ -206,13 +206,13 @@ self->rmdir = lambda(()  ; -> t
     ;
     ; **返回**
     ;   (t) - 成功返回 t；目标不存在或不是目录、目录非空、删除后仍存在，分别抛出
-    ;         ycException::PathNotFoundError / NotADirectoryError / DirectoryNotEmptyError / OperationError
+    ;         ycException::PathNotFoundError / NotDirectoryError / DirectoryNotEmptyError / OperationError
     let((str)
         str = self->str()
         unless(self->isDir()
             _error("rmdir" "not a directory: %s" str
                 ?errorClass if(self->exists()
-                    'ycException::NotADirectoryError
+                    'ycException::NotDirectoryError
                     _MissingClass(self)))
         )
         when(_DirNames(str)
@@ -235,12 +235,12 @@ self->unlink = lambda((\@key missingOk "g")  ; -> t
     ;   ?missingOk  (t|nil) - 目标不存在时不报错（默认 nil）
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标是真实目录抛出 ycException::NotAFileError，删除后仍存在抛出
+    ;   (t) - 成功返回 t；目标是真实目录抛出 ycException::NotFileError，删除后仍存在抛出
     ;         ycException::OperationError；缺失时仅 missingOk 静默放行
     let((str)
         str = self->str()
         when(self->isDir() && !self->isSymlink()
-            _error("unlink" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("unlink" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         if(self->exists() || self->isSymlink()
             deleteFile(_FsName(str))
@@ -297,13 +297,13 @@ self->touch = lambda(()  ; -> t
     ; 文件不存在则创建；已存在则更新修改时间、不截断内容。
     ;
     ; **返回**
-    ;   (t) - 成功返回 t；目标是目录抛出 ycException::NotAFileError，touch 命令失败或文件未生成抛出
+    ;   (t) - 成功返回 t；目标是目录抛出 ycException::NotFileError，touch 命令失败或文件未生成抛出
     ;         ycException::OperationError
     let((p_target str rc)
         p_target = self->expandUser()
         str = p_target->str()
         when(p_target->isDir()
-            _error("touch" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("touch" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         rc = system(strcat("touch -- " ShellQuote(str)))
         unless(rc == 0 && p_target->exists()
@@ -321,7 +321,7 @@ self->open = lambda((\@key mode("r") "t")  ; -> Port
     ;
     ; **返回**
     ;   (Port) - 端口包装；非法模式抛出 ycException::ArgumentError，ycIO 未加载抛出 ycException::DependencyError，
-    ;             "r" 下目标为目录、文件缺失、不可读或打开失败分别抛出 ycException::NotAFileError /
+    ;             "r" 下目标为目录、文件缺失、不可读或打开失败分别抛出 ycException::NotFileError /
     ;             PathNotFoundError / NotReadableError / OpenError
     let((str res)
         str = self->str()
@@ -333,7 +333,7 @@ self->open = lambda((\@key mode("r") "t")  ; -> Port
         )
         when(mode == "r"
             when(self->isDir()
-                _error("open" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+                _error("open" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
             )
             unless(self->isFile()
                 _error("open" "no such file: %s" str ?errorClass _MissingClass(self))
@@ -355,11 +355,11 @@ self->readText = lambda(()  ; -> str
     ;
     ; **返回**
     ;   (str) - 文件全文；目标为目录、文件缺失、不可读、打开或读取失败分别抛出
-    ;           ycException::NotAFileError / PathNotFoundError / NotReadableError / OpenError / ReadError
+    ;           ycException::NotFileError / PathNotFoundError / NotReadableError / OpenError / ReadError
     let((str port line res ok)
         str = self->str()
         when(self->isDir()
-            _error("readText" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("readText" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         unless(self->isFile()
             _error("readText" "no such file: %s" str ?errorClass _MissingClass(self))
@@ -393,12 +393,12 @@ self->writeText = lambda((t_text "t")  ; -> t
     ;
     ; **返回**
     ;   (t) - 成功返回 t；目标为目录、父目录不可写、打开或写入失败分别抛出
-    ;         ycException::NotAFileError / NotWritableError / OpenError / WriteError；
+    ;         ycException::NotFileError / NotWritableError / OpenError / WriteError；
     ;         刷盘失败由 close 触发原生错误（消息带系统原因，如 No space left on device）
     let((str port ok)
         str = self->str()
         when(self->isDir()
-            _error("writeText" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("writeText" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         unless(self->exists() || self->parent()->writable()
             _error("writeText" "parent not writable: %s" str
@@ -431,7 +431,7 @@ self->load = lambda((\@optional g_password "g")  ; -> t
         )
         str = self->str()
         when(self->isDir()
-            _error("load" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("load" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         unless(self->isFile()
             _error("load" "no such file: %s" str ?errorClass _MissingClass(self))
@@ -457,7 +457,7 @@ self->loadi = lambda((\@optional g_password "g")  ; -> t
         )
         str = self->str()
         when(self->isDir()
-            _error("loadi" "is a directory: %s" str ?errorClass 'ycException::NotAFileError)
+            _error("loadi" "is a directory: %s" str ?errorClass 'ycException::NotFileError)
         )
         unless(self->isFile()
             _error("loadi" "no such file: %s" str ?errorClass _MissingClass(self))

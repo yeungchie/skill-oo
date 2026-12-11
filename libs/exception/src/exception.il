@@ -244,17 +244,17 @@ ycExceptionDef(BrokenSymlinkError PathNotFoundError ?source "ycException::Broken
     ; **返回**
     ;   (BrokenSymlinkError) - 构造器 ycException::BrokenSymlinkError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(NotAFileError IOError ?source "ycException::NotAFileError")
-    ; NotAFileError：目标路径存在，但不是普通文件。
+ycExceptionDef(NotFileError IOError ?source "ycException::NotFileError")
+    ; NotFileError：目标路径存在，但不是普通文件。
     ;
     ; **返回**
-    ;   (NotAFileError) - 构造器 ycException::NotAFileError(t_fmt ...) 返回错误对象
+    ;   (NotFileError) - 构造器 ycException::NotFileError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(NotADirectoryError IOError ?source "ycException::NotADirectoryError")
-    ; NotADirectoryError：目标路径存在，但不是目录。
+ycExceptionDef(NotDirectoryError IOError ?source "ycException::NotDirectoryError")
+    ; NotDirectoryError：目标路径存在，但不是目录。
     ;
     ; **返回**
-    ;   (NotADirectoryError) - 构造器 ycException::NotADirectoryError(t_fmt ...) 返回错误对象
+    ;   (NotDirectoryError) - 构造器 ycException::NotDirectoryError(t_fmt ...) 返回错误对象
 
 ycExceptionDef(AlreadyExistsError IOError ?source "ycException::AlreadyExistsError")
     ; AlreadyExistsError：创建目标时路径已经存在。
@@ -334,7 +334,7 @@ ycExceptionDef(ArgumentError Error ?source "ycException::ArgumentError")
     ; **返回**
     ;   (ArgumentError) - 构造器 ycException::ArgumentError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(ValueError ArgumentError ?source "ycException::ValueError")
+ycExceptionDef(ValueError Error ?source "ycException::ValueError")
     ; ValueError：取值非法或格式不符。
     ;
     ; **返回**
@@ -358,7 +358,7 @@ ycExceptionDef(ParseError ValueError ?source "ycException::ParseError")
     ; **返回**
     ;   (ParseError) - 构造器 ycException::ParseError(t_fmt ...) 返回错误对象
 
-ycExceptionDef(DecodeError ParseError ?source "ycException::DecodeError")
+ycExceptionDef(DecodeError ValueError ?source "ycException::DecodeError")
     ; DecodeError：输入文本解码失败。
     ;
     ; **返回**

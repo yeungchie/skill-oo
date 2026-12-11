@@ -66,7 +66,7 @@ ycIO::Open(
 
 **描述**
 
-打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径抛出 `ycException::ArgumentError`；目标为目录、符号链接断裂、缺失或无法打开时分别抛出 `ycException::NotAFileError`、`BrokenSymlinkError`、`PathNotFoundError` 或 `OpenError`。
+打开文件并返回端口包装。相对路径按当前工作目录解析；返回的 `Port` 独占该原生 port。模式非法或空路径抛出 `ycException::ArgumentError`；目标为目录、符号链接断裂、缺失或无法打开时分别抛出 `ycException::NotFileError`、`BrokenSymlinkError`、`PathNotFoundError` 或 `OpenError`。
 
 **参数**
 
@@ -822,7 +822,7 @@ w->close()
 
 文件错误统一使用 `ycException::IOError` 的具体子类：
 
-- `Open`：目录、符号链接断裂、缺失或无法打开，分别抛出 `NotAFileError`、`BrokenSymlinkError`、`PathNotFoundError`、`OpenError`。
+- `Open`：目录、符号链接断裂、缺失或无法打开，分别抛出 `NotFileError`、`BrokenSymlinkError`、`PathNotFoundError`、`OpenError`。
 - `fscanf`：底层读取失败抛出 `ReadError`。
 - `seek` / `tell`：原生定位失败抛出 `SeekError`。
 - `readLine` / `readAll`：底层读取失败抛出 `ReadError`。

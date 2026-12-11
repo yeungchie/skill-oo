@@ -1710,10 +1710,10 @@ ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 文件系统错误统一使用 `ycException::IOError` 的具体子类：
 
 - `size` / `mtime`：目标不存在抛出 `PathNotFoundError`，符号链接断裂抛出 `BrokenSymlinkError`。
-- `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标类型不符、已存在、目录非空、父目录缺失或底层操作失败，分别抛出 `NotAFileError` / `NotADirectoryError` / `AlreadyExistsError` / `DirectoryNotEmptyError` / `PathNotFoundError` / `OperationError`。
-- `open` / `readText` / `writeText`：目录、缺失、不可读、不可写、打开、读取或写入失败，分别抛出 `NotAFileError` / `PathNotFoundError` / `NotReadableError` / `NotWritableError` / `OpenError` / `ReadError` / `WriteError`。
-- `load` / `loadi`：目标为目录或缺失，分别抛出 `NotAFileError` / `PathNotFoundError`。
-- `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotADirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
+- `mkdir` / `rmdir` / `unlink` / `rename` / `touch`：目标类型不符、已存在、目录非空、父目录缺失或底层操作失败，分别抛出 `NotFileError` / `NotDirectoryError` / `AlreadyExistsError` / `DirectoryNotEmptyError` / `PathNotFoundError` / `OperationError`。
+- `open` / `readText` / `writeText`：目录、缺失、不可读、不可写、打开、读取或写入失败，分别抛出 `NotFileError` / `PathNotFoundError` / `NotReadableError` / `NotWritableError` / `OpenError` / `ReadError` / `WriteError`。
+- `load` / `loadi`：目标为目录或缺失，分别抛出 `NotFileError` / `PathNotFoundError`。
+- `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotDirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
 
 纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
 
