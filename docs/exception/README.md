@@ -1136,36 +1136,6 @@ ycErrorCase(
 
 按错误类分派已捕获的错误；它不负责捕获，捕获请用 `ycTry`。表达式只求值一次；`t` 必须最后；无匹配且无 `t` 时返回 `nil`。表达式不是 `ycException::Error` 时抛出 `ycException::ArgumentError`。每个分支至少一个表达式，空分支在展开期抛出 `ycException::ArgumentError`。分支先写具体子类、再写父类，否则父类分支会截走子类。
 
-**类名解析**
-
-在 `ycJson` 命名空间中：
-
-| 写法 | 解析为 |
-| --- | --- |
-| `EncodeError` | `ycJson::EncodeError` |
-| `ValueError` | `ycException::ValueError` |
-| `ycException::EncodeError` | `ycException::EncodeError` |
-
-```lisp
-ycErrorCase(ycJson::EncodeError("bad")
-    (EncodeError
-        "json"
-    )
-    (ValueError
-        "value"
-    )
-    (ycException::EncodeError
-        "base"
-    )
-    (t
-        "other"
-    )
-)
-; => "json"
-```
-
-同名类存在但不是 `ycException::Error` 子类时，分支在展开期抛出 `ycException::ArgumentError`，不会回退。
-
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
@@ -1196,6 +1166,36 @@ ycErrorCase(ycException::TypeError("bad")
 )
 ; => "value-or-type"
 ```
+
+**类名简写**
+
+标准写法是使用全限定类名；未限定名属于扩展特性。例如，在 `ycJson` 命名空间中：
+
+| 写法 | 解析为 |
+| --- | --- |
+| `EncodeError` | `ycJson::EncodeError` |
+| `ValueError` | `ycException::ValueError` |
+| `ycException::EncodeError` | `ycException::EncodeError` |
+
+```lisp
+ycErrorCase(ycJson::EncodeError("bad")
+    (EncodeError
+        "json"
+    )
+    (ValueError
+        "value"
+    )
+    (ycException::EncodeError
+        "base"
+    )
+    (t
+        "other"
+    )
+)
+; => "json"
+```
+
+同名类存在但不是 `ycException::Error` 子类时，分支在展开期抛出 `ycException::ArgumentError`，不会回退。
 
 ### ycExceptionDef <sub>`macro`</sub>
 
