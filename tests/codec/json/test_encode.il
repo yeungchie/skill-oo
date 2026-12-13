@@ -52,7 +52,7 @@ _AssertError(lambda(() ycJson::Encode(list('foo)))  "encode: list with symbol er
 ; --- 对象 ---
 _Assert(ycJson::Encode(makeTable("ycTest")) == "{}"  "encode: empty table")
 let((d)
-    d = ycCollection::Dict(?items list(list("b" 1) list("a" 2)))
+    d = ycCollection::Dict(list(list("b" 1) list("a" 2)))
     _Assert(ycJson::Encode(d) == "{\"b\":1,\"a\":2}"  "encode: dict keeps order")
     _Assert(ycJson::Encode(d ?sortKeys t) == "{\"a\":2,\"b\":1}"  "encode: dict sorts keys")
 )

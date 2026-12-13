@@ -59,7 +59,7 @@ _Assert(ycYaml::Encode(list(makeTable("ycTest"))) == "- {}\n"  "encode: empty ma
 ; --- 映射输出 ---
 _Assert(ycYaml::Encode(makeTable("ycTest")) == "{}\n"  "encode: empty map")
 let((d s)
-    d = ycCollection::Dict(?items list(list("b" 1) list("a" 2)))
+    d = ycCollection::Dict(list(list("b" 1) list("a" 2)))
     s = ycYaml::Encode(d)
     _Assert(s == "b: 1\na: 2\n"  "encode: dict keeps order")
 )

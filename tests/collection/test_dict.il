@@ -17,14 +17,14 @@ let((d)
     _Assert(d->size() == 0  "dict: makeInstance size is 0")
     d->set("a" 1)
     _Assert(d->get("a") == 1  "dict: makeInstance set/get works")
-    _AssertErrorClass(lambda(() makeInstance('ycCollection::Dict ?items "bad"))
+    _AssertErrorClass(lambda(() makeInstance('ycCollection::Dict "bad"))
         'ycException::ArgumentError
-        "dict: makeInstance validates ?items")
+        "dict: makeInstance validates initial value")
 )
 
 let((d)
-    d = makeInstance('ycCollection::Dict ?items list(list("a" 1) list("b" 2)))
-    _Assert(d->size() == 2  "dict: makeInstance accepts ?items")
+    d = makeInstance('ycCollection::Dict list(list("a" 1) list("b" 2)))
+    _Assert(d->size() == 2  "dict: makeInstance accepts initial list")
     _AssertSameSeq(d->keys() list("a" "b")  "dict: makeInstance keeps item order")
 )
 
@@ -264,30 +264,39 @@ let((d tbl)
 ; ---------- 11. 初始项 ----------
 
 let((d)
-    d = ycCollection::Dict(?items list(list("a" 1) list("b" 2)))
-    _AssertSameSeq(d->keys() list("a" "b")  "dict: ?items keeps order")
-    _Assert(d->get("a") == 1  "dict: ?items value a")
-    _Assert(d->get("b") == 2  "dict: ?items value b")
+    d = ycCollection::Dict(list(list("a" 1) list("b" 2)))
+    _AssertSameSeq(d->keys() list("a" "b")  "dict: initial list keeps order")
+    _Assert(d->get("a") == 1  "dict: initial list value a")
+    _Assert(d->get("b") == 2  "dict: initial list value b")
 )
 
 let((d)
-    d = ycCollection::Dict(?items list(list("a" 1) list("a" 2)))
-    _Assert(d->size() == 1  "dict: ?items duplicate keys collapse")
-    _Assert(d->get("a") == 2  "dict: ?items duplicate keys keep latest")
+    d = ycCollection::Dict(list(list("a" 1) list("a" 2)))
+    _Assert(d->size() == 1  "dict: initial list duplicate keys collapse")
+    _Assert(d->get("a") == 2  "dict: initial list duplicate keys keep latest")
 )
 
-_AssertErrorClass(lambda(() ycCollection::Dict(?items "bad"))
+let((d src)
+    src = makeTable("ycTest")
+    src["b"] = 2
+    src["a"] = 1
+    d = ycCollection::Dict(src)
+    _Assert(d->size() == 2  "dict: table initial size")
+    _Assert(d->get("a") == 1 && d->get("b") == 2  "dict: table initial values")
+)
+
+_AssertErrorClass(lambda(() ycCollection::Dict("bad"))
     'ycException::ArgumentError
-    "dict: ?items rejects non-list")
-_AssertErrorClass(lambda(() ycCollection::Dict(?items list("bad")))
+    "dict: initial value rejects non-list")
+_AssertErrorClass(lambda(() ycCollection::Dict(list("bad")))
     'ycException::ArgumentError
-    "dict: ?items rejects non-pair entries")
-_AssertErrorClass(lambda(() ycCollection::Dict(?items list(list("a"))))
+    "dict: initial list rejects non-pair entries")
+_AssertErrorClass(lambda(() ycCollection::Dict(list(list("a"))))
     'ycException::ArgumentError
-    "dict: ?items rejects one-element entries")
-_AssertErrorClass(lambda(() ycCollection::Dict(?items list(list("a" 1 2))))
+    "dict: initial list rejects one-element entries")
+_AssertErrorClass(lambda(() ycCollection::Dict(list(list("a" 1 2))))
     'ycException::ArgumentError
-    "dict: ?items rejects three-element entries")
+    "dict: initial list rejects three-element entries")
 
 ; ---------- 12. 链式与空操作 ----------
 

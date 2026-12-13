@@ -77,23 +77,25 @@ defmethod(printself (self(Dict))  ; -> str
 
 
 inScheme(
-defmethod(initializeInstance (self(Dict) \@key (items nil))
-    ; 构造 Dict 实例时校验初始项，在闭包里建三件套并安装方法集：
+defmethod(initializeInstance (self(Dict) \@optional g_items)
+    ; 构造 Dict 实例时校验初始值，在闭包里建三件套并安装方法集：
     ; set/get/has/delete/keys/values/items/size/isEmpty/clear/copy。
     ;
     ; **参数**
-    ;   ?items  (list|nil) - 初始 (key value) 二元列表的列表；默认 nil
+    ;   g_items  (list|table|nil) - 初始二元列表或 table；默认 nil
     ;
     ; **返回**
     ;   (t) - 安装完成后返回 t
-    when(items && !listp(items)
-        ycException:::ArgumentError("%A: ?items must be nil or a list of (key value) pairs, got %A"
-            className(self) items)->raise(?context nil)
+    when(g_items && !(listp(g_items) || tablep(g_items))
+        ycException:::ArgumentError("%A: initial value must be a table or a list of (key value) pairs, got %A"
+            className(self) g_items)->raise(?context nil)
     )
-    foreach(pair items
-        unless(listp(pair) && length(pair) == 2
-            ycException:::ArgumentError("%A: ?items entries must be (key value) pairs, got %A"
-                className(self) pair)->raise(?context nil)
+    when(listp(g_items)
+        foreach(pair g_items
+            unless(listp(pair) && length(pair) == 2
+                ycException:::ArgumentError("%A: initial entries must be (key value) pairs, got %A"
+                    className(self) pair)->raise(?context nil)
+            )
         )
     )
     let((data)
@@ -282,8 +284,15 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
             )
         )
 
-        foreach(pair items
-            self->set(car(pair) cadr(pair))
+        if(tablep(g_items)
+        then
+            foreach(key g_items
+                self->set(key g_items[key])
+            )
+        else
+            foreach(pair g_items
+                self->set(car(pair) cadr(pair))
+            )
         )
         t
     )
@@ -292,15 +301,15 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
 
 ; ---------- 构造器 ----------
 
-procedure(Dict(\@key (items nil) "g")  ; -> Dict
+procedure(Dict(\@optional g_items "g")  ; -> Dict
     ; 构造一个保持插入顺序的键值字典。
     ;
     ; **参数**
-    ;   ?items  (list|nil) - 初始 (key value) 二元列表的列表；默认 nil
+    ;   g_items  (list|table|nil) - 初始二元列表或 table；默认 nil
     ;
     ; **返回**
-    ;   (Dict) - 新字典实例；?items 非法时抛出 ycException::ArgumentError
-    makeInstance('Dict ?items items)
+    ;   (Dict) - 新字典实例；初始值非法时抛出 ycException::ArgumentError
+    makeInstance('Dict g_items)
 )
 
 unuseNamespace("ycCollection")

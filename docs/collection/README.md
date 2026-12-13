@@ -64,7 +64,7 @@ d->keys()
 
 ```text
 ycCollection::Dict(
-    [ ?items l_items ]
+    [ g_items ]
 )
 => ycCollection::Dict
 ```
@@ -77,9 +77,9 @@ ycCollection::Dict(
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?items l_items | list / nil | nil | 可选，初始 `(key value)` 二元列表的列表；按给定顺序写入，重复键保留首次位置与最后一次值 |
+| g_items | list / table / nil | nil | 可选，初始 `(key value)` 二元列表的列表或原生 table；列表按给定顺序写入，table 按遍历顺序写入；重复键保留首次位置与最后一次值 |
 
-`?items` 只接受 `nil` 或由二元列表组成的列表；字符串、单个二元列表、一元的或三元的列表均抛出 `ycException::ArgumentError`。
+`g_items` 接受 `nil`、由二元列表组成的列表或原生 table；字符串、单个二元列表、一元的或三元的列表均抛出 `ycException::ArgumentError`。table 输入不承诺顺序，需要顺序时请用二元列表。
 
 **返回值**
 
@@ -91,11 +91,18 @@ ycCollection::Dict(
 d = ycCollection::Dict()
 ; => <ycCollection::Dict size=0>
 
-d = ycCollection::Dict(?items list(list("a" 1) list("b" 2)))
+d = ycCollection::Dict(list(list("a" 1) list("b" 2)))
 d->keys()
 ; => ("a" "b")
 d->get("b")
 ; => 2
+
+src = makeTable("ycTest")
+src["b"] = 2
+src["a"] = 1
+d = ycCollection::Dict(src)
+d->get("a")
+; => 1
 ```
 
 **方法**

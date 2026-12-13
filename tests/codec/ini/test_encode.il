@@ -7,7 +7,7 @@ let((v tbl out)
     v = _Table()
     _Assert(ycIni::Encode(v) == ""  "encode: empty root")
 
-    v = ycCollection::Dict(?items list(list("b" "2") list("a" "1")))
+    v = ycCollection::Dict(list(list("b" "2") list("a" "1")))
     _Assert(ycIni::Encode(v) == "b = 2\na = 1\n"  "encode: dict keeps order")
 
     v = _Table()

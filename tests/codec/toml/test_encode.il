@@ -7,7 +7,7 @@ let(((v nil) (a2 nil) (b nil) (out nil) (inner nil))
     v = _TomlTable()
     _Assert(ycToml::Encode(v) == ""  "encode: empty root")
 
-    v = ycCollection::Dict(?items list(list("b" 2) list("a" 1)))
+    v = ycCollection::Dict(list(list("b" 2) list("a" 1)))
     _Assert(ycToml::Encode(v) == "b = 2\na = 1\n"  "encode: dict keeps order")
 
     v = _TomlTable()
