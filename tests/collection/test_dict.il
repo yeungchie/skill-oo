@@ -1,0 +1,255 @@
+; ---------- 1. 构造与默认 ----------
+
+let((d)
+    d = ycCollection::Dict()
+    _Assert(d->size() == 0  "dict: new dict size is 0")
+    _Assert(d->isEmpty() == t  "dict: new dict is empty")
+    _Assert(d->keys() == nil  "dict: new dict keys is nil")
+    _Assert(d->values() == nil  "dict: new dict values is nil")
+    _Assert(d->items() == nil  "dict: new dict items is nil")
+    _Assert(printself(d) == "<ycCollection::Dict size=0>"  "dict: printself format")
+)
+
+; ---------- 2. 直接 makeInstance ----------
+
+let((d)
+    d = makeInstance('ycCollection::Dict)
+    _Assert(d->size() == 0  "dict: makeInstance size is 0")
+    d->set("a" 1)
+    _Assert(d->get("a") == 1  "dict: makeInstance set/get works")
+    _AssertErrorClass(lambda(() makeInstance('ycCollection::Dict ?items "bad"))
+        'ycException::ArgumentError
+        "dict: makeInstance validates ?items")
+)
+
+let((d)
+    d = makeInstance('ycCollection::Dict ?items list(list("a" 1) list("b" 2)))
+    _Assert(d->size() == 2  "dict: makeInstance accepts ?items")
+    _AssertSameSeq(d->keys() list("a" "b")  "dict: makeInstance keeps item order")
+)
+
+; ---------- 3. set / get / 顺序 ----------
+
+let((d)
+    d = ycCollection::Dict()
+    _Assert(eq(d->set("a" 1) d)  "dict: set returns self")
+    d->set("b" 2)->set("c" 3)
+    _Assert(d->size() == 3  "dict: size after three sets")
+    _AssertSameSeq(d->keys() list("a" "b" "c")  "dict: keys keep insertion order")
+    _AssertSameSeq(d->values() list(1 2 3)  "dict: values keep insertion order")
+    _AssertSameSeq(d->items() list(list("a" 1) list("b" 2) list("c" 3))
+        "dict: items keep insertion order")
+    _Assert(d->get("a") == 1  "dict: get first")
+    _Assert(d->get("b") == 2  "dict: get middle")
+    _Assert(d->get("c") == 3  "dict: get last")
+    _Assert(printself(d) == "<ycCollection::Dict size=3>"  "dict: printself shows size")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" 2)->set("c" 3)
+    d->set("b" 20)
+    _AssertSameSeq(d->keys() list("a" "b" "c")  "dict: overwrite keeps position")
+    _Assert(d->get("b") == 20  "dict: overwrite updates value")
+    _Assert(d->size() == 3  "dict: overwrite keeps size")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("a" 1)
+    d->set("a" 2)
+    _Assert(d->size() == 1  "dict: duplicate key keeps one entry")
+    _Assert(d->get("a") == 2  "dict: duplicate key keeps latest value")
+)
+
+; ---------- 4. has ----------
+
+let((d)
+    d = ycCollection::Dict()
+    _Assert(d->has("a") == nil  "dict: has missing key is nil")
+    d->set("a" 1)
+    _Assert(d->has("a") == t  "dict: has existing key is t")
+    d->delete("a")
+    _Assert(d->has("a") == nil  "dict: has after delete is nil")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("nil" nil)
+    _Assert(d->has("nil") == t  "dict: nil value still counts as present")
+    _Assert(d->get("nil") == nil  "dict: nil value reads back as nil")
+    _AssertSameSeq(d->items() list(list("nil" nil))  "dict: nil value appears in items")
+)
+
+; ---------- 5. 缺键契约 ----------
+
+let((d)
+    d = ycCollection::Dict()
+    _AssertErrorClassMsg(lambda(() d->get("missing"))
+        'ycException::KeyError "key not found"
+        "dict: get missing raises KeyError")
+    _Assert(d->get("missing" ?onMissing 0) == 0  "dict: get ?onMissing returns given value")
+    _Assert(d->get("missing" ?onMissing nil) == nil  "dict: get ?onMissing nil is allowed")
+    _AssertErrorClass(lambda(() d->get("missing" ?onMissing 'ycLang:::NoneArg))
+        'ycException::KeyError
+        "dict: explicit NoneArg keeps missing-key error")
+)
+
+; ---------- 6. delete ----------
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" 2)->set("c" 3)
+    _Assert(d->delete("b") == 2  "dict: delete returns old value")
+    _Assert(d->size() == 2  "dict: delete reduces size")
+    _AssertSameSeq(d->keys() list("a" "c")  "dict: delete keeps remaining order")
+    _Assert(d->has("b") == nil  "dict: deleted key is absent")
+    _AssertErrorClass(lambda(() d->get("b"))
+        'ycException::KeyError
+        "dict: deleted key lookup raises KeyError")
+    d->set("b" 20)
+    _AssertSameSeq(d->keys() list("a" "c" "b")  "dict: reinserted key moves to the end")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    _AssertErrorClassMsg(lambda(() d->delete("missing"))
+        'ycException::KeyError "key not found"
+        "dict: delete missing raises KeyError")
+    _Assert(d->delete("missing" ?onMissing nil) == nil  "dict: delete ?onMissing nil is allowed")
+    _Assert(d->delete("missing" ?onMissing 7) == 7  "dict: delete ?onMissing returns given value")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("a" nil)
+    _Assert(d->delete("a") == nil  "dict: delete nil value returns nil")
+    _Assert(d->isEmpty()  "dict: deleting nil value empties dict")
+)
+
+; ---------- 7. keys / values / items 是拷贝 ----------
+
+let((d ks vs is)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" 2)
+    ks = d->keys()
+    vs = d->values()
+    is = d->items()
+    rplaca(ks "z")
+    rplaca(vs 99)
+    rplaca(car(is) "z")
+    _AssertSameSeq(d->keys() list("a" "b")  "dict: keys result is a copy")
+    _AssertSameSeq(d->values() list(1 2)  "dict: values result is a list")
+    _AssertSameSeq(d->items() list(list("a" 1) list("b" 2))
+        "dict: items result is a copy")
+)
+
+; ---------- 8. 键类型 ----------
+
+let((d)
+    d = ycCollection::Dict()
+    d->set(list(1 2) "pair")
+    _Assert(d->get(list(1 2)) == "pair"  "dict: list key matches structurally")
+    _Assert(d->has(list(1 2)) == t  "dict: list key membership is structural")
+    _Assert(d->delete(list(1 2)) == "pair"  "dict: list key delete works")
+    _Assert(d->isEmpty()  "dict: list key delete empties dict")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set(list("a" list(1 2)) "nested")
+    _Assert(d->get(list("a" list(1 2))) == "nested"  "dict: nested list key")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set('sym "symbol")
+    d->set("sym" "string")
+    _Assert(d->size() == 2  "dict: symbol and string keys are distinct")
+    _Assert(d->get('sym) == "symbol"  "dict: symbol key value")
+    _Assert(d->get("sym") == "string"  "dict: string key value")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set(1 "int")
+    d->set(1.0 "float")
+    _Assert(d->size() == 2  "dict: integer and float keys are distinct")
+    _Assert(d->get(1) == "int"  "dict: integer key value")
+    _Assert(d->get(1.0) == "float"  "dict: float key value")
+    _Assert(d->get(2 ?onMissing "miss") == "miss"  "dict: missing numeric key")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    d->set(nil "nilkey")
+    _Assert(d->size() == 1  "dict: nil key is supported")
+    _Assert(d->has(nil) == t  "dict: nil key is present")
+    _Assert(d->get(nil) == "nilkey"  "dict: nil key value")
+    _AssertSameSeq(d->keys() list(nil)  "dict: nil key appears in keys")
+    _Assert(d->delete(nil) == "nilkey"  "dict: nil key delete")
+)
+
+; ---------- 9. clear 与 copy ----------
+
+let((d)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" 2)
+    _Assert(eq(d->clear() d)  "dict: clear returns self")
+    _Assert(d->isEmpty()  "dict: clear empties dict")
+    _Assert(d->size() == 0  "dict: clear resets size")
+    _Assert(d->keys() == nil  "dict: clear resets keys")
+)
+
+let((d c)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" nil)
+    c = d->copy()
+    _Assert(c != d  "dict: copy returns a new object")
+    _AssertSameSeq(c->keys() list("a" "b")  "dict: copy keeps order")
+    _Assert(c->get("a") == 1  "dict: copy keeps value")
+    _Assert(c->has("b") == t  "dict: copy keeps nil value presence")
+    c->set("c" 3)
+    _Assert(d->size() == 2  "dict: copy is independent")
+    _Assert(c->size() == 3  "dict: copy accepts new keys")
+)
+
+; ---------- 10. 初始项 ----------
+
+let((d)
+    d = ycCollection::Dict(?items list(list("a" 1) list("b" 2)))
+    _AssertSameSeq(d->keys() list("a" "b")  "dict: ?items keeps order")
+    _Assert(d->get("a") == 1  "dict: ?items value a")
+    _Assert(d->get("b") == 2  "dict: ?items value b")
+)
+
+let((d)
+    d = ycCollection::Dict(?items list(list("a" 1) list("a" 2)))
+    _Assert(d->size() == 1  "dict: ?items duplicate keys collapse")
+    _Assert(d->get("a") == 2  "dict: ?items duplicate keys keep latest")
+)
+
+_AssertErrorClass(lambda(() ycCollection::Dict(?items "bad"))
+    'ycException::ArgumentError
+    "dict: ?items rejects non-list")
+_AssertErrorClass(lambda(() ycCollection::Dict(?items list("bad")))
+    'ycException::ArgumentError
+    "dict: ?items rejects non-pair entries")
+_AssertErrorClass(lambda(() ycCollection::Dict(?items list(list("a"))))
+    'ycException::ArgumentError
+    "dict: ?items rejects one-element entries")
+_AssertErrorClass(lambda(() ycCollection::Dict(?items list(list("a" 1 2))))
+    'ycException::ArgumentError
+    "dict: ?items rejects three-element entries")
+
+; ---------- 11. 链式与空操作 ----------
+
+let((d)
+    d = ycCollection::Dict()
+    _Assert(eq(d->set("a" 1)->set("b" 2), d)  "dict: set chain returns self")
+    _Assert(d->delete("a") == 1  "dict: delete returns old value")
+)
+
+_TestChildDone = t
+
+; END

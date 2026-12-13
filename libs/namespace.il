@@ -49,6 +49,7 @@ _ValidNames = list(
     "ycDateTime"
     "ycLog"
     "ycQueue"
+    "ycCollection"
     "ycSQLite"
 )
 

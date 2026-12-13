@@ -1,0 +1,352 @@
+# ycCollection
+
+[返回首页](../../README.md)
+
+Cadence SKILL++ 的集合库：提供保持插入顺序的键值字典 `ycCollection::Dict`。
+
+## 概要
+
++ 键值字典保持插入顺序：`keys` / `values` / `items` 按写入顺序返回；覆盖已有键只更新值，不改变位置。
++ 键与值都可以是任意 SKILL 值；键的比较沿用原生 table 的规则：字符串与符号按内容，列表按结构，整数与浮点数视为不同键。
++ 键存在但值为 `nil` 与键不存在是两种状态：`has` 能区分，`get` 分别返回 `nil` 或抛出 `ycException::KeyError`。
++ 缺键读取默认抛出 `ycException::KeyError`；用 `?onMissing` 指定返回值可改为返回给定值。
++ 删除键后重新写入同一键，会排到顺序链末尾。
++ 键在写入后不应再修改；尤其是列表键，修改内容会改变查表结果。
++ 记法约定：例程中的 `; =>` 表示该表达式的返回值。
+
+## 快速上手
+
+```lisp
+; 写入与读取
+d = ycCollection::Dict()
+d->set("name" "skill-oo")->set("stage" 'alpha)
+d->get("name")
+; => "skill-oo"
+d->has("stage")
+; => t
+
+; 插入顺序
+d->keys()
+; => ("name" "stage")
+d->items()
+; => (("name" "skill-oo") ("stage" alpha))
+
+; 覆盖已有键不改变位置
+d->set("name" "skill-oo2")
+d->keys()
+; => ("name" "stage")
+
+; 缺键
+d->get("missing")
+; *Error* ycCollection::Dict->get: key not found: "missing"
+d->get("missing" ?onMissing nil)
+; => nil
+
+; 删除与重新写入
+d->delete("name")
+; => "skill-oo2"
+d->keys()
+; => ("stage")
+d->set("name" "again")
+d->keys()
+; => ("stage" "name")
+```
+
+## API 参考
+
+### ycCollection::Dict <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycCollection::Dict(
+    [ ?items l_items ]
+)
+=> ycCollection::Dict
+```
+
+**描述**
+
+保持插入顺序的键值字典。`set` 写入或更新键值，`get` 读取，`delete` 删除并返回原值。键存在但值为 `nil` 时仍算存在。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| ?items l_items | list / nil | nil | 可选，初始 `(key value)` 二元列表的列表；按给定顺序写入，重复键保留首次位置与最后一次值 |
+
+`?items` 只接受 `nil` 或由二元列表组成的列表；字符串、单个二元列表、一元的或三元的列表均抛出 `ycException::ArgumentError`。
+
+**返回值**
+
+`ycCollection::Dict` — 新字典实例。
+
+**例程**
+
+```lisp
+d = ycCollection::Dict()
+; => <ycCollection::Dict size=0>
+
+d = ycCollection::Dict(?items list(list("a" 1) list("b" 2)))
+d->keys()
+; => ("a" "b")
+d->get("b")
+; => 2
+```
+
+**方法**
+
+> 必须使用 `->` 符号调用方法。
+
+#### set <sub>`method`</sub>
+
+```text
+d->set(g_key g_value)
+=> ycCollection::Dict
+```
+
+写入键值。键已存在时只更新值，位置不变；键不存在时追加到顺序链末尾。返回 `self`，支持链式调用。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_key | any | | 键 |
+| g_value | any | | 值；`nil` 是合法值 |
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" 2)
+d->set("a" 10)
+d->keys()
+; => ("a" "b")
+d->get("a")
+; => 10
+d->set("c" nil)
+d->has("c")
+; => t
+```
+
+#### get <sub>`method`</sub>
+
+```text
+d->get(
+    g_key
+    [ ?onMissing g_fallback ]
+)
+=> any
+```
+
+读取键值。键不存在且未指定 `?onMissing` 时抛出 `ycException::KeyError`；指定了则原样返回给定值，字典状态不变。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_key | any | | 键 |
+| ?onMissing g_fallback | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" nil)
+d->get("a")
+; => 1
+d->get("b")
+; => nil
+d->get("x" ?onMissing "none")
+; => "none"
+d->get("x")
+; *Error* ycCollection::Dict->get: key not found: "x"
+```
+
+#### has <sub>`method`</sub>
+
+```text
+d->has(g_key)
+=> t / nil
+```
+
+判断键是否存在。键存在且值为 `nil` 时仍返回 `t`。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_key | any | | 键 |
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" nil)
+d->has("a")
+; => t
+d->has("b")
+; => nil
+```
+
+#### delete <sub>`method`</sub>
+
+```text
+d->delete(
+    g_key
+    [ ?onMissing g_fallback ]
+)
+=> any
+```
+
+删除键并返回原值；剩余键保持相对顺序。键不存在且未指定 `?onMissing` 时抛出 `ycException::KeyError`；指定了则原样返回给定值。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_key | any | | 键 |
+| ?onMissing g_fallback | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" 2)->set("c" 3)
+d->delete("b")
+; => 2
+d->keys()
+; => ("a" "c")
+d->delete("b" ?onMissing nil)
+; => nil
+d->delete("b")
+; *Error* ycCollection::Dict->delete: key not found: "b"
+```
+
+#### keys <sub>`method`</sub>
+
+```text
+d->keys()
+=> list
+```
+
+按插入顺序返回键列表的拷贝。空字典返回 `nil`。
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" 2)
+d->keys()
+; => ("a" "b")
+d->keys() == nil
+; => nil
+```
+
+#### values <sub>`method`</sub>
+
+```text
+d->values()
+=> list
+```
+
+按插入顺序返回值列表。空字典返回 `nil`；值为 `nil` 的条目保留在对应位置。
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" nil)
+d->values()
+; => (1 nil)
+```
+
+#### items <sub>`method`</sub>
+
+```text
+d->items()
+=> list
+```
+
+按插入顺序返回 `(key value)` 二元列表的列表。空字典返回 `nil`。
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" 2)
+d->items()
+; => (("a" 1) ("b" 2))
+```
+
+#### size <sub>`method`</sub>
+
+```text
+d->size()
+=> int
+```
+
+返回当前键值对数量。
+
+```lisp
+d = ycCollection::Dict()
+d->size()
+; => 0
+d->set("a" 1)
+d->size()
+; => 1
+```
+
+#### isEmpty <sub>`method`</sub>
+
+```text
+d->isEmpty()
+=> t / nil
+```
+
+字典为空时返回 `t`，否则返回 `nil`。
+
+```lisp
+d = ycCollection::Dict()
+d->isEmpty()
+; => t
+d->set("a" 1)
+d->isEmpty()
+; => nil
+```
+
+#### clear <sub>`method`</sub>
+
+```text
+d->clear()
+=> ycCollection::Dict
+```
+
+移除全部键值对，回到初始状态。返回 `self`，支持链式调用。
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" 2)
+d->clear()
+; => <ycCollection::Dict size=0>
+d->size()
+; => 0
+```
+
+#### copy <sub>`method`</sub>
+
+```text
+d->copy()
+=> ycCollection::Dict
+```
+
+返回浅拷贝：键、值与插入顺序相同，新旧字典互不影响；嵌套值共享引用。
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" nil)
+c = d->copy()
+c->set("c" 3)
+d->size()
+; => 2
+c->size()
+; => 3
+c->has("b")
+; => t
+```
+
+## 键语义
+
++ 键的比较沿用原生 table 的规则：字符串与符号按内容比较，列表按结构比较，`nil` 可以作为键。
++ 整数键与浮点键是不同键：`1` 与 `1.0` 可以同时存在，互不覆盖。
++ 键在写入后不应再修改。列表键写入后若修改其内容，后续用原内容查表会找不到该键；需要修改键时请先删除旧键再写入新键。
++ 值不参与比较，任意 SKILL 值都可以作为值；`nil` 值与缺键通过存在表区分。
+
+## 复杂度
+
+| 操作 | 复杂度 | 说明 |
+| --- | --- | --- |
+| `set` / `get` / `has` | O(1) | 原生 table 直接存取 |
+| `delete` | O(n) | 重建顺序链，保持剩余键的相对顺序 |
+| `keys` / `values` / `items` | O(n) | 按顺序生成新列表 |
+| `size` / `isEmpty` | O(1) | 读取计数器 |
+| `clear` | O(1) | 换用新的空表与空顺序链 |
+| `copy` | O(n) | 按顺序复制全部键值 |
+
+[返回首页](../../README.md)

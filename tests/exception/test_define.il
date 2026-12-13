@@ -171,11 +171,14 @@ let((e inner caught d)
         && classp(ycException::ParseError("p") 'ycException::ValueError)
         && classp(ycException::DecodeError("d") 'ycException::ValueError)
         && classp(ycException::EncodeError("e") 'ycException::ValueError)
+        && classp(ycException::KeyError("k") 'ycException::ValueError)
         && classp(ycException::StateError("s") 'ycException::Error)
         && classp(ycException::DependencyError("d") 'ycException::Error)
         && classp(ycException::NotSupportedError("n") 'ycException::Error)
         && classp(ycException::InternalError("i") 'ycException::Error)
         "define: base classes form the expected hierarchy")
+    _Assert(ycException::KeyError("k")->source() == "ycException::KeyError"
+        "define: KeyError default source")
 )
 
 _TestChildDone = t

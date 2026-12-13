@@ -1,0 +1,285 @@
+ycNamespace:::Require("ycLang")
+
+useNamespace("ycCollection")
+
+; ---------- 共享助手 ----------
+;
+; 缺键契约：「未指定 ?onMissing」与「?onMissing 显式给 nil」必须可区分，
+; 而引擎不会把未传的关键字暴露给过程体。标记沿用语言层的公共符号常量
+; ycLang::NoneArg，比较用值相等 ==。
+
+procedure(_MissingKey(g_obj t_method g_key g_onMissing "gtgg")  ; -> any
+    ; 统一缺键契约：未指定 ?onMissing 时抛 KeyError，否则原样返回给定值。
+    ;
+    ; **参数**
+    ;   g_obj        (any) - 调用方字典对象，用于错误消息里的类名
+    ;   t_method     (str) - 错误消息里的方法名
+    ;   g_key        (any) - 缺失的键
+    ;   g_onMissing  (any) - 缺键返回值；未指定时为共享标记 ycLang::NoneArg
+    ;
+    ; **返回**
+    ;   (any) - g_onMissing 的原值；未指定时抛出 ycException::KeyError
+    when(g_onMissing == 'ycLang:::NoneArg
+        ycException:::KeyError("%A->%s: key not found: %A"
+            className(g_obj) t_method g_key)->raise(?context nil)
+    )
+    g_onMissing
+)
+
+; ---------- Dict 数据桶 ----------
+
+defclass(_DictData () (
+    ; _DictData 数据桶：值表、存在表、键顺序链与计数，构造后禁写。
+    values(
+        \@initarg values
+        \@initform nil
+    )
+    present(
+        \@initarg present
+        \@initform nil
+    )
+    order(
+        \@initarg order
+        \@initform nil
+    )
+    size(
+        \@initarg size
+        \@initform 0
+    )
+))
+
+; ---------- Dict 类型 ----------
+
+defclass(Dict () (
+    ; Dict 实例：保持插入顺序的键值字典。
+    ; 状态放在 initializeInstance 的闭包里（_DictData），不作为实例槽暴露。
+    set()
+    get()
+    has()
+    delete()
+    keys()
+    values()
+    items()
+    size()
+    isEmpty()
+    clear()
+    copy()
+))
+
+defmethod(printself (self(Dict))  ; -> str
+    ; 返回 Dict 的打印描述串，形如 <ycCollection::Dict size=3>。
+    ;
+    ; **返回**
+    ;   (str) - lsprintf 按 <类名 size=N> 模板生成
+    lsprintf("<%A size=%d>" className(self) self->size())
+)
+
+
+inScheme(
+defmethod(initializeInstance (self(Dict) \@key (items nil))
+    ; 构造 Dict 实例时校验初始项，在闭包里建三件套并安装方法集：
+    ; set/get/has/delete/keys/values/items/size/isEmpty/clear/copy。
+    ;
+    ; **参数**
+    ;   ?items  (list|nil) - 初始 (key value) 二元列表的列表；默认 nil
+    ;
+    ; **返回**
+    ;   (t) - 安装完成后返回 t
+    when(items && !listp(items)
+        ycException:::ArgumentError("%A: ?items must be nil or a list of (key value) pairs, got %A"
+            className(self) items)->raise(?context nil)
+    )
+    foreach(pair items
+        unless(listp(pair) && length(pair) == 2
+            ycException:::ArgumentError("%A: ?items entries must be (key value) pairs, got %A"
+                className(self) pair)->raise(?context nil)
+        )
+    )
+    let((data)
+        data = makeInstance('_DictData
+            ?values makeTable("ycCollectionDictValues")
+            ?present makeTable("ycCollectionDictPresent" nil)
+            ?order cons(nil nil)
+            ?size 0
+        )
+
+        self->set = lambda((g_key g_value "gg")  ; -> self
+            ; 写入键值；已有键保留原顺序，新键追加到顺序链末尾。
+            ;
+            ; **参数**
+            ;   g_key    (any) - 键
+            ;   g_value  (any) - 值
+            ;
+            ; **返回**
+            ;   (Dict) - self，支持链式
+            unless(data->present[g_key]
+                progn(
+                    data->order = tconc(data->order g_key)
+                    data->size = data->size + 1
+                )
+            )
+            data->values[g_key] = g_value
+            data->present[g_key] = t
+            self
+        )
+
+        self->get = lambda((g_key \@key (onMissing 'ycLang:::NoneArg) "gg")  ; -> any
+            ; 读取键值；缺键按 ?onMissing 契约处理。
+            ;
+            ; **参数**
+            ;   g_key      (any) - 键
+            ;   ?onMissing (any) - 缺键时返回的值；默认未指定（缺键报错）
+            ;
+            ; **返回**
+            ;   (any) - 键对应的值；缺键时为 ?onMissing 的给定值
+            if(data->present[g_key]
+            then
+                data->values[g_key]
+            else
+                _MissingKey(self "get" g_key onMissing)
+            )
+        )
+
+        self->has = lambda((g_key "g")  ; -> t | nil
+            ; 判断键是否存在；键存在且值为 nil 时仍返回 t。
+            ;
+            ; **参数**
+            ;   g_key  (any) - 键
+            ;
+            ; **返回**
+            ;   (t|nil) - 键存在为 t，否则为 nil
+            data->present[g_key]
+        )
+
+        self->delete = lambda((g_key \@key (onMissing 'ycLang:::NoneArg) "gg")  ; -> any
+            ; 删除键并返回原值；缺键按 ?onMissing 契约处理。
+            ;
+            ; **参数**
+            ;   g_key      (any) - 键
+            ;   ?onMissing (any) - 缺键时返回的值；默认未指定（缺键报错）
+            ;
+            ; **返回**
+            ;   (any) - 被删除键的原值；缺键时为 ?onMissing 的给定值
+            if(data->present[g_key]
+            then
+                let((value rebuilt)
+                    value = data->values[g_key]
+                    data->values[g_key] = nil
+                    data->present[g_key] = nil
+                    data->size = data->size - 1
+                    rebuilt = cons(nil nil)
+                    foreach(key car(data->order)
+                        when(data->present[key]
+                            rebuilt = tconc(rebuilt key)
+                        )
+                    )
+                    data->order = rebuilt
+                    value
+                )
+            else
+                _MissingKey(self "delete" g_key onMissing)
+            )
+        )
+
+        self->keys = lambda(()  ; -> list
+            ; 按插入顺序返回键列表的拷贝。
+            ;
+            ; **返回**
+            ;   (list) - 键列表；空字典为 nil
+            copy(car(data->order))
+        )
+
+        self->values = lambda(()  ; -> list
+            ; 按插入顺序返回值列表。
+            ;
+            ; **返回**
+            ;   (list) - 值列表；空字典为 nil
+            let((result)
+                result = cons(nil nil)
+                foreach(key car(data->order)
+                    result = tconc(result data->values[key])
+                )
+                car(result)
+            )
+        )
+
+        self->items = lambda(()  ; -> list
+            ; 按插入顺序返回 (key value) 二元列表的列表。
+            ;
+            ; **返回**
+            ;   (list) - 二元列表的列表；空字典为 nil
+            let((result)
+                result = cons(nil nil)
+                foreach(key car(data->order)
+                    result = tconc(result list(key data->values[key]))
+                )
+                car(result)
+            )
+        )
+
+        self->size = lambda(()  ; -> int
+            ; 返回当前键值对数量。
+            ;
+            ; **返回**
+            ;   (int) - 键值对数量，≥ 0
+            data->size
+        )
+
+        self->isEmpty = lambda(()  ; -> t | nil
+            ; 判断字典是否为空。
+            ;
+            ; **返回**
+            ;   (t|nil) - 空字典为 t，否则为 nil
+            data->size == 0
+        )
+
+        self->clear = lambda(()  ; -> self
+            ; 移除全部键值对，回到初始状态。
+            ;
+            ; **返回**
+            ;   (Dict) - self，支持链式
+            data->values = makeTable("ycCollectionDictValues")
+            data->present = makeTable("ycCollectionDictPresent" nil)
+            data->order = cons(nil nil)
+            data->size = 0
+            self
+        )
+
+        self->copy = lambda(()  ; -> Dict
+            ; 返回浅拷贝，保持键值与插入顺序。
+            ;
+            ; **返回**
+            ;   (Dict) - 新字典
+            let((result)
+                result = makeInstance('Dict)
+                foreach(key car(data->order)
+                    result->set(key data->values[key])
+                )
+                result
+            )
+        )
+
+        foreach(pair items
+            self->set(car(pair) cadr(pair))
+        )
+        t
+    )
+)
+)
+
+; ---------- 构造器 ----------
+
+procedure(Dict(\@key (items nil) "g")  ; -> Dict
+    ; 构造一个保持插入顺序的键值字典。
+    ;
+    ; **参数**
+    ;   ?items  (list|nil) - 初始 (key value) 二元列表的列表；默认 nil
+    ;
+    ; **返回**
+    ;   (Dict) - 新字典实例；?items 非法时抛出 ycException::ArgumentError
+    makeInstance('Dict ?items items)
+)
+
+unuseNamespace("ycCollection")
+
+; END

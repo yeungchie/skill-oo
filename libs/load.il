@@ -40,6 +40,7 @@ let((dir pkgs)
         "datetime"
         "log"
         "queue"
+        "collection"
         "sqlite"
     )
     foreach(pkg pkgs

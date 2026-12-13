@@ -35,6 +35,7 @@ addToNamespace("ycException"
         ParseError  ; proc, class
         DecodeError  ; proc, class
         EncodeError  ; proc, class
+        KeyError  ; proc, class
         StateError  ; proc, class
         DependencyError  ; proc, class
         NotSupportedError  ; proc, class

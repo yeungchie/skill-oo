@@ -795,6 +795,28 @@ classp(ycException::EncodeError("e") 'ycException::ValueError)
 ; => t
 ```
 
+##### 3.5. ycException::KeyError <sub>`function`</sub> <sub>`class`</sub>
+
+```text
+ycException::KeyError(
+    t_fmt
+    [ ?source g_source ]
+    [ ?cause g_cause ]
+    [ ?details g_details ]
+    [ g_args ... ]
+)
+=> ycException::KeyError
+```
+
+表示字典或映射中不存在请求的键；继承 `ValueError` 的全部方法。默认来源为 `"ycException::KeyError"`。
+
+**例程**
+
+```lisp
+classp(ycException::KeyError("k") 'ycException::ValueError)
+; => t
+```
+
 #### 4. ycException::StateError <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
@@ -1308,7 +1330,8 @@ ycException::Error
 │   ├── RangeError
 │   ├── ParseError
 │   ├── DecodeError
-│   └── EncodeError
+│   ├── EncodeError
+│   └── KeyError
 ├── StateError
 ├── DependencyError
 ├── NotSupportedError

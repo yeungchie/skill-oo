@@ -370,6 +370,12 @@ ycExceptionDef(EncodeError ValueError ?source "ycException::EncodeError")
     ; **返回**
     ;   (EncodeError) - 构造器 ycException::EncodeError(t_fmt ...) 返回错误对象
 
+ycExceptionDef(KeyError ValueError ?source "ycException::KeyError")
+    ; KeyError：字典或映射中不存在请求的键。
+    ;
+    ; **返回**
+    ;   (KeyError) - 构造器 ycException::KeyError(t_fmt ...) 返回错误对象
+
 ycExceptionDef(StateError Error ?source "ycException::StateError")
     ; StateError：对象或资源的当前状态不允许该操作。
     ;
