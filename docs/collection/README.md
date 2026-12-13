@@ -2,16 +2,17 @@
 
 [返回首页](../../README.md)
 
-Cadence SKILL++ 的集合库：提供保持插入顺序的键值字典 `ycCollection::Dict`。
+Cadence SKILL++ 的集合库：当前提供保持插入顺序的键值字典 `ycCollection::Dict`。
 
 ## 概要
 
 + 键值字典保持插入顺序：`keys` / `values` / `items` 按写入顺序返回；覆盖已有键只更新值，不改变位置。
 + 键与值都可以是任意 SKILL 值；键的比较沿用原生 table 的规则：字符串与符号按内容，列表按结构，整数与浮点数视为不同键。
 + 键存在但值为 `nil` 与键不存在是两种状态：`has` 能区分，`get` 分别返回 `nil` 或抛出 `ycException::KeyError`。
-+ 缺键读取默认抛出 `ycException::KeyError`；用 `?onMissing` 指定返回值可改为返回给定值。
++ 缺键读取默认抛出 `ycException::KeyError`；用 `?default` 指定返回值可改为返回给定值。
 + 删除键后重新写入同一键，会排到顺序链末尾。
 + 键在写入后不应再修改；尤其是列表键，修改内容会改变查表结果。
++ `copy` 返回新的 `Dict`；`toTable` 返回原生 table 拷贝，table 本身不保留顺序。
 + 记法约定：例程中的 `; =>` 表示该表达式的返回值。
 
 ## 快速上手
@@ -39,8 +40,13 @@ d->keys()
 ; 缺键
 d->get("missing")
 ; *Error* ycCollection::Dict->get: key not found: "missing"
-d->get("missing" ?onMissing nil)
+d->get("missing" ?default nil)
 ; => nil
+
+; 导出原生 table 拷贝
+tbl = d->toTable()
+tablep(tbl)
+; => t
 
 ; 删除与重新写入
 d->delete("name")
@@ -128,17 +134,17 @@ d->has("c")
 ```text
 d->get(
     g_key
-    [ ?onMissing g_fallback ]
+    [ ?default g_default ]
 )
 => any
 ```
 
-读取键值。键不存在且未指定 `?onMissing` 时抛出 `ycException::KeyError`；指定了则原样返回给定值，字典状态不变。
+读取键值。键不存在且未指定 `?default` 时抛出 `ycException::KeyError`；指定了则原样返回给定值，字典状态不变。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | g_key | any | | 键 |
-| ?onMissing g_fallback | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
+| ?default g_default | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
 
 ```lisp
 d = ycCollection::Dict()
@@ -147,7 +153,7 @@ d->get("a")
 ; => 1
 d->get("b")
 ; => nil
-d->get("x" ?onMissing "none")
+d->get("x" ?default "none")
 ; => "none"
 d->get("x")
 ; *Error* ycCollection::Dict->get: key not found: "x"
@@ -180,17 +186,17 @@ d->has("b")
 ```text
 d->delete(
     g_key
-    [ ?onMissing g_fallback ]
+    [ ?default g_default ]
 )
 => any
 ```
 
-删除键并返回原值；剩余键保持相对顺序。键不存在且未指定 `?onMissing` 时抛出 `ycException::KeyError`；指定了则原样返回给定值。
+删除键并返回原值；剩余键保持相对顺序。键不存在且未指定 `?default` 时抛出 `ycException::KeyError`；指定了则原样返回给定值。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | g_key | any | | 键 |
-| ?onMissing g_fallback | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
+| ?default g_default | any | | 可选，缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
 
 ```lisp
 d = ycCollection::Dict()
@@ -199,7 +205,7 @@ d->delete("b")
 ; => 2
 d->keys()
 ; => ("a" "c")
-d->delete("b" ?onMissing nil)
+d->delete("b" ?default nil)
 ; => nil
 d->delete("b")
 ; *Error* ycCollection::Dict->delete: key not found: "b"
@@ -331,6 +337,46 @@ c->has("b")
 ; => t
 ```
 
+#### toTable <sub>`method`</sub>
+
+```text
+d->toTable(
+    [ ?default g_default ]
+)
+=> table
+```
+
+返回与当前键值相同的新 table 拷贝。table 本身不保留插入顺序；键与值均为浅拷贝引用，修改 table 不影响字典，修改字典也不影响 table。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| ?default g_default | any | | 可选，table 缺键时的默认返回值；未指定时按原生 table 的未绑定行为 |
+
+```lisp
+d = ycCollection::Dict()
+d->set("a" 1)->set("b" nil)
+tbl = d->toTable()
+tablep(tbl)
+; => t
+tbl["a"]
+; => 1
+tbl["b"]
+; => nil
+tbl["a"] = 99
+d->get("a")
+; => 1
+tbl["missing"]
+; => unbound（未指定 ?default）
+
+tbl2 = d->toTable(?default nil)
+tbl2["missing"]
+; => nil
+
+tbl3 = d->toTable(?default 0)
+tbl3["missing"]
+; => 0
+```
+
 ## 键语义
 
 + 键的比较沿用原生 table 的规则：字符串与符号按内容比较，列表按结构比较，`nil` 可以作为键。
@@ -348,5 +394,6 @@ c->has("b")
 | `size` / `isEmpty` | O(1) | 读取计数器 |
 | `clear` | O(1) | 换用新的空表与空顺序链 |
 | `copy` | O(n) | 按顺序复制全部键值 |
+| `toTable` | O(n) | 按顺序复制到新的原生 table |
 
 [返回首页](../../README.md)

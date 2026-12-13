@@ -88,9 +88,9 @@ let((d)
     _AssertErrorClassMsg(lambda(() d->get("missing"))
         'ycException::KeyError "key not found"
         "dict: get missing raises KeyError")
-    _Assert(d->get("missing" ?onMissing 0) == 0  "dict: get ?onMissing returns given value")
-    _Assert(d->get("missing" ?onMissing nil) == nil  "dict: get ?onMissing nil is allowed")
-    _AssertErrorClass(lambda(() d->get("missing" ?onMissing 'ycLang:::NoneArg))
+    _Assert(d->get("missing" ?default 0) == 0  "dict: get ?default returns given value")
+    _Assert(d->get("missing" ?default nil) == nil  "dict: get ?default nil is allowed")
+    _AssertErrorClass(lambda(() d->get("missing" ?default 'ycLang:::NoneArg))
         'ycException::KeyError
         "dict: explicit NoneArg keeps missing-key error")
 )
@@ -116,8 +116,8 @@ let((d)
     _AssertErrorClassMsg(lambda(() d->delete("missing"))
         'ycException::KeyError "key not found"
         "dict: delete missing raises KeyError")
-    _Assert(d->delete("missing" ?onMissing nil) == nil  "dict: delete ?onMissing nil is allowed")
-    _Assert(d->delete("missing" ?onMissing 7) == 7  "dict: delete ?onMissing returns given value")
+    _Assert(d->delete("missing" ?default nil) == nil  "dict: delete ?default nil is allowed")
+    _Assert(d->delete("missing" ?default 7) == 7  "dict: delete ?default returns given value")
 )
 
 let((d)
@@ -177,7 +177,7 @@ let((d)
     _Assert(d->size() == 2  "dict: integer and float keys are distinct")
     _Assert(d->get(1) == "int"  "dict: integer key value")
     _Assert(d->get(1.0) == "float"  "dict: float key value")
-    _Assert(d->get(2 ?onMissing "miss") == "miss"  "dict: missing numeric key")
+    _Assert(d->get(2 ?default "miss") == "miss"  "dict: missing numeric key")
 )
 
 let((d)
@@ -214,7 +214,54 @@ let((d c)
     _Assert(c->size() == 3  "dict: copy accepts new keys")
 )
 
-; ---------- 10. 初始项 ----------
+; ---------- 10. toTable ----------
+
+let((d)
+    _Assert(tablep(ycCollection::Dict()->toTable())
+        "dict: toTable of empty dict returns a table")
+)
+
+let((d tbl)
+    d = ycCollection::Dict()
+    d->set("a" 1)->set("b" nil)
+    tbl = d->toTable()
+    _Assert(tablep(tbl)  "dict: toTable returns a table")
+    _Assert(tbl["a"] == 1  "dict: toTable keeps values")
+    _Assert(tbl["b"] == nil  "dict: toTable keeps nil values")
+)
+
+let((d tbl)
+    d = ycCollection::Dict()
+    d->set(list(1 2) "pair")
+    tbl = d->toTable()
+    _Assert(tbl[list(1 2)] == "pair"  "dict: toTable keeps list keys")
+)
+
+let((d tbl)
+    d = ycCollection::Dict()
+    d->set("a" 1)
+    tbl = d->toTable()
+    tbl["a"] = 99
+    _Assert(d->get("a") == 1  "dict: table change does not affect dict")
+    d->delete("a")
+    _Assert(tbl["a"] == 99  "dict: dict change does not affect table")
+)
+
+let((d tbl)
+    d = ycCollection::Dict()
+    d->set("a" 1)
+    tbl = d->toTable(?default nil)
+    _Assert(tbl["missing"] == nil  "dict: toTable ?default nil")
+)
+
+let((d tbl)
+    d = ycCollection::Dict()
+    d->set("a" 1)
+    tbl = d->toTable(?default "none")
+    _Assert(tbl["missing"] == "none"  "dict: toTable ?default value")
+)
+
+; ---------- 11. 初始项 ----------
 
 let((d)
     d = ycCollection::Dict(?items list(list("a" 1) list("b" 2)))
@@ -242,7 +289,7 @@ _AssertErrorClass(lambda(() ycCollection::Dict(?items list(list("a" 1 2))))
     'ycException::ArgumentError
     "dict: ?items rejects three-element entries")
 
-; ---------- 11. 链式与空操作 ----------
+; ---------- 12. 链式与空操作 ----------
 
 let((d)
     d = ycCollection::Dict()

@@ -4,26 +4,26 @@ useNamespace("ycCollection")
 
 ; ---------- 共享助手 ----------
 ;
-; 缺键契约：「未指定 ?onMissing」与「?onMissing 显式给 nil」必须可区分，
+; 缺键契约：「未指定 ?default」与「?default 显式给 nil」必须可区分，
 ; 而引擎不会把未传的关键字暴露给过程体。标记沿用语言层的公共符号常量
 ; ycLang::NoneArg，比较用值相等 ==。
 
-procedure(_MissingKey(g_obj t_method g_key g_onMissing "gtgg")  ; -> any
-    ; 统一缺键契约：未指定 ?onMissing 时抛 KeyError，否则原样返回给定值。
+procedure(_MissingKey(g_obj t_method g_key g_default "gtgg")  ; -> any
+    ; 统一缺键契约：未指定 ?default 时抛 KeyError，否则原样返回给定值。
     ;
     ; **参数**
     ;   g_obj        (any) - 调用方字典对象，用于错误消息里的类名
     ;   t_method     (str) - 错误消息里的方法名
     ;   g_key        (any) - 缺失的键
-    ;   g_onMissing  (any) - 缺键返回值；未指定时为共享标记 ycLang::NoneArg
+    ;   g_default    (any) - 缺键返回值；未指定时为共享标记 ycLang::NoneArg
     ;
     ; **返回**
-    ;   (any) - g_onMissing 的原值；未指定时抛出 ycException::KeyError
-    when(g_onMissing == 'ycLang:::NoneArg
+    ;   (any) - g_default 的原值；未指定时抛出 ycException::KeyError
+    when(g_default == 'ycLang:::NoneArg
         ycException:::KeyError("%A->%s: key not found: %A"
             className(g_obj) t_method g_key)->raise(?context nil)
     )
-    g_onMissing
+    g_default
 )
 
 ; ---------- Dict 数据桶 ----------
@@ -64,6 +64,7 @@ defclass(Dict () (
     isEmpty()
     clear()
     copy()
+    toTable()
 ))
 
 defmethod(printself (self(Dict))  ; -> str
@@ -123,20 +124,20 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
             self
         )
 
-        self->get = lambda((g_key \@key (onMissing 'ycLang:::NoneArg) "gg")  ; -> any
-            ; 读取键值；缺键按 ?onMissing 契约处理。
+        self->get = lambda((g_key \@key (default 'ycLang:::NoneArg) "gg")  ; -> any
+            ; 读取键值；缺键按 ?default 契约处理。
             ;
             ; **参数**
             ;   g_key      (any) - 键
-            ;   ?onMissing (any) - 缺键时返回的值；默认未指定（缺键报错）
+            ;   ?default   (any) - 缺键时返回的值；默认未指定（缺键报错）
             ;
             ; **返回**
-            ;   (any) - 键对应的值；缺键时为 ?onMissing 的给定值
+            ;   (any) - 键对应的值；缺键时为 ?default 的给定值
             if(data->present[g_key]
             then
                 data->values[g_key]
             else
-                _MissingKey(self "get" g_key onMissing)
+                _MissingKey(self "get" g_key default)
             )
         )
 
@@ -151,15 +152,15 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
             data->present[g_key]
         )
 
-        self->delete = lambda((g_key \@key (onMissing 'ycLang:::NoneArg) "gg")  ; -> any
-            ; 删除键并返回原值；缺键按 ?onMissing 契约处理。
+        self->delete = lambda((g_key \@key (default 'ycLang:::NoneArg) "gg")  ; -> any
+            ; 删除键并返回原值；缺键按 ?default 契约处理。
             ;
             ; **参数**
             ;   g_key      (any) - 键
-            ;   ?onMissing (any) - 缺键时返回的值；默认未指定（缺键报错）
+            ;   ?default   (any) - 缺键时返回的值；默认未指定（缺键报错）
             ;
             ; **返回**
-            ;   (any) - 被删除键的原值；缺键时为 ?onMissing 的给定值
+            ;   (any) - 被删除键的原值；缺键时为 ?default 的给定值
             if(data->present[g_key]
             then
                 let((value rebuilt)
@@ -177,7 +178,7 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
                     value
                 )
             else
-                _MissingKey(self "delete" g_key onMissing)
+                _MissingKey(self "delete" g_key default)
             )
         )
 
@@ -254,6 +255,28 @@ defmethod(initializeInstance (self(Dict) \@key (items nil))
                 result = makeInstance('Dict)
                 foreach(key car(data->order)
                     result->set(key data->values[key])
+                )
+                result
+            )
+        )
+
+        self->toTable = lambda((\@key (default 'ycLang:::NoneArg) "g")  ; -> table
+            ; 返回与当前键值相同的新 table；table 本身不保留顺序。
+            ;
+            ; **参数**
+            ;   ?default  (any) - 缺键时 table 的默认返回值；默认未指定（按原生未绑定行为）
+            ;
+            ; **返回**
+            ;   (table) - 新 table，键与值均为浅拷贝引用
+            let((result)
+                result = if(default == 'ycLang:::NoneArg
+                then
+                    makeTable("ycCollectionDictTable")
+                else
+                    makeTable("ycCollectionDictTable" default)
+                )
+                foreach(key car(data->order)
+                    result[key] = data->values[key]
                 )
                 result
             )

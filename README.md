@@ -40,7 +40,7 @@ load("<path-to-dir>/skill-oo/load.il")
 + [ycRadix](docs/radix/README.md) —— 任意进制整数解析、格式化与掩码。
 + [ycDateTime](docs/datetime/README.md) —— Unix 时间对象、格式化与偏移。
 + [ycQueue](docs/queue/README.md) —— FIFO/LIFO 队列：任意值存取、空读契约与容量上限。
-+ [ycCollection](docs/collection/README.md) —— 保持插入顺序的键值字典。
++ [ycCollection](docs/collection/README.md) —— 集合容器库，当前提供有序键值字典。
 + [ycSQLite](docs/sqlite/README.md) —— SQLite 数据库：连接、查询、执行、事务与 schema。
 
 ### 输出与日志
