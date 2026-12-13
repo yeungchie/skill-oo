@@ -251,24 +251,24 @@ procedure(_MetaGet(g_meta l_path "gl")  ; -> str | nil
     g_meta[_PathKey(l_path)]
 )
 
-procedure(_NewTable()  ; -> table
-    ; 创建使用 ycCodec::Missing 作为缺省值的 TOML 表。
+procedure(_NewTable()  ; -> Dict
+    ; 创建 TOML 解码用的有序映射。
     ;
     ; **返回**
-    ;   (table) - 空表
-    makeTable("ycTomlTable" ycCodec:::Missing)
+    ;   (Dict) - 空映射
+    ycCodec:::_MapNew()
 )
 
 procedure(_HasKey(g_obj t_key "gt")  ; -> t | nil
     ; 判断表是否已有该键；缺省哨兵不算存在。
     ;
     ; **参数**
-    ;   g_obj  (table) - 目标表
+    ;   g_obj  (table|Dict) - 目标映射
     ;   t_key  (str) - 键名
     ;
     ; **返回**
     ;   (t|nil) - 存在时为 t
-    g_obj[t_key] != ycCodec:::Missing
+    ycCodec:::_MapHas(g_obj t_key)
 )
 
 procedure(_IsTableList(g_val "g")  ; -> t | nil
@@ -283,7 +283,7 @@ procedure(_IsTableList(g_val "g")  ; -> t | nil
         ok = g_val && listp(g_val)
         when(ok
             foreach(item g_val
-                unless(tablep(item)
+                unless(ycCodec:::_MapP(item)
                     ok = nil
                 )
             )
@@ -303,10 +303,10 @@ procedure(_MarkInline(g_meta l_path g_val "glg")  ; -> t
     ; **返回**
     ;   (t) - 标记完成
     cond(
-        (tablep(g_val)
+        (ycCodec:::_MapP(g_val)
             _MetaSet(g_meta l_path "inline")
-            foreach(key g_val
-                _MarkInline(g_meta append1(l_path key) g_val[key])
+            foreach(key ycCodec:::_MapKeys(g_val)
+                _MarkInline(g_meta append1(l_path key) ycCodec:::_MapGet(g_val key))
             )
         )
         (listp(g_val)

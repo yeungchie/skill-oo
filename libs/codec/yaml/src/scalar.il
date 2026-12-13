@@ -364,7 +364,7 @@ procedure(_TagValue(g_val t_tag "gt")  ; -> any
                 )
             )
             ("!!map"
-                if(tablep(g_val)
+                if(ycCodec:::_MapP(g_val)
                     g_val
                     _Fail("ycYaml::Decode: !!map value is not a mapping")
                 )

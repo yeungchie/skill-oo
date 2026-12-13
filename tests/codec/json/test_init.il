@@ -37,7 +37,18 @@ procedure(_NestArrayValue(n_n "n")  ; -> any（n 层嵌套 list 包裹 1）
     )
 )
 
-_TestRun("ycJson" 247
+procedure(_JsonMapGet(g_map g_key "gg")  ; -> any（table 或 Dict 取值，缺键回 Missing）
+    if(tablep(g_map)
+        g_map[g_key]
+        g_map->get(g_key ?default ycCodec:::Missing)
+    )
+)
+
+procedure(_JsonMapSize(g_map "g")  ; -> int（table 或 Dict 的键值数）
+    if(tablep(g_map) length(g_map) g_map->size())
+)
+
+_TestRun("ycJson" 250
     "test_decode.il"
     "test_encode.il"
     "test_variants.il"

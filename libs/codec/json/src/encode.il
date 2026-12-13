@@ -149,7 +149,7 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
         )
         (stringp(g_val) _EncodeString(g_val))
         (numberp(g_val) _EncodeNumber(g_val))
-        (tablep(g_val) _EncodeTable(g_val n_depth g_opt))
+        (ycCodec:::_MapP(g_val) _EncodeTable(g_val n_depth g_opt))
         (listp(g_val) _EncodeList(g_val n_depth g_opt))
         (t
             EncodeError("ycJson::Encode: cannot dump value of type %s"
@@ -200,21 +200,21 @@ procedure(_EncodeList(l_arr n_depth g_opt "lxg")  ; -> str
 )
 
 procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
-    ; 输出 table 为 JSON 对象；键限字符串/符号/fixnum，sortKeys 非 nil 时按 alphalessp 排序。
+    ; 输出映射为 JSON 对象；键限字符串/符号/fixnum，sortKeys 非 nil 时按 alphalessp 排序。
     ;
     ; **参数**
-    ;   g_obj     (table) - 待输出表
+    ;   g_obj     (table|Dict) - 待输出映射
     ;   n_depth   (int) - 当前嵌套深度
     ;   g_opt     (table) - 编码选项表
     ;
     ; **返回**
     ;   (str) - JSON 对象文本
-    if(length(g_obj) == 0
+    if(ycCodec:::_MapSize(g_obj) == 0
         "{}"
         let((keys orig strs p pad padIn ks indent2)
             indent2 = g_opt["indent"]
             keys = nil
-            foreach(k g_obj
+            foreach(k ycCodec:::_MapKeys(g_obj)
                 keys = tconc(keys k)
             )
             keys = car(keys)
@@ -244,11 +244,11 @@ procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
                         lsprintf("%s%s: %s"
                             padIn
                             _EncodeString(ks2)
-                            _EncodeValue(g_obj[orig[ks2]] n_depth + 1 g_opt)
+                            _EncodeValue(ycCodec:::_MapGet(g_obj orig[ks2]) n_depth + 1 g_opt)
                         )
                         lsprintf("%s:%s"
                             _EncodeString(ks2)
-                            _EncodeValue(g_obj[orig[ks2]] n_depth + 1 g_opt)
+                            _EncodeValue(ycCodec:::_MapGet(g_obj orig[ks2]) n_depth + 1 g_opt)
                         )
                     )
                 )

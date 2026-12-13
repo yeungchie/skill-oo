@@ -1168,10 +1168,10 @@ p->writeText(json_scalar)
 p->readJson()                    ; => 42
 
 p->writeText(json_doc)
-p->readJson()                    ; => table（绑定 "a" → (1 2)）
+p->readJson()                    ; => <ycCollection::Dict size=1>（键 "a" → (1 2)）
 
 p->writeText(jsonl)
-p->readJson(?format "jsonl")     ; => list of 2 tables
+p->readJson(?format "jsonl")     ; => (<ycCollection::Dict size=1> <ycCollection::Dict size=1>)
 
 p->readJson(?format "xml")
 ; *Error* ycJson::Decode: unknown format "xml"
@@ -1221,8 +1221,8 @@ b: [true, null]
 ```lisp
 p = ycPathLib::Path("./a.yaml")
 p->writeText(yaml)
-t = p->readYaml()
-t["a"]                           ; => 1
+doc = p->readYaml()
+doc->get("a")                    ; => 1
 
 p->writeText(yaml_stream)
 p->readYaml(?format "yaml-stream")  ; => (1 2)
@@ -1288,12 +1288,12 @@ p->readCsv(?format "xml")
 p->readToml(
     [ l_args ... ]
 )
-=> table
+=> ycCollection::Dict
 ```
 
 **描述**
 
-读取整个文件内容并解码为 TOML 根 `table`。需要先加载 `ycToml`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readToml: ycToml is not loaded - load it first`）。解码选项与错误契约由 `ycToml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 TOML 根 `ycCollection::Dict`。需要先加载 `ycToml`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readToml: ycToml is not loaded - load it first`）。解码选项与错误契约由 `ycToml::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1303,7 +1303,7 @@ p->readToml(
 
 **返回值**
 
-`table` — `ycToml::Decode` 的根表；文件读取或解码失败抛出类型化的 `ycException` 错误。
+`ycCollection::Dict` — `ycToml::Decode` 的根映射；文件读取或解码失败抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1325,9 +1325,9 @@ a = [[1]]
 ```lisp
 p = ycPathLib::Path("./a.toml")
 p->writeText(toml)
-t = p->readToml()
-t["title"]                       ; => "demo"
-t["server"]["host"]              ; => "localhost"
+cfg = p->readToml()
+cfg->get("title")                ; => "demo"
+cfg->get("server")->get("host")  ; => "localhost"
 
 p->writeText(toml_deep)
 p->readToml(?maxDepth 1)
@@ -1340,12 +1340,12 @@ p->readToml(?maxDepth 1)
 p->readIni(
     [ l_args ... ]
 )
-=> table
+=> ycCollection::Dict
 ```
 
 **描述**
 
-读取整个文件内容并解码为 INI 根 `table`。需要先加载 `ycIni`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readIni: ycIni is not loaded - load it first`）。解码选项与错误契约由 `ycIni::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
+读取整个文件内容并解码为 INI 根 `ycCollection::Dict`。需要先加载 `ycIni`；未加载时抛出类型化的 `ycException` 错误（`ycPathLib::Path->readIni: ycIni is not loaded - load it first`）。解码选项与错误契约由 `ycIni::Decode` 提供，本方法原样透传实参，不复制其校验逻辑。
 
 **参数**
 
@@ -1355,7 +1355,7 @@ p->readIni(
 
 **返回值**
 
-`table` — `ycIni::Decode` 的根表；文件读取或解码失败抛出类型化的 `ycException` 错误。
+`ycCollection::Dict` — `ycIni::Decode` 的根映射；文件读取或解码失败抛出类型化的 `ycException` 错误。
 
 **例程**
 
@@ -1379,16 +1379,16 @@ b: 2
 ```lisp
 p = ycPathLib::Path("./a.ini")
 p->writeText(ini)
-t = p->readIni()
-t["root"]                        ; => "value"
-t["server"]["host"]              ; => "localhost"
-t["server"]["port"]              ; => "8080"
+cfg = p->readIni()
+cfg->get("root")                 ; => "value"
+cfg->get("server")->get("host")  ; => "localhost"
+cfg->get("server")->get("port")  ; => "8080"
 
 p->writeText(ini_colon)
-p->readIni(?delimiter ":")["s"]["b"]  ; => "2"
+p->readIni(?delimiter ":")->get("s")->get("b")  ; => "2"
 
 p->writeText("a = 1\na = 2\n")
-p->readIni(?duplicates "last")["a"]   ; => "2"
+p->readIni(?duplicates "last")->get("a")   ; => "2"
 p->readIni()
 ; *Error* ycIni::Decode: duplicate key "a" at line 2, column 1
 ```

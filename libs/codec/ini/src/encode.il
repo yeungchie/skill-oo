@@ -12,7 +12,7 @@ procedure(_EmitScalar(l_p g_obj g_key g_opt t_ctx "lgggt")  ; -> list
     ;
     ; **参数**
     ;   l_p     (list) - tconc 行容器
-    ;   g_obj   (table) - 键所在表
+    ;   g_obj   (table|Dict) - 键所在表
     ;   g_key   (any) - 键
     ;   g_opt   (table) - 编码选项
     ;   t_ctx   (str) - 错误前缀
@@ -23,7 +23,7 @@ procedure(_EmitScalar(l_p g_obj g_key g_opt t_ctx "lgggt")  ; -> list
         lsprintf("%s %s %s"
             _KeyText(g_key g_opt)
             g_opt["delimiter"]
-            _ValueText(g_obj[g_key] t_ctx)
+            _ValueText(ycCodec:::_MapGet(g_obj g_key) t_ctx)
         )
     )
 )
@@ -33,7 +33,7 @@ procedure(_EmitSection(l_p g_obj g_key g_opt "lggg")  ; -> list
     ;
     ; **参数**
     ;   l_p    (list) - tconc 行容器
-    ;   g_obj  (table) - 根表
+    ;   g_obj  (table|Dict) - 根表
     ;   g_key  (any) - 段名键
     ;   g_opt  (table) - 编码选项
     ;
@@ -45,11 +45,11 @@ procedure(_EmitSection(l_p g_obj g_key g_opt "lggg")  ; -> list
             l_p = tconc(l_p "")
         )
         l_p = tconc(l_p lsprintf("[%s]" name))
-        sec = g_obj[g_key]
+        sec = ycCodec:::_MapGet(g_obj g_key)
         keys = _TableKeys(sec g_opt "section")
         foreach(key keys
-            val = sec[key]
-            when(tablep(val)
+            val = ycCodec:::_MapGet(sec key)
+            when(ycCodec:::_MapP(val)
                 EncodeError("ycIni::Encode: nested table in section %A is not supported" name)->raise(?context nil)
             )
             l_p = _EmitScalar(l_p sec key g_opt "ycIni::Encode")
@@ -62,7 +62,7 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (delimiter nil) (finalN
     ; 编码根 table 为 INI 文本。
     ;
     ; **参数**
-    ;   g_val         (table) - 根表
+    ;   g_val         (table|Dict) - 根表
     ;   ?sortKeys     (t|nil) - 根键、段名、段内键分别排序；默认 nil
     ;   ?strict       (t|nil) - t 时键必须为字符串；默认 nil
     ;   ?delimiter    (str) - 单字节分隔符；默认 "="
@@ -70,8 +70,8 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (delimiter nil) (finalN
     ;
     ; **返回**
     ;   (str) - INI 文本；不可表示抛出 ycIni::EncodeError；根不是 table 抛出 ycException::ArgumentError
-    unless(tablep(g_val)
-        ycException:::ArgumentError("ycIni::Encode: root value must be a table")->raise(?context nil)
+    unless(ycCodec:::_MapP(g_val)
+        ycException:::ArgumentError("ycIni::Encode: root value must be a table or Dict")->raise(?context nil)
     )
     let((opt delim keys scalars sections p out)
         delim = _Delim(delimiter "ycIni::Encode")
@@ -81,7 +81,7 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (delimiter nil) (finalN
         opt["delimiter"] = delim
         keys = _TableKeys(g_val opt "root")
         foreach(key keys
-            if(tablep(g_val[key])
+            if(ycCodec:::_MapP(ycCodec:::_MapGet(g_val key))
                 sections = tconc(sections key)
                 scalars = tconc(scalars key)
             )

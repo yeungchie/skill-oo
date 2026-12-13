@@ -7,6 +7,10 @@ let(((v nil) (a2 nil) (b nil) (out nil) (inner nil))
     v = _TomlTable()
     _Assert(ycToml::Encode(v) == ""  "encode: empty root")
 
+    v = ycCollection::Dict(?items list(list("b" 2) list("a" 1)))
+    _Assert(ycToml::Encode(v) == "b = 2\na = 1\n"  "encode: dict keeps order")
+
+    v = _TomlTable()
     v["b"] = 2
     v["a"] = 1
     _Assert(ycToml::Encode(v ?sortKeys t) == "a = 1\nb = 2\n"  "encode: sorted root scalars")
@@ -47,9 +51,11 @@ let(((v nil) (a2 nil) (b nil) (out nil) (inner nil))
     v = ycToml::Decode("[[fruits]]\nname = \"apple\"\n[fruits.physical]\ncolor = \"red\"\n[[fruits.varieties]]\nname = \"red\"\n[[fruits]]\nname = \"banana\"\n")
     out = ycToml::Encode(v ?sortKeys t)
     v = ycToml::Decode(out)
-    _Assert(length(v["fruits"]) == 2  "encode/decode: nested array table count")
-    _Assert(car(v["fruits"])["physical"]["color"] == "red"  "encode/decode: nested array table subtable")
-    _Assert(car(car(v["fruits"])["varieties"])["name"] == "red"  "encode/decode: nested array table element")
+    _Assert(length(_TomlMapGet(v "fruits")) == 2  "encode/decode: nested array table count")
+    _Assert(_TomlMapGet(_TomlMapGet(car(_TomlMapGet(v "fruits")) "physical") "color") == "red"
+        "encode/decode: nested array table subtable")
+    _Assert(_TomlMapGet(car(_TomlMapGet(car(_TomlMapGet(v "fruits")) "varieties")) "name") == "red"
+        "encode/decode: nested array table element")
 
     v = _TomlTable()
     v["a"] = list(1 2)
@@ -115,8 +121,8 @@ let(((v nil) (a2 nil) (b nil) (out nil) (inner nil))
     v["a\nb"] = 1
     v["q\"x"] = 2
     out = ycToml::Encode(v ?sortKeys t)
-    _Assert(ycToml::Decode(out)["a\nb"] == 1  "encode/decode: newline key")
-    _Assert(ycToml::Decode(out)["q\"x"] == 2  "encode/decode: quote key")
+    _Assert(_TomlMapGet(ycToml::Decode(out) "a\nb") == 1  "encode/decode: newline key")
+    _Assert(_TomlMapGet(ycToml::Decode(out) "q\"x") == 2  "encode/decode: quote key")
 
     v = _TomlTable()
     v['sym] = 1
@@ -174,10 +180,11 @@ let(((v nil) (a2 nil) (b nil) (out nil) (inner nil))
     v["tbl"] = _TomlTable()
     v["tbl"]["x"] = t
     out = ycToml::Encode(v)
-    _Assert(ycToml::Decode(out)["s"] == "值"  "encode/decode: unicode roundtrip")
-    _Assert(ycToml::Decode(out)["n"] == 1  "encode/decode: number roundtrip")
-    _Assert(ycToml::Decode(out)["arr"] == list(1 2)  "encode/decode: array roundtrip")
-    _Assert(ycToml::Decode(out)["tbl"]["x"] == ycCodec::True  "encode/decode: table roundtrip")
+    _Assert(_TomlMapGet(ycToml::Decode(out) "s") == "值"  "encode/decode: unicode roundtrip")
+    _Assert(_TomlMapGet(ycToml::Decode(out) "n") == 1  "encode/decode: number roundtrip")
+    _Assert(_TomlMapGet(ycToml::Decode(out) "arr") == list(1 2)  "encode/decode: array roundtrip")
+    _Assert(_TomlMapGet(_TomlMapGet(ycToml::Decode(out) "tbl") "x") == ycCodec::True
+        "encode/decode: table roundtrip")
 
     _AssertErrorMsg(lambda(() ycToml::Encode("x")) "root value must be a table"  "encode: root error message")
     _AssertErrorClass(lambda(() ycToml::Encode("x")) 'ycException::ArgumentError

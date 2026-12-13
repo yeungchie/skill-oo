@@ -111,7 +111,7 @@ ycCodec::Null->toSkill()                       ; => 'unbound
 
 ### ycCodec::Missing <sub>`constant`</sub>
 
-容器缺键的缺省标记（`Type` 唯一实例）：解码出的 table 以它为缺省值；编码时作为值出现即抛出对应格式的 `EncodeError`。
+容器缺键的缺省标记（`Type` 唯一实例）：解码出的映射用 `get` 的 `?default ycCodec:::Missing` 读取缺键；编码时作为值出现即抛出对应格式的 `EncodeError`。
 
 ## 错误类
 

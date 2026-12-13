@@ -14,7 +14,7 @@ procedure(_AssignValue(t_s g_meta l_base g_obj l_path g_val n_pos n_max "tglglgx
     ;   t_s      (str) - 输入串（错误定位）
     ;   g_meta   (table) - 路径元数据表
     ;   l_base   (list) - 当前表的规范路径
-    ;   g_obj    (table) - 当前表
+    ;   g_obj    (table|Dict) - 当前表
     ;   l_path   (list[str]) - 点分键路径
     ;   g_val    (any) - 待写入值
     ;   n_pos    (int) - 键起始位置
@@ -36,16 +36,16 @@ procedure(_AssignValue(t_s g_meta l_base g_obj l_path g_val n_pos n_max "tglglgx
                 if(!_HasKey(g_obj key2)
                 then
                     tab = _NewTable()
-                    g_obj[key2] = tab
+                    ycCodec:::_MapSet(g_obj key2 tab)
                     _MetaSet(g_meta append1(cur key2) "dotted")
                     cur = append1(cur key2)
                     g_obj = tab
                 else
-                    next = g_obj[key2]
+                    next = ycCodec:::_MapGet(g_obj key2)
                     when(listp(next)
                         _Error(t_s n_pos "key path crosses an array")
                     )
-                    unless(tablep(next)
+                    unless(ycCodec:::_MapP(next)
                         _Error(t_s n_pos "key path crosses a value")
                     )
                     kind = _MetaGet(g_meta append1(cur key2))
@@ -62,7 +62,7 @@ procedure(_AssignValue(t_s g_meta l_base g_obj l_path g_val n_pos n_max "tglglgx
                 when(_HasKey(g_obj key2)
                     _Error(t_s n_pos "duplicate key")
                 )
-                g_obj[key2] = g_val
+                ycCodec:::_MapSet(g_obj key2 g_val)
                 _MarkInline(g_meta append1(cur key2) g_val)
             )
         )
@@ -75,7 +75,7 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
     ;
     ; **参数**
     ;   t_s      (str) - 输入串
-    ;   g_root   (table) - 文档根表
+    ;   g_root   (table|Dict) - 文档根表
     ;   g_meta   (table) - 路径元数据表
     ;   l_path   (list[str]) - 表头键路径
     ;   n_pos    (int) - 表头起始位置
@@ -95,13 +95,13 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
         foreach(key2 l_path
             i++
             has = _HasKey(obj key2)
-            val = obj[key2]
+            val = ycCodec:::_MapGet(obj key2)
             if(i < n
             then
                 if(!has
                 then
                     tab = _NewTable()
-                    obj[key2] = tab
+                    ycCodec:::_MapSet(obj key2 tab)
                     _MetaSet(g_meta append1(cur key2) "implicit")
                     cur = append1(cur key2)
                     obj = tab
@@ -116,7 +116,7 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
                         cur = append1(append1(cur key2) last)
                         obj = nth(last - 1 val)
                     else
-                        unless(tablep(val)
+                        unless(ycCodec:::_MapP(val)
                             _Error(t_s n_pos "key path is not a table")
                         )
                         kind = _MetaGet(g_meta append1(cur key2))
@@ -135,7 +135,7 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
                     if(!has
                     then
                         tab = _NewTable()
-                        obj[key2] = list(tab)
+                        ycCodec:::_MapSet(obj key2 list(tab))
                         _MetaSet(g_meta append1(cur key2) "array")
                         _MetaSet(g_meta append1(append1(cur key2) 1) "explicit")
                         cur = append1(append1(cur key2) 1)
@@ -148,8 +148,8 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
                                 _Error(t_s n_pos "key is not an array of tables")
                             )
                             tab = _NewTable()
-                            obj[key2] = append1(val tab)
-                            last = length(obj[key2])
+                            ycCodec:::_MapSet(obj key2 append1(val tab))
+                            last = length(ycCodec:::_MapGet(obj key2))
                             _MetaSet(g_meta append1(append1(cur key2) last) "explicit")
                             cur = append1(append1(cur key2) last)
                             obj = tab
@@ -160,12 +160,12 @@ procedure(_HeaderTarget(t_s g_root g_meta l_path n_pos g_array n_max "tgglxgx") 
                     if(!has
                     then
                         tab = _NewTable()
-                        obj[key2] = tab
+                        ycCodec:::_MapSet(obj key2 tab)
                         _MetaSet(g_meta append1(cur key2) "explicit")
                         cur = append1(cur key2)
                         obj = tab
                     else
-                        unless(tablep(val)
+                        unless(ycCodec:::_MapP(val)
                             _Error(t_s n_pos "key is not a table")
                         )
                         kind = _MetaGet(g_meta append1(cur key2))

@@ -8,6 +8,7 @@
 ; and must be loaded before any format.
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()
+    dir->parent()->join("collection" "load.il")->load()
     dir->join("core" "load.il")->load()
     foreach(format '("json" "yaml" "csv" "toml" "ini")
         dir->join(format "load.il")->load()

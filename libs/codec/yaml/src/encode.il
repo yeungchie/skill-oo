@@ -235,13 +235,13 @@ procedure(_EncodeFlow(g_val n_level g_opt "gxg")  ; -> str
     )
     cond(
         (g_val == nil "[]")
-        (tablep(g_val)
+        (ycCodec:::_MapP(g_val)
             prog((keys p orig ks ksList)
-                when(length(g_val) == 0
+                when(ycCodec:::_MapSize(g_val) == 0
                     return("{}")
                 )
                 keys = nil
-                foreach(k g_val
+                foreach(k ycCodec:::_MapKeys(g_val)
                     keys = tconc(keys k)
                 )
                 keys = car(keys)
@@ -263,7 +263,7 @@ procedure(_EncodeFlow(g_val n_level g_opt "gxg")  ; -> str
                 foreach(ks ksList
                     p = tconc(p lsprintf("%s: %s"
                         ks
-                        _EncodeFlow(g_val[orig[ks]] n_level + 1 g_opt)
+                        _EncodeFlow(ycCodec:::_MapGet(g_val orig[ks]) n_level + 1 g_opt)
                     ))
                 )
                 return(lsprintf("{%s}" _JoinBuild(p ", ")))
@@ -304,14 +304,14 @@ procedure(_BlockLines(g_val n_level g_opt "gxg")  ; -> list[str]
         (g_val == nil
             list("[]")
         )
-        (tablep(g_val)
-            when(length(g_val) == 0
+        (ycCodec:::_MapP(g_val)
+            when(ycCodec:::_MapSize(g_val) == 0
                 return(list("{}"))
             )
             prog((keys res ks orig pad child child2 first)
                 keys = nil
                 orig = makeTable("ycYamlKeys" ycCodec:::Missing)
-                foreach(k g_val
+                foreach(k ycCodec:::_MapKeys(g_val)
                     ks = _EncodeKey(k g_opt)
                     when(orig[ks] != ycCodec:::Missing
                         EncodeError("ycYaml::Encode: duplicate mapping key %A after encoding" ks)->raise(?context nil)
@@ -328,22 +328,24 @@ procedure(_BlockLines(g_val n_level g_opt "gxg")  ; -> list[str]
                 foreach(ks2 keys
                     g_k = orig[ks2]
                     cond(
-                        (g_val[g_k] == nil
+                        (ycCodec:::_MapGet(g_val g_k) == nil
                             res = tconc(res lsprintf("%s%s: []" pad ks2))
                         )
-                        ((tablep(g_val[g_k]) && length(g_val[g_k]) == 0)
+                        ((ycCodec:::_MapP(ycCodec:::_MapGet(g_val g_k))
+                                && ycCodec:::_MapSize(ycCodec:::_MapGet(g_val g_k)) == 0)
                             res = tconc(res lsprintf("%s%s: {}" pad ks2))
                         )
-                        ((tablep(g_val[g_k]) || listp(g_val[g_k]))
+                        ((ycCodec:::_MapP(ycCodec:::_MapGet(g_val g_k))
+                                || listp(ycCodec:::_MapGet(g_val g_k)))
                             res = tconc(res lsprintf("%s%s:" pad ks2))
-                            child2 = _BlockLines(g_val[g_k] n_level + 1 g_opt)
+                            child2 = _BlockLines(ycCodec:::_MapGet(g_val g_k) n_level + 1 g_opt)
                             foreach(first2 child2
                                 res = tconc(res first2)
                             )
                         )
                         (t
                             res = tconc(res lsprintf("%s%s: %s"
-                                pad ks2 _EncodeScalar(g_val[g_k] g_opt)))
+                                pad ks2 _EncodeScalar(ycCodec:::_MapGet(g_val g_k) g_opt)))
                         )
                     )
                 )
@@ -356,10 +358,10 @@ procedure(_BlockLines(g_val n_level g_opt "gxg")  ; -> list[str]
                 pad = _IndentStr(n_level g_opt["indent"])
                 foreach(item2 g_val
                     cond(
-                        ((tablep(item2) && length(item2) == 0)
+                        ((ycCodec:::_MapP(item2) && ycCodec:::_MapSize(item2) == 0)
                             res = tconc(res lsprintf("%s- {}" pad))
                         )
-                        ((tablep(item2) && length(item2) > 0)
+                        ((ycCodec:::_MapP(item2) && ycCodec:::_MapSize(item2) > 0)
                             child = _BlockLines(item2 n_level + 1 g_opt)
                             res = tconc(res lsprintf("%s- %s"
                                 pad

@@ -95,7 +95,7 @@ procedure(_DecodeText(t_s t_delim t_dup "ttt")  ; -> table
     ;   t_dup    (str) - 重复键策略
     ;
     ; **返回**
-    ;   (table) - 文档根表；段以字面子表保存
+    ;   (Dict) - 文档根映射；段以字面子映射保存
     let((lines line root cur body ind col kv name)
         root = _NewTable()
         cur = root
@@ -112,16 +112,16 @@ procedure(_DecodeText(t_s t_delim t_dup "ttt")  ; -> table
                     name = _HeaderName(body line col)
                     if(_HasKey(root name)
                     then
-                        unless(tablep(root[name])
+                        unless(ycCodec:::_MapP(ycCodec:::_MapGet(root name))
                             _Error(line col "section name conflicts with key")
                         )
                         when(t_dup == "error"
                             _Error(line col "duplicate section")
                         )
-                        cur = root[name]
+                        cur = ycCodec:::_MapGet(root name)
                     else
                         cur = _NewTable()
-                        root[name] = cur
+                        ycCodec:::_MapSet(root name cur)
                     )
                 else
                     kv = _KeyValue(body line col t_delim)
@@ -131,7 +131,7 @@ procedure(_DecodeText(t_s t_delim t_dup "ttt")  ; -> table
                         )
                     )
                     unless(t_dup == "first" && _HasKey(cur car(kv))
-                        cur[car(kv)] = cadr(kv)
+                        ycCodec:::_MapSet(cur car(kv) cadr(kv))
                     )
                 )
             )
@@ -140,8 +140,8 @@ procedure(_DecodeText(t_s t_delim t_dup "ttt")  ; -> table
     )
 )
 
-procedure(Decode(t_str \@key (delimiter nil) (duplicates nil) "tgg")  ; -> table
-    ; 解码 INI 文本为根 table。
+procedure(Decode(t_str \@key (delimiter nil) (duplicates nil) "tgg")  ; -> Dict
+    ; 解码 INI 文本为根 Dict。
     ;
     ; **参数**
     ;   t_str        (str) - 输入文本
@@ -149,7 +149,7 @@ procedure(Decode(t_str \@key (delimiter nil) (duplicates nil) "tgg")  ; -> table
     ;   ?duplicates  (str) - "error"（默认）/ "first" / "last"
     ;
     ; **返回**
-    ;   (table) - 根表；语法与重复项错误抛出 ycIni::DecodeError，选项非法抛出 ycException::ArgumentError
+    ;   (Dict) - 根映射；语法与重复项错误抛出 ycIni::DecodeError，选项非法抛出 ycException::ArgumentError
     let((delim dup)
         delim = _Delim(delimiter "ycIni::Decode")
         dup = _Policy(duplicates "ycIni::Decode")

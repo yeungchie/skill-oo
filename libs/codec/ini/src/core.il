@@ -271,24 +271,24 @@ procedure(_Error(n_line n_col t_msg "xxt")  ; -> never
     )
 )
 
-procedure(_NewTable()  ; -> table
-    ; 创建使用 ycCodec::Missing 作为缺省值的 INI 表。
+procedure(_NewTable()  ; -> Dict
+    ; 创建 INI 解码用的有序映射。
     ;
     ; **返回**
-    ;   (table) - 空表
-    makeTable("ycIniTable" ycCodec:::Missing)
+    ;   (Dict) - 空映射
+    ycCodec:::_MapNew()
 )
 
 procedure(_HasKey(g_obj t_key "gt")  ; -> t | nil
     ; 判断表是否已有该键；缺省哨兵不算存在。
     ;
     ; **参数**
-    ;   g_obj  (table) - 目标表
+    ;   g_obj  (table|Dict) - 目标表
     ;   t_key  (str) - 键名
     ;
     ; **返回**
     ;   (t|nil) - 存在时为 t
-    g_obj[t_key] != ycCodec:::Missing
+    ycCodec:::_MapHas(g_obj t_key)
 )
 
 procedure(_KeyText(g_key g_opt "gg")  ; -> str
@@ -380,7 +380,7 @@ procedure(_NameText(g_key g_val g_opt t_mode "gggt")  ; -> str
     ;
     ; **返回**
     ;   (str) - 键文本或段名
-    if(t_mode == "root" && tablep(g_val)
+    if(t_mode == "root" && ycCodec:::_MapP(g_val)
         _SectionText(g_key g_opt)
         _KeyText(g_key g_opt)
     )
@@ -437,7 +437,7 @@ procedure(_ValueText(g_val t_ctx "gt")  ; -> str
             (stringp(g_val) g_val)
             (numberp(g_val) _NumText(g_val t_ctx))
             (symbolp(g_val) symbolToString(g_val))
-            (tablep(g_val)
+            (ycCodec:::_MapP(g_val)
                 EncodeError("%s: nested tables are not supported" t_ctx)->raise(?context nil)
             )
             (listp(g_val)
@@ -461,7 +461,7 @@ procedure(_TableKeys(g_obj g_opt t_mode "ggt")  ; -> list
     ; 校验并取出表键；检测字符串化碰撞，并按选项排序。
     ;
     ; **参数**
-    ;   g_obj   (table) - 待处理表
+    ;   g_obj   (table|Dict) - 待处理表
     ;   g_opt   (table) - 编码选项
     ;   t_mode  (str) - "root" 或 "section"
     ;
@@ -469,8 +469,8 @@ procedure(_TableKeys(g_obj g_opt t_mode "ggt")  ; -> list
     ;   (list) - 原始键列表；键非法或文本碰撞时报错
     let((byText texts text key)
         byText = makeTable("ycIniKeys" ycCodec:::Missing)
-        foreach(key2 g_obj
-            text = _NameText(key2 g_obj[key2] g_opt t_mode)
+        foreach(key2 ycCodec:::_MapKeys(g_obj)
+            text = _NameText(key2 ycCodec:::_MapGet(g_obj key2) g_opt t_mode)
             when(byText[text] != ycCodec:::Missing
                 EncodeError("ycIni::Encode: duplicate key %A after string conversion" text)->raise(?context nil)
             )
@@ -486,7 +486,7 @@ procedure(_TableKeys(g_obj g_opt t_mode "ggt")  ; -> list
                 foreach(text2 texts
                     res = tconc(res byText[text2])
                 )
-                foreach(key2 g_obj
+                foreach(key2 ycCodec:::_MapKeys(g_obj)
                     res = tconc(res key2)
                 )
             )

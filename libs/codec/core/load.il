@@ -17,6 +17,7 @@ let((dir)
     unless(fboundp('ycCodec:::Type)
         dir->join("src" "sentinel.il")->load()
     )
+    dir->join("src" "map.il")->load()
 )
 
 ; END

@@ -29,6 +29,7 @@ let((dir pkgs)
         "lang"
         "regex"
         "subprocess"
+        "collection"
         "codec"
         "utf8"
         "string"
@@ -40,7 +41,6 @@ let((dir pkgs)
         "datetime"
         "log"
         "queue"
-        "collection"
         "sqlite"
     )
     foreach(pkg pkgs

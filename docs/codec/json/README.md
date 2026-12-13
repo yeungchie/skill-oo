@@ -40,9 +40,9 @@ Cadence SKILL++ 的 JSON 家族编解码库：JSON、放宽 JSON（jsonc）与 J
 ```lisp
 ; 解码
 res = ycJson::Decode(json)
-res["a"]                                            ; => (1 2.5 ycCodec::Type("True") ycCodec::Type("Null"))
+res->get("a")                                       ; => (1 2.5 ycCodec::Type("True") ycCodec::Type("Null"))
 
-; 编码（默认紧凑、键序随表；?sortKeys t 可排序）
+; 编码（默认紧凑、键序随 Dict 插入顺序；?sortKeys t 可排序）
 ycJson::Encode(res)
 ; => 紧凑展示（实际返回为字符串）：
 ;    {"a":[1,2.5,true,null]}
@@ -60,8 +60,8 @@ ycJson::Encode(res ?indent 2)
 ;    }
 
 ; 放宽文本与逐行格式
-ycJson::Decode(jsonc ?format "jsonc")             ; => <table: a = 1>
-ycJson::Decode(jsonl ?format "jsonl")             ; => (1 <table: a = 2>)
+ycJson::Decode(jsonc ?format "jsonc")             ; => <ycCollection::Dict size=1>
+ycJson::Decode(jsonl ?format "jsonl")             ; => (1 <ycCollection::Dict size=1>)
 ycJson::Encode(list(1 "x") ?format "jsonl")
 ; => 逐行展示（实际返回为字符串）：
 ;    1
@@ -166,7 +166,7 @@ ycJson::Encode(
 
 **描述**
 
-编码库内表示为文本。`?format "json"`（默认）或 `"jsonc"` 输出单个值：`nil` 按 `?nilAs` 输出 `[]` 或 `false`、`t` 与 `ycCodec::True` 输出 `true`、其余哨兵输出对应字面量；对象键默认把字符串原样、符号取符号名、fixnum 转为十进制（`?strict t` 时非字符串键抛出 `ycJson::EncodeError`；其他键型始终抛出 `ycJson::EncodeError`）；不同键转为同一文本时抛出 `ycJson::EncodeError`；不可表示的值（普通符号、缺键标记、非有限浮点、其他类型）抛出 `ycJson::EncodeError`。`?format "jsonl"` 把值列表逐行输出：每个元素按紧凑规则输出为一行，行间以换行分隔，非空输入末尾默认补一个换行（`?finalNewline nil` 可关），`g_val` 非列表即抛出 `ycException::ArgumentError`；`?indent` 仅对单值格式生效。对象键默认不排序（随表序），需要确定性输出时传 `?sortKeys t`。
+编码库内表示为文本。`?format "json"`（默认）或 `"jsonc"` 输出单个值：`nil` 按 `?nilAs` 输出 `[]` 或 `false`、`t` 与 `ycCodec::True` 输出 `true`、其余哨兵输出对应字面量；对象键默认把字符串原样、符号取符号名、fixnum 转为十进制（`?strict t` 时非字符串键抛出 `ycJson::EncodeError`；其他键型始终抛出 `ycJson::EncodeError`）；不同键转为同一文本时抛出 `ycJson::EncodeError`；不可表示的值（普通符号、缺键标记、非有限浮点、其他类型）抛出 `ycJson::EncodeError`。`?format "jsonl"` 把值列表逐行输出：每个元素按紧凑规则输出为一行，行间以换行分隔，非空输入末尾默认补一个换行（`?finalNewline nil` 可关），`g_val` 非列表即抛出 `ycException::ArgumentError`；`?indent` 仅对单值格式生效。对象键默认不排序：Dict 按插入顺序，table 按遍历顺序；需要确定性输出时传 `?sortKeys t`。
 
 **参数**
 
@@ -175,7 +175,7 @@ ycJson::Encode(
 | g_val | any | | 待编码值；`"jsonl"` 时为列表 |
 | ?format t_format | str | "json" | `"json"`/`"jsonc"` 或 `"jsonl"`；其他值抛出 `ycException::ArgumentError` |
 | ?indent n_indent | int | nil | 缩进空格数；正整数启用多行美化，其余等价紧凑输出 |
-| ?sortKeys g_sort | t / nil | nil | 对象键是否按字符串升序输出；默认随表序 |
+| ?sortKeys g_sort | t / nil | nil | 对象键是否按字符串升序输出；默认随 Dict 插入顺序（table 输入随遍历顺序） |
 | ?strict g_strict | t / nil | nil | t 时对象键必须为字符串，符号/整数键抛出 `ycJson::EncodeError` |
 | ?nilAs t_nilAs | str | "array" | `nil` 的输出形式：`"array"`（`[]`）或 `"false"` |
 | ?finalNewline g_finalNewline | t / nil | t | `"jsonl"` 非空输出末尾是否补换行 |
@@ -269,7 +269,7 @@ ycTry(
 
 | JSON | 库内表示 |
 | --- | --- |
-| object | table |
+| object | `ycCollection::Dict`（有序映射） |
 | array | list（空数组为 `nil`） |
 | string | 字符串（UTF-8 字节级透传） |
 | number（整数） | fixnum（32 位范围内），超出为 flonum |
@@ -278,14 +278,15 @@ ycTry(
 | false | `ycCodec::False`（`ycCodec::Type` 实例） |
 | null | `ycCodec::Null`（`ycCodec::Type` 实例） |
 
-编码方向兼容：`t` 与 `ycCodec::True` 均输出 `true`；要输出 `false`/`null` 须使用对应哨兵实例。
+编码方向兼容：`t` 与 `ycCodec::True` 均输出 `true`；要输出 `false`/`null` 须使用对应哨兵实例。编码同时接受 `ycCollection::Dict` 与原生 `table`；`Dict` 按插入顺序输出，`table` 按原生遍历顺序输出。
 
-对象缺键以 `ycCodec::Missing` 表示：解码出的 table 以此为缺省值，读取不存在的键返回它；它一旦作为待编码值出现即抛出 `ycJson::EncodeError`。判断缺键写法：
+对象缺键以 `ycCodec::Missing` 表示：解码出的 Dict 用 `?default` 读取缺键；它一旦作为待编码值出现即抛出 `ycJson::EncodeError`。判断缺键写法：
 
 ```lisp
-res["flag"] == ycCodec::False    ; 值为 false
-res["list"] == nil              ; 值为空数组
-res["nope"] == ycCodec::Missing  ; 键不存在
+res->get("flag") == ycCodec::False    ; 值为 false
+res->get("list") == nil              ; 值为空数组
+res->get("nope" ?default ycCodec:::Missing) == ycCodec::Missing  ; 键不存在
+res->has("nope")                     ; => nil
 ```
 
 ## 边界与限制

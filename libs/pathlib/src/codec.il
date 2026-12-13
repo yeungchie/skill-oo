@@ -77,14 +77,14 @@ self->readCsv = lambda((\@rest l_args "g")  ; -> Table
     apply('ycCsv:::Decode self->readText() l_args)
 )
 
-self->readToml = lambda((\@rest l_args "g")  ; -> table
-    ; 读取整个文件内容并解码为 TOML 根 table；实参原样透传给 ycToml::Decode。
+self->readToml = lambda((\@rest l_args "g")  ; -> Dict
+    ; 读取整个文件内容并解码为 TOML 根 Dict；实参原样透传给 ycToml::Decode。
     ;
     ; **参数**
     ;   l_args  (list) - 原样透传给 ycToml::Decode 的实参（?maxDepth 等；可全部省略）
     ;
     ; **返回**
-    ;   (table) - ycToml::Decode 的根 table；ycToml 未加载抛出 ycException::DependencyError，
+    ;   (Dict) - ycToml::Decode 的根映射；ycToml 未加载抛出 ycException::DependencyError，
     ;             文件错误抛出 ycException::IOError 子类，解码失败抛出 ycToml::DecodeError
     unless(fboundp('ycToml:::Decode)
         _error("readToml" "ycToml is not loaded - load it first")
@@ -92,14 +92,14 @@ self->readToml = lambda((\@rest l_args "g")  ; -> table
     apply('ycToml:::Decode self->readText() l_args)
 )
 
-self->readIni = lambda((\@rest l_args "g")  ; -> table
-    ; 读取整个文件内容并解码为 INI 根 table；实参原样透传给 ycIni::Decode。
+self->readIni = lambda((\@rest l_args "g")  ; -> Dict
+    ; 读取整个文件内容并解码为 INI 根 Dict；实参原样透传给 ycIni::Decode。
     ;
     ; **参数**
     ;   l_args  (list) - 原样透传给 ycIni::Decode 的实参（?delimiter、?duplicates 等；可全部省略）
     ;
     ; **返回**
-    ;   (table) - ycIni::Decode 的根 table；ycIni 未加载抛出 ycException::DependencyError，
+    ;   (Dict) - ycIni::Decode 的根映射；ycIni 未加载抛出 ycException::DependencyError，
     ;             文件错误抛出 ycException::IOError 子类，解码失败抛出 ycIni::DecodeError
     unless(fboundp('ycIni:::Decode)
         _error("readIni" "ycIni is not loaded - load it first")

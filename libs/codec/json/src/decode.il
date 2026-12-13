@@ -90,7 +90,7 @@ procedure(_Value(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
 )
 
 procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
-    ; 解析对象：键值对写入 table（缺省标记 ycCodec::Missing）；jsonc 模式允许尾逗号。
+    ; 解析对象：键值对写入有序 Dict；jsonc 模式允许尾逗号。
     ;
     ; **参数**
     ;   t_s        (str) - 输入串
@@ -100,10 +100,10 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
     ;   n_max      (int) - 最大嵌套深度
     ;
     ; **返回**
-    ;   (list) - (table 闭括号后一位置)
+    ;   (list) - (Dict 闭括号后一位置)
     let((k c r key obj done)
         k = _SkipWs(t_s n_i + 1 g_relaxed)
-        obj = makeTable("ycJson" ycCodec:::Missing)
+        obj = ycCodec:::_MapNew()
         done = nil
         when(_Code(t_s k) == 125
             done = t
@@ -122,7 +122,7 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
             )
             k = _SkipWs(t_s k + 1 g_relaxed)
             r = _Value(t_s k g_relaxed n_depth + 1 n_max)
-            obj[key] = car(r)
+            ycCodec:::_MapSet(obj key car(r))
             k = _SkipWs(t_s cadr(r) g_relaxed)
             c = _Code(t_s k)
             case(c

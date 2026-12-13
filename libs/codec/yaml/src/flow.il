@@ -335,7 +335,7 @@ procedure(_FlowMap(t_s n_i n_max "txn")  ; -> list
             _Fail("ycYaml::Decode: nesting too deep")
         )
         len = length(t_s)
-        map = makeTable("ycYaml" ycCodec:::Missing)
+        map = ycCodec:::_MapNew()
         done = nil
         n_i = _FlowSkip(t_s n_i)
         when(n_i <= len && _Code(t_s n_i) == 125
@@ -353,11 +353,11 @@ procedure(_FlowMap(t_s n_i n_max "txn")  ; -> list
                     v = _FlowValue(t_s n_i n_max)
                 )
             )
-            if(key == "<<" && (tablep(car(v)) || listp(car(v)))
+            if(key == "<<" && (ycCodec:::_MapP(car(v)) || listp(car(v)))
                 _MergeInto(map car(v))
             )
-            unless(key == "<<" && (tablep(car(v)) || listp(car(v)))
-                map[key] = car(v)
+            unless(key == "<<" && (ycCodec:::_MapP(car(v)) || listp(car(v)))
+                ycCodec:::_MapSet(map key car(v))
             )
             n_i = _FlowSkip(t_s cadr(v))
             when(n_i > len

@@ -1,4 +1,4 @@
-ycNamespace:::Require("ycPathLib" "ycSubProcess" "ycJson")
+ycNamespace:::Require("ycPathLib" "ycSubProcess" "ycJson" "ycCollection")
 
 useNamespace("ycRegEx")
 
@@ -88,11 +88,11 @@ procedure(_GroupIndexFetch(t_pat g_nac n_g t_ctx "tgxt")  ; -> table | nil
                 t_ctx msg)->raise(?context nil)
         )
         dec = errset(ycJson:::Decode(cadr(res)) nil)
-        unless(dec && car(dec) && tablep(car(dec))
+        unless(dec && car(dec) && classp(car(dec) 'ycCollection:::Dict)
             ycException:::InternalError("%A: group name resolution returned unexpected data"
                 t_ctx)->raise(?context nil)
         )
-        names = car(dec)
+        names = car(dec)->toTable()
         max = 0
         foreach(name names
             when(max < names[name]

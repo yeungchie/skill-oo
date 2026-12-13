@@ -7,6 +7,10 @@ let((v tbl out)
     v = _Table()
     _Assert(ycIni::Encode(v) == ""  "encode: empty root")
 
+    v = ycCollection::Dict(?items list(list("b" "2") list("a" "1")))
+    _Assert(ycIni::Encode(v) == "b = 2\na = 1\n"  "encode: dict keeps order")
+
+    v = _Table()
     v["a"] = "1"
     _Assert(ycIni::Encode(v) == "a = 1\n"  "encode: root scalar")
     v["a"] = ""
@@ -165,9 +169,9 @@ let((v tbl out)
     v = ycIni::Decode("s = x\n[one]\na = 1\n[two]\nb = 2\n")
     out = ycIni::Encode(v ?sortKeys t)
     v = ycIni::Decode(out)
-    _Assert(v["s"] == "x"  "encode/decode: root roundtrip")
-    _Assert(v["one"]["a"] == "1"  "encode/decode: first section roundtrip")
-    _Assert(v["two"]["b"] == "2"  "encode/decode: second section roundtrip")
+    _Assert(_IniMapGet(v "s") == "x"  "encode/decode: root roundtrip")
+    _Assert(_IniMapGet(_IniMapGet(v "one") "a") == "1"  "encode/decode: first section roundtrip")
+    _Assert(_IniMapGet(_IniMapGet(v "two") "b") == "2"  "encode/decode: second section roundtrip")
 
     v = _Table()
     v["名字"] = "值"
@@ -176,10 +180,10 @@ let((v tbl out)
     v["mark"] = "# ; ="
     out = ycIni::Encode(v ?sortKeys t)
     v = ycIni::Decode(out)
-    _Assert(v["名字"] == "值"  "encode/decode: unicode roundtrip")
-    _Assert(v["quote"] == "\"x\""  "encode/decode: quote roundtrip")
-    _Assert(v["slash"] == "C:\\Users\\name"  "encode/decode: backslash roundtrip")
-    _Assert(v["mark"] == "# ; ="  "encode/decode: marker characters roundtrip")
+    _Assert(_IniMapGet(v "名字") == "值"  "encode/decode: unicode roundtrip")
+    _Assert(_IniMapGet(v "quote") == "\"x\""  "encode/decode: quote roundtrip")
+    _Assert(_IniMapGet(v "slash") == "C:\\Users\\name"  "encode/decode: backslash roundtrip")
+    _Assert(_IniMapGet(v "mark") == "# ; ="  "encode/decode: marker characters roundtrip")
 
     _AssertErrorMsg(lambda(() ycIni::Encode("x")) "root value must be a table"  "encode: root error message")
     _AssertErrorClass(lambda(() ycIni::Encode("x")) 'ycException::ArgumentError

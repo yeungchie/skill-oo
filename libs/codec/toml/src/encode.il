@@ -186,7 +186,7 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
         (numberp(g_val)
             _EncodeNumber(g_val)
         )
-        (tablep(g_val)
+        (ycCodec:::_MapP(g_val)
             _EncodeTable(g_val n_depth g_opt)
         )
         (listp(g_val)
@@ -221,7 +221,7 @@ procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
     ; 输出内联表；键按选项排序并递归输出值。
     ;
     ; **参数**
-    ;   g_obj    (table) - 内联表
+    ;   g_obj    (table|Dict) - 内联表
     ;   n_depth  (int) - 当前嵌套深度
     ;   g_opt    (table) - 编码选项表
     ;
@@ -233,7 +233,7 @@ procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
             p = tconc(p
                 lsprintf("%s = %s"
                     _KeyRender(_KeyStr(key g_opt))
-                    _EncodeValue(g_obj[key] n_depth + 1 g_opt)
+                    _EncodeValue(ycCodec:::_MapGet(g_obj key) n_depth + 1 g_opt)
                 )
             )
         )
@@ -250,7 +250,7 @@ procedure(_TableKeys(g_obj g_opt "gg")  ; -> list
     ; 取出 table 的原始键，检测字符串化碰撞，并按选项排序。
     ;
     ; **参数**
-    ;   g_obj    (table) - 待处理表
+    ;   g_obj    (table|Dict) - 待处理表
     ;   g_opt    (table) - 编码选项表
     ;
     ; **返回**
@@ -258,7 +258,7 @@ procedure(_TableKeys(g_obj g_opt "gg")  ; -> list
     let((byText texts text key)
         byText = makeTable("ycTomlKeys" ycCodec:::Missing)
         texts = nil
-        foreach(key2 g_obj
+        foreach(key2 ycCodec:::_MapKeys(g_obj)
             text = _KeyStr(key2 g_opt)
             when(byText[text] != ycCodec:::Missing
                 EncodeError("ycToml::Encode: duplicate key %A after string conversion"
@@ -276,7 +276,7 @@ procedure(_TableKeys(g_obj g_opt "gg")  ; -> list
                 foreach(text2 texts
                     res = tconc(res byText[text2])
                 )
-                foreach(key2 g_obj
+                foreach(key2 ycCodec:::_MapKeys(g_obj)
                     res = tconc(res key2)
                 )
             )
@@ -347,7 +347,7 @@ procedure(_EmitBody(l_p g_obj l_path n_depth g_opt "lglxg")  ; -> list
     ;
     ; **参数**
     ;   l_p      (list) - tconc 行容器
-    ;   g_obj    (table) - 当前表
+    ;   g_obj    (table|Dict) - 当前表
     ;   l_path   (list[str]) - 当前表路径
     ;   n_depth  (int) - 当前嵌套深度
     ;   g_opt    (table) - 编码选项表
@@ -361,8 +361,8 @@ procedure(_EmitBody(l_p g_obj l_path n_depth g_opt "lglxg")  ; -> list
     let((keys val child)
         keys = _TableKeys(g_obj g_opt)
         foreach(key keys
-            val = g_obj[key]
-            unless(tablep(val) || _IsTableList(val)
+            val = ycCodec:::_MapGet(g_obj key)
+            unless(ycCodec:::_MapP(val) || _IsTableList(val)
                 l_p = tconc(l_p
                     lsprintf("%s = %s"
                         _KeyRender(_KeyStr(key g_opt))
@@ -372,8 +372,8 @@ procedure(_EmitBody(l_p g_obj l_path n_depth g_opt "lglxg")  ; -> list
             )
         )
         foreach(key keys
-            val = g_obj[key]
-            when(tablep(val)
+            val = ycCodec:::_MapGet(g_obj key)
+            when(ycCodec:::_MapP(val)
                 l_p = _EmitTable(l_p val append1(l_path _KeyStr(key g_opt)) n_depth + 1 g_opt)
             )
             when(_IsTableList(val)
@@ -404,8 +404,8 @@ procedure(Encode(g_val \@key (sortKeys nil) (strict nil) (finalNewline t) (maxDe
     unless(fixp(maxDepth) && maxDepth >= 1
         ycException:::RangeError("ycToml::Encode: ?maxDepth must be a positive fixnum")->raise(?context nil)
     )
-    unless(tablep(g_val)
-        ycException:::ArgumentError("ycToml::Encode: root value must be a table")->raise(?context nil)
+    unless(ycCodec:::_MapP(g_val)
+        ycException:::ArgumentError("ycToml::Encode: root value must be a table or Dict")->raise(?context nil)
     )
     let((opt p out)
         opt = makeTable("ycTomlOpt")

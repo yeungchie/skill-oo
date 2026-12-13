@@ -88,18 +88,18 @@ procedure(_MergeInto(g_map g_src "gg")  ; -> t
     ; 将源映射中当前表缺少的键并入（显式键优先）。
     ;
     ; **参数**
-    ;   g_map  (table) - 目标映射
-    ;   g_src  (table|list) - 源映射或映射列表
+    ;   g_map  (table|Dict) - 目标映射
+    ;   g_src  (table|Dict|list) - 源映射或映射列表
     ;
     ; **返回**
     ;   (t) - 合并完成
     foreach(item if(listp(g_src) g_src list(g_src))
-        unless(tablep(item)
+        unless(ycCodec:::_MapP(item)
             _Fail("ycYaml::Decode: merge value must be a mapping or a sequence of mappings")
         )
-        foreach(key item
-            when(g_map[key] == ycCodec:::Missing
-                g_map[key] = item[key]
+        foreach(key ycCodec:::_MapKeys(item)
+            unless(ycCodec:::_MapHas(g_map key)
+                ycCodec:::_MapSet(g_map key ycCodec:::_MapGet(item key))
             )
         )
     )
@@ -314,11 +314,11 @@ procedure(_ParseMapInto(g_map l_lines n_pos n_indent n_max g_inline n_line n_col
                 v = _ParseValueText(rest l_lines n_pos n_indent n_max n_line n_col + colon ?indentless t)
                 n_pos = cadr(v)
                 cond(
-                    (key == "<<" && (tablep(car(v)) || listp(car(v)))
+                    (key == "<<" && (ycCodec:::_MapP(car(v)) || listp(car(v)))
                         _MergeInto(g_map car(v))
                     )
                     (t
-                        g_map[key] = car(v)
+                        ycCodec:::_MapSet(g_map key car(v))
                     )
                 )
             )
@@ -336,9 +336,9 @@ procedure(_ParseMap(l_lines n_pos n_indent n_max "lxnn")  ; -> list
     ;   n_max    (int) - 最大嵌套深度
     ;
     ; **返回**
-    ;   (list) - (table 下一行号)
+    ;   (list) - (Dict 下一行号)
     let((map)
-        map = makeTable("ycYaml" ycCodec:::Missing)
+        map = ycCodec:::_MapNew()
         _ParseMapInto(map l_lines n_pos n_indent n_max nil 1 1)
     )
 )
@@ -443,7 +443,7 @@ procedure(_ParseSeq(l_lines n_pos n_indent n_max \@key (indentless nil) "lxnng")
                                     n_pos = cadr(v)
                                 )
                                 (_FindKeyColon(rest)
-                                    map = makeTable("ycYaml" ycCodec:::Missing)
+                                    map = ycCodec:::_MapNew()
                                     v = _ParseMapInto(map l_lines n_pos + 1 n_indent + 2 + lead n_max rest n_pos ind + 3 + lead)
                                     res = tconc(res car(v))
                                     n_pos = cadr(v)

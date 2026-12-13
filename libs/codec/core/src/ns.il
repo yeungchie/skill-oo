@@ -13,6 +13,15 @@ addToNamespace("ycCodec"
         _TypeCache  ; var
         _TypeCanon  ; proc
         _TypeClaim  ; proc
+
+        ; map.il
+        _MapP  ; proc
+        _MapNew  ; proc
+        _MapKeys  ; proc
+        _MapSize  ; proc
+        _MapGet  ; proc
+        _MapHas  ; proc
+        _MapSet  ; proc
     ))
 )
 unuseNamespace("ycCodec")
