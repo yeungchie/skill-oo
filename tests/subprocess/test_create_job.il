@@ -185,6 +185,20 @@ let((aj)
 )
 
 let((aj)
+    aj = ycSubProcess::CreateJob("echo hidden" ?retainOutput nil)
+    _Assert(aj->retainOutput == nil "CreateJob accepts ?retainOutput nil")
+    _Assert(aj->await() == "" "CreateJob ?retainOutput nil returns empty stdout")
+    _Assert(aj->stdout()->isEmpty() == t "CreateJob ?retainOutput nil keeps stdout empty")
+)
+
+let((aj)
+    aj = ycSubProcess::AsyncJob("echo direct" ?retainOutput nil)
+    _Assert(aj->retainOutput == nil "AsyncJob accepts ?retainOutput nil")
+    _Assert(aj->await() == "" "AsyncJob ?retainOutput nil returns empty stdout")
+    _Assert(aj->stdout()->isEmpty() == t "AsyncJob ?retainOutput nil keeps stdout empty")
+)
+
+let((aj)
     aj = ycSubProcess::CreateJob("echo hidden")
     aj->retainOutput = nil
     _Assert(aj->await() == "" "await returns an empty string when retainOutput is nil")

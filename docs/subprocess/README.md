@@ -176,13 +176,14 @@ ycSubProcess::CreateJob(
     [ l_args ... ]
     [ ?userData g_data ]
     [ ?verbose g_enable ]
+    [ ?retainOutput g_enable ]
 )
 => ycSubProcess::AsyncJob
 ```
 
 **描述**
 
-创建异步任务对象。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。回调在对象创建后通过 `aj->callback-><槽>` 设置，槽位与数据契约见 `AsyncJob` 的 `callback` 属性；输出保留通过 `aj->retainOutput` 控制。
+创建异步任务对象。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。回调在对象创建后通过 `aj->callback-><槽>` 设置，槽位与数据契约见 `AsyncJob` 的 `callback` 属性；输出保留可在创建时通过 `?retainOutput` 指定，也可创建后通过 `aj->retainOutput` 修改，默认 `t`。
 
 **参数**
 
@@ -192,6 +193,7 @@ ycSubProcess::CreateJob(
 | l_args | any | | 命令的其余部分；多个参数以空格拼接 |
 | ?userData g_data | any | nil | 可选，随任务对象携带的数据 |
 | ?verbose g_enable | nil / t | nil | 可选，控制是否实时打印子进程输出 |
+| ?retainOutput g_enable | t / nil | t | 可选，控制是否把 stdout/stderr 原始数据块保留到 Stream；t 写入，nil 不写入 |
 
 **返回值**
 
@@ -220,6 +222,14 @@ aj->await()
 ; => "a\nb\n"
 ```
 
+```lisp
+aj = ycSubProcess::CreateJob("echo hidden" ?retainOutput nil)
+aj->await()
+; => ""
+aj->stdout()->isEmpty()
+; => t
+```
+
 ### ycSubProcess::AsyncJob <sub>`function`</sub> <sub>`class`</sub>
 
 ```text
@@ -227,13 +237,14 @@ ycSubProcess::AsyncJob(
     t_command
     [ ?userData g_data ]
     [ ?verbose g_enable ]
+    [ ?retainOutput g_enable ]
 )
 => ycSubProcess::AsyncJob
 ```
 
 **描述**
 
-异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」；输出保留通过 `retainOutput` 属性控制，默认 `t`。`?command` 缺省或不是字符串时抛出类型化的 `ycException` 错误，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
+异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」；输出保留可在构造时通过 `?retainOutput` 指定，也可通过 `retainOutput` 属性修改，默认 `t`。`?command` 缺省或不是字符串时抛出类型化的 `ycException` 错误，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
 
 **参数**
 
@@ -242,6 +253,7 @@ ycSubProcess::AsyncJob(
 | t_command | str | | 完整命令串 |
 | ?userData g_data | any | nil | 可选，可用于携带任意数据 |
 | ?verbose g_enable | nil / t | nil | 可选，控制是否实时打印子进程输出 |
+| ?retainOutput g_enable | t / nil | t | 可选，控制是否把 stdout/stderr 原始数据块保留到 Stream；t 写入，nil 不写入 |
 
 **返回值**
 
@@ -268,7 +280,7 @@ aj->start()
 | retainOutput | t / nil | 控制是否把 stdout/stderr 原始数据块写入对应 Stream；默认 t |
 
 + `retainOutput` 默认为 `t`，每次收到 stdout/stderr 数据块时读取：为 `t` 时写入对应 `Stream`，为 `nil` 时跳过写入，`stdout()` 与 `stderr()` 保持空流，`await()` 返回空串；`stdout`/`stderr` 回调、行回调与 `verbose` 不受影响。
-+ 运行中修改 `retainOutput` 只影响后续数据；已保留的数据不会自动清除，需要释放时调用 `stdout()->text(?clear t)` 或 `stderr()->text(?clear t)`。建议在 `start()` 前设置。
++ 运行中修改 `retainOutput` 只影响后续数据；已保留的数据不会自动清除，需要释放时调用 `stdout()->clear()` 或 `stderr()->clear()`。建议在 `start()` 前设置。
 
 ```lisp
 aj = ycSubProcess::CreateJob("printf" "a\nb\n")
@@ -690,7 +702,7 @@ ycSubProcess::CreateJob("sleep 1")\
 
 ### ycSubProcess::Stream <sub>`class`</sub>
 
-一个 FIFO 数据流对象，用于获取任务进程输出。`readLine()` 拆出的剩余数据会留在流首，`text()` / `size()` / `peek()` / `last()` / `read()` 都会把它当成一条数据。
+一个 FIFO 数据流对象，用于获取任务进程输出。`readLine()` 拆出的剩余数据会留在流首，`text()` / `size()` / `peek()` / `last()` / `read()` 都会把它当成一条数据；`clear()` 同时清空队首残段与队列条目。
 
 **方法**
 
@@ -728,15 +740,36 @@ aj->stdout()->text(
 => str
 ```
 
-获取所有输出内容并拼接为字符串，空流时返回空字符串。
+获取所有输出内容并拼接为字符串，空流时返回空字符串。只需要清空而不需要内容时用 `clear()`。
 
 | 参数 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| ?clear g_enable | t / nil | nil | t 时获取后清空数据流；nil 保留 |
+| ?clear g_enable | t / nil | nil | t 时获取后清空数据流；nil 保留；只需要清空时用 `clear()` |
 
 ```lisp
 ycSubProcess::CreateJob("echo" "hello")->start()->wait()->stdout()->text()
 ; => "hello\n"
+```
+
+#### clear <sub>`method`</sub>
+
+```text
+aj->stdout()->clear()
+=> ycSubProcess::Stream
+```
+
+清空数据流中的全部数据，包括 `readLine()` 拆分后留在流首的残段与队列中的条目。只清除已缓存数据，不影响关联任务、后续输出与回调；返回流本身以支持链式调用。
+
+```lisp
+st = makeInstance('ycSubProcess::Stream)
+st->push("a\nb")
+st->push("c")
+st->readLine()
+; => "a\n"
+st->clear()
+; => <ycSubProcess::Stream size=0>
+st->isEmpty()
+; => t
 ```
 
 #### size <sub>`method`</sub>

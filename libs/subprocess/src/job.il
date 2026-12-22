@@ -145,13 +145,14 @@ procedure(RunWithRead(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gg
 )
 
 
-procedure(CreateJob(g_arg \@key userData verbose \@rest l_args "gggg")  ; -> AsyncJob
+procedure(CreateJob(g_arg \@key userData verbose (retainOutput t) \@rest l_args "ggggg")  ; -> AsyncJob
     ; 创建异步任务对象：命令各段拼接后构造 AsyncJob（未启动）。
     ;
     ; 只有一个实参时它是完整命令串，原样交给 shell（可用管道、重定向、变量）；
     ; 给了后续参数时按参数列表拼接，每个参数单独加引号保护，空格与
     ; `;` `|` `&` `>` 等元字符不再被 shell 解释。
     ; 回调通过返回对象的 callback 属性设置：job->callback->stdout = lambda(...)。
+    ; 输出保留可在创建时用 ?retainOutput 指定，也可创建后修改 retainOutput 属性。
     ; 非字符串参数按 %A 转换；过程字面量不要直接写在实参位置，SKILL 会先以
     ; 0 个参数求值它；需要传递过程对象时先赋给变量。
     ;
@@ -160,6 +161,7 @@ procedure(CreateJob(g_arg \@key userData verbose \@rest l_args "gggg")  ; -> Asy
     ;   l_args     (list) - 命令的其余部分；非字符串同样按 %A 转换
     ;   ?userData  (any) - 随对象携带的任意数据；默认 nil
     ;   ?verbose   (t|nil) - 是否实时打印子进程输出；默认 nil
+    ;   ?retainOutput (t|nil) - 是否把 stdout/stderr 输出写入 Stream；默认 t
     ;
     ; **返回**
     ;   (AsyncJob) - 未启动的任务对象，需再调用 start() 启动
@@ -172,26 +174,29 @@ procedure(CreateJob(g_arg \@key userData verbose \@rest l_args "gggg")  ; -> Asy
         else
             stringp(g_arg) && g_arg || lsprintf("%A" g_arg)
         )
-        AsyncJob(command ?userData userData ?verbose verbose)
+        AsyncJob(command ?userData userData ?verbose verbose ?retainOutput retainOutput)
     )
 )
 
 
-procedure(AsyncJob(t_command \@key userData verbose "tgg")  ; -> AsyncJob
+procedure(AsyncJob(t_command \@key userData verbose (retainOutput t) "tggg")  ; -> AsyncJob
     ; 构造 AsyncJob 实例（未启动）；一般经 CreateJob 使用，后者先拼接命令。
     ; 回调通过返回对象的 callback 属性设置：job->callback->stdout = lambda(...)。
+    ; 输出保留可通过 ?retainOutput 指定，也可在创建后修改 retainOutput 属性。
     ;
     ; **参数**
     ;   t_command  (str) - 完整命令串
     ;   ?userData  (any) - 随对象携带的任意数据；默认 nil
     ;   ?verbose   (t|nil) - 是否实时打印子进程输出；默认 nil
+    ;   ?retainOutput (t|nil) - 是否把 stdout/stderr 输出写入 Stream；默认 t
     ;
     ; **返回**
     ;   (AsyncJob) - 新任务对象，需再调用 start() 启动
     makeInstance('AsyncJob
-        ?command    t_command
-        ?userData   userData
-        ?verbose    verbose && t
+        ?command      t_command
+        ?userData     userData
+        ?verbose      verbose && t
+        ?retainOutput retainOutput && t
     )
 )
 
@@ -269,6 +274,7 @@ defclass(AsyncJob () (
         \@initform nil
     )
     retainOutput(
+        \@initarg retainOutput
         \@initform t
     )
 
@@ -311,7 +317,7 @@ defmethod(printself (self(AsyncJob))  ; -> str
 
 inScheme(
 
-defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
+defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose retainOutput)
     ; 安装 AsyncJob 全部方法：start/wait/await/kill/state/stop/continue/send/close/signal/sleep。
     ; callback 由主类槽的 @initform 创建；userData 与 verbose 由 @initarg 接收。
     ;
@@ -319,6 +325,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
     ;   ?command  (str)     - 完整命令串；缺省或非字符串时报错
     ;   ?userData (any)     - 随对象数据；由主类槽接收
     ;   ?verbose  (t|nil)   - 实时打印开关；由主类槽接收
+    ;   ?retainOutput (t|nil) - 输出保留开关；由主类槽接收
     ;
     ; **返回**
     ;   (t) - 安装完成后返回 t

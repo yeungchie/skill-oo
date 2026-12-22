@@ -8,6 +8,7 @@ useNamespace("ycSubProcess")
 defclass(Stream () (
     ; Stream 流对象：FIFO 累积子进程输出数据，构造后经 push() 写入。
     push()
+    clear()
     last()
     read()
     readLine()
@@ -267,6 +268,15 @@ defmethod(initializeInstance (self(Stream) \@key (owner nil))
             ;   (t) - 追加成功
             queue->put(t_text)
             t
+        )
+        self->clear = lambda(()  ; -> self
+            ; 清空流中全部数据，包括队首残段与队列条目。
+            ;
+            ; **返回**
+            ;   (Stream) - self，支持链式
+            queue->clear()
+            front = ""
+            self
         )
         self->last = lambda(()  ; -> str | nil
             ; 返回最后一条数据；空流返回 nil。

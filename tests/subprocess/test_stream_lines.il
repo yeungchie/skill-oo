@@ -271,6 +271,21 @@ let((aj)
     _Assert(aj->state() == 'dead "the timed-out line job is dead after kill")
 )
 
+let((st)
+    st = makeInstance('ycSubProcess::Stream)
+    st->push("a\nb")
+    st->push("c")
+    _Assert(st->readLine() == "a\n" "readLine creates a front remainder before clear")
+    _Assert(st->size() == 2 "the stream holds the front remainder and queued entry")
+    _Assert(eq(st->clear() st) "clear returns the stream itself")
+    _Assert(st->isEmpty() == t "clear empties the stream")
+    _Assert(st->size() == 0 "clear resets the stream size")
+    _Assert(st->text() == "" "clear discards both the front remainder and queued entries")
+    _Assert(st->last() == nil "last returns nil after clear")
+    st->push("d")
+    _Assert(st->read() == "d" "push still works after clear")
+)
+
 _TestChildDone = t
 
 ; END
