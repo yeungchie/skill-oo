@@ -61,7 +61,10 @@ procedure(Run(g_arg \@key (timeout nil) (interval nil) \@rest l_args "gggg")  ; 
                 interval)->raise(?context nil)
         )
         wait_interval = if(interval interval 30)
-        job = apply('CreateJob g_arg ?verbose t l_args)->start()
+        job = apply('CreateJob g_arg ?verbose t l_args)
+        ; Run 只实时打印，不消费输出流：关闭保留，避免大输出占用内存。
+        job->retainOutput = nil
+        job->start()
         code = _WaitJob(job timeout wait_interval)
         when(timeout && code == nil
             let((alive)

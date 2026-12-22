@@ -11,7 +11,7 @@ Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按�
 + 输出按条收进 `Stream` 对象：`text()` 全量拼接，`last()`/`peek()`/`read()` 读取原始数据块，`readLine()`/`peekLine()` 按行读取，`lines()` 统计行数；耗时由 `Elapsed` 记录。
 + `read()` 与 `readLine()` 默认用 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，正数则最多等待指定秒数（约 20 ms 轮询，实际返回可能多出一个轮询周期）。
 + 回调通过 `AsyncJob->callback` 的七个槽设置：`stdout`/`stderr` 接收原始数据块，`stdoutLine`/`stderrLine` 接收完整行，`beforeBegin`/`afterBegin`/`post` 处理生命周期；所有回调签名均为 `callback(g_job, g_data)`。
-+ `AsyncJob->retainOutput` 默认 `t`，控制是否把 stdout/stderr 原始数据块保留到 `Stream`；设为 `nil` 后流保持为空，原始回调、行回调与实时打印照常工作。
++ `AsyncJob->retainOutput` 默认 `t`，控制是否把 stdout/stderr 原始数据块保留到 `Stream`；设为 `nil` 后流保持为空，`stdout`/`stderr` 回调、行回调与实时打印照常工作。
 + 单参数形式的命令串交给 shell 解释（引号、`$` 展开、管道、重定向照常生效）；多参数形式按参数列表拼接，每个参数自动加引号保护，空格与元字符不再被解释。
 + 输出缓冲依赖 `ycQueue`；未加载时构造任务会抛出类型化的 `ycException` 错误并提示 `ycQueue is not loaded`。
 + `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时抛出类型化的 `ycException` 错误并提示 `ycString is not loaded`。
@@ -267,7 +267,7 @@ aj->start()
 | verbose | nil / t | 控制是否实时打印子进程输出 |
 | retainOutput | t / nil | 控制是否把 stdout/stderr 原始数据块写入对应 Stream；默认 t |
 
-+ `retainOutput` 默认为 `t`，每次收到 stdout/stderr 数据块时读取：为 `t` 时写入对应 `Stream`，为 `nil` 时跳过写入，`stdout()` 与 `stderr()` 保持空流，`await()` 返回空串；原始回调、行回调与 `verbose` 不受影响。
++ `retainOutput` 默认为 `t`，每次收到 stdout/stderr 数据块时读取：为 `t` 时写入对应 `Stream`，为 `nil` 时跳过写入，`stdout()` 与 `stderr()` 保持空流，`await()` 返回空串；`stdout`/`stderr` 回调、行回调与 `verbose` 不受影响。
 + 运行中修改 `retainOutput` 只影响后续数据；已保留的数据不会自动清除，需要释放时调用 `stdout()->text(?clear t)` 或 `stderr()->text(?clear t)`。建议在 `start()` 前设置。
 
 ```lisp
