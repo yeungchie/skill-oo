@@ -11,6 +11,7 @@ Cadence SKILL++ 的子进程封装库：启动进程、实时读写输出、按�
 + 输出按条收进 `Stream` 对象：`text()` 全量拼接，`last()`/`peek()`/`read()` 读取原始数据块，`readLine()`/`peekLine()` 按行读取，`lines()` 统计行数；耗时由 `Elapsed` 记录。
 + `read()` 与 `readLine()` 默认用 `?timeout nil` 一直等待到有数据或数据源结束；`?timeout 0` 只看当前数据，正数则最多等待指定秒数（约 20 ms 轮询，实际返回可能多出一个轮询周期）。
 + 回调通过 `AsyncJob->callback` 的七个槽设置：`stdout`/`stderr` 接收原始数据块，`stdoutLine`/`stderrLine` 接收完整行，`beforeBegin`/`afterBegin`/`post` 处理生命周期；所有回调签名均为 `callback(g_job, g_data)`。
++ `AsyncJob->retainOutput` 默认 `t`，控制是否把 stdout/stderr 原始数据块保留到 `Stream`；设为 `nil` 后流保持为空，原始回调、行回调与实时打印照常工作。
 + 单参数形式的命令串交给 shell 解释（引号、`$` 展开、管道、重定向照常生效）；多参数形式按参数列表拼接，每个参数自动加引号保护，空格与元字符不再被解释。
 + 输出缓冲依赖 `ycQueue`；未加载时构造任务会抛出类型化的 `ycException` 错误并提示 `ycQueue is not loaded`。
 + `lines()` 与 `peekLine()` 额外依赖 `ycString`；未加载时抛出类型化的 `ycException` 错误并提示 `ycString is not loaded`。
@@ -181,7 +182,7 @@ ycSubProcess::CreateJob(
 
 **描述**
 
-创建异步任务对象。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。回调在对象创建后通过 `aj->callback-><槽>` 设置，槽位与数据契约见 `AsyncJob` 的 `callback` 属性。
+创建异步任务对象。命令拼接规则与 `Run` 相同：只给一个实参时是完整命令串，给了后续参数时按参数列表逐个加引号保护。回调在对象创建后通过 `aj->callback-><槽>` 设置，槽位与数据契约见 `AsyncJob` 的 `callback` 属性；输出保留通过 `aj->retainOutput` 控制。
 
 **参数**
 
@@ -232,7 +233,7 @@ ycSubProcess::AsyncJob(
 
 **描述**
 
-异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」。`?command` 缺省或不是字符串时抛出类型化的 `ycException` 错误，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
+异步任务对象，用于控制和获取任务及进程信息。命令串为已拼接好的完整命令；一般经 `CreateJob()`（先拼接命令段）创建。回调通过 `callback` 属性指向的回调集合对象设置，见下方「回调槽」；输出保留通过 `retainOutput` 属性控制，默认 `t`。`?command` 缺省或不是字符串时抛出类型化的 `ycException` 错误，消息形如 `ycSubProcess::AsyncJob: ?command must be a string, got 123`。
 
 **参数**
 
@@ -257,13 +258,31 @@ aj->start()
 
 **属性**
 
-`callback`、`userData` 与 `verbose` 是可读写属性；命令、进程 ID、退出码、耗时与两路输出通过只读方法读取（见下方方法）。
+`callback`、`userData`、`verbose` 与 `retainOutput` 是可读写属性；命令、进程 ID、退出码、耗时与两路输出通过只读方法读取（见下方方法）。
 
 | 名称 | 类型 | 说明 |
 | --- | --- | --- |
 | callback | 回调集合对象 | 七个回调槽；默认对象中全部为 nil；换成别的值时全部回调跳过 |
 | userData | any | 可用于携带任意数据 |
 | verbose | nil / t | 控制是否实时打印子进程输出 |
+| retainOutput | t / nil | 控制是否把 stdout/stderr 原始数据块写入对应 Stream；默认 t |
+
++ `retainOutput` 默认为 `t`，每次收到 stdout/stderr 数据块时读取：为 `t` 时写入对应 `Stream`，为 `nil` 时跳过写入，`stdout()` 与 `stderr()` 保持空流，`await()` 返回空串；原始回调、行回调与 `verbose` 不受影响。
++ 运行中修改 `retainOutput` 只影响后续数据；已保留的数据不会自动清除，需要释放时调用 `stdout()->text(?clear t)` 或 `stderr()->text(?clear t)`。建议在 `start()` 前设置。
+
+```lisp
+aj = ycSubProcess::CreateJob("printf" "a\nb\n")
+aj->retainOutput = nil
+aj->callback->stdoutLine = lambda((g_job g_data "gg")
+    printf("LINE: %s" g_data)
+)
+aj->await()
+; LINE: a
+; LINE: b
+; => ""
+aj->stdout()->isEmpty()
+; => t
+```
 
 **回调槽**
 
@@ -377,7 +396,7 @@ aj->stdout()
 => ycSubProcess::Stream
 ```
 
-返回标准输出流。
+返回标准输出流。`retainOutput` 为 `nil` 时该流保持为空。
 
 ```lisp
 aj = ycSubProcess::CreateJob("echo" "ok")
@@ -393,7 +412,7 @@ aj->stderr()
 => ycSubProcess::Stream
 ```
 
-返回标准错误输出流。
+返回标准错误输出流。`retainOutput` 为 `nil` 时该流保持为空。
 
 ```lisp
 aj = ycSubProcess::CreateJob("ls /nonexistent-ycprobe")

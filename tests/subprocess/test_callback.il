@@ -253,6 +253,38 @@ let((aj blocks)
     _Assert(blocks == 0 "no callback runs when the callback object is nil")
 )
 
+let((aj outBlocks outLines errBlocks errLines)
+    outBlocks = ""
+    outLines = nil
+    errBlocks = ""
+    errLines = nil
+    aj = ycSubProcess::CreateJob("sh -c 'printf \"out\\n\"; printf \"err\\n\" >&2'")
+    aj->retainOutput = nil
+    aj->callback->stdout = lambda((g_job g_data "gg")
+        outBlocks = strcat(outBlocks g_data)
+        nil
+    )
+    aj->callback->stdoutLine = lambda((g_job g_data "gg")
+        outLines = tconc(outLines g_data)
+        nil
+    )
+    aj->callback->stderr = lambda((g_job g_data "gg")
+        errBlocks = strcat(errBlocks g_data)
+        nil
+    )
+    aj->callback->stderrLine = lambda((g_job g_data "gg")
+        errLines = tconc(errLines g_data)
+        nil
+    )
+    aj->start()->wait()
+    _Assert(outBlocks == "out\n" "raw stdout callback still runs when retainOutput is nil")
+    _Assert(car(car(outLines)) == "out\n" "stdoutLine callback still runs when retainOutput is nil")
+    _Assert(errBlocks == "err\n" "raw stderr callback still runs when retainOutput is nil")
+    _Assert(car(car(errLines)) == "err\n" "stderrLine callback still runs when retainOutput is nil")
+    _Assert(aj->stdout()->isEmpty() == t "stdout stream stays empty when retainOutput is nil")
+    _Assert(aj->stderr()->isEmpty() == t "stderr stream stays empty when retainOutput is nil")
+)
+
 _TestChildDone = t
 
 ; END

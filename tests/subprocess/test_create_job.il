@@ -177,6 +177,37 @@ let((a b)
     _Assert(b->stdout()->isEmpty() == t "a second job has an empty stream")
 )
 
+let((aj)
+    aj = ycSubProcess::CreateJob("true")
+    _Assert(aj->retainOutput == t "retainOutput defaults to t")
+    aj->retainOutput = nil
+    _Assert(aj->retainOutput == nil "retainOutput stays writable")
+)
+
+let((aj)
+    aj = ycSubProcess::CreateJob("echo hidden")
+    aj->retainOutput = nil
+    _Assert(aj->await() == "" "await returns an empty string when retainOutput is nil")
+    _Assert(aj->returncode() == 0 "a job with retainOutput nil still finishes normally")
+    _Assert(aj->stdout()->isEmpty() == t "stdout stays empty when retainOutput is nil")
+    _Assert(aj->stderr()->isEmpty() == t "stderr stays empty when retainOutput is nil")
+)
+
+let((aj)
+    aj = ycSubProcess::CreateJob("cat")
+    aj->retainOutput = nil
+    aj->start()
+    aj->send("a")
+    aj->wait(1)
+    _Assert(aj->stdout()->text() == "" "no stdout is retained while retainOutput is nil")
+    aj->retainOutput = t
+    aj->send("b")
+    aj->wait(1)
+    _Assert(aj->stdout()->text() == "b\n" "stdout retention resumes after retainOutput is restored to t")
+    aj->close()
+    aj->await()
+)
+
 _TestChildDone = t
 
 ; END

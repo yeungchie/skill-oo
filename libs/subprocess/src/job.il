@@ -252,7 +252,7 @@ defclass(_AsyncJobCallbackData () (
 defclass(AsyncJob () (
     ; AsyncJob 任务对象：控制子进程生命周期，状态经 _AsyncJobData 持有，构造后 start() 启动。
     ; 状态在 initializeInstance 的闭包里（_AsyncJobData），只经只读方法读取。
-    ; 可写配置：callback（_AsyncJobCallbackData 对象）、userData 与 verbose。
+    ; 可写配置：callback（_AsyncJobCallbackData 对象）、userData、verbose 与 retainOutput。
     ; callback 被换成别的值时，所有回调一律跳过，任务照常运行。
     callback(
         \@initform makeInstance('_AsyncJobCallbackData)
@@ -264,6 +264,9 @@ defclass(AsyncJob () (
     verbose(
         \@initarg verbose
         \@initform nil
+    )
+    retainOutput(
+        \@initform t
     )
 
     ; 只读访问方法
@@ -507,6 +510,7 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
         self->start = lambda(()  ; -> self
             ; 启动子进程：注册 stdout/stderr/退出回调并等待到进程启动完成。
             ; 原始块回调先于行回调触发；进程结束时先补发残行，再触发 callback->post。
+            ; retainOutput 为 nil 时不把原始输出写入 Stream，回调与 verbose 照常触发。
             ; 所有回调抛出的错误只打印、不打断任务。
             ; callback 不是 _AsyncJobCallbackData 实例时，全部回调跳过。
             ; 已启动（ipcId 非 nil）时抛出 ycException::StateError。
@@ -523,7 +527,9 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                 pcreReplace(#.pcreCompile("[\"\\\\$]") data->command "\\\\\\0" 0)
                 ""
                 lambda((g_cid t_data)
-                    data->stdout->push(t_data)
+                    when(self->retainOutput
+                        data->stdout->push(t_data)
+                    )
                     when(self->verbose
                         fprintf(inSkill(IL::stdout) "%s" t_data)
                     )
@@ -531,7 +537,9 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose)
                     _emitLines('stdout t_data)
                 )
                 lambda((g_cid t_data)
-                    data->stderr->push(t_data)
+                    when(self->retainOutput
+                        data->stderr->push(t_data)
+                    )
                     when(self->verbose
                         fprintf(inSkill(IL::stderr) "%s" t_data)
                     )
