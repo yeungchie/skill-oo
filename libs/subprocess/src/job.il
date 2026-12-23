@@ -531,10 +531,10 @@ defmethod(initializeInstance (self(AsyncJob) \@key command userData verbose reta
                 _error("start" "job already started, current status is '%s'" self->state())
             )
             _fireCallback('beforeBegin nil)
-            ; ipcBeginProcess 自己会剥离一层反斜杠：先给 " \ $ 补一层转义，
+            ; ipcBeginProcess 自己会剥离一层反斜杠：先给 " \ $ ` 补一层转义，
             ; 抵消它的剥离，shell 最终收到原始命令串。
             data->ipcId = ipcBeginProcess(  ; #. 读期编译一次，等价于原 _rsrec 缓存
-                pcreReplace(#.pcreCompile("[\"\\\\$]") data->command "\\\\\\0" 0)
+                pcreReplace(#.pcreCompile("[\"\\\\$`]") data->command "\\\\\\0" 0)
                 ""
                 lambda((g_cid t_data)
                     when(self->retainOutput

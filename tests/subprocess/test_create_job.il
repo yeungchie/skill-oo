@@ -1,6 +1,9 @@
 _Assert(ycSubProcess::CreateJob("echo 123")->await() == "123\n" "await returns child stdout")
 _Assert(ycSubProcess::CreateJob("echo" "-n" "AB")->await() == "AB" "multiple arguments are joined with spaces")
 _Assert(ycSubProcess::CreateJob("echo" 123)->await() == "123\n" "non-string arguments are converted to text")
+_Assert(ycSubProcess::CreateJob("printf '%s' 'tick=`echo no`'")->await() == "tick=`echo no`" "backticks inside single quotes stay literal")
+_Assert(ycSubProcess::CreateJob("printf '%s' `printf tick`")->await() == "tick" "unquoted backticks keep command substitution")
+_Assert(ycSubProcess::CreateJob("cat <<'SKEND'\ntick=`echo no`\nSKEND")->await() == "tick=`echo no`\n" "backticks inside a quoted heredoc stay literal")
 
 let((aj res)
     aj = ycSubProcess::CreateJob("cat")

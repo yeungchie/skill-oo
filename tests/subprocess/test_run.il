@@ -119,6 +119,8 @@ let((res)
     _Assert(cadr(res) == "it's" "an embedded single quote survives quoting")
     res = ycSubProcess::RunWithRead("printf" "[%s]" "")
     _Assert(cadr(res) == "[]" "an empty argument is kept")
+    res = ycSubProcess::RunWithRead("printf" "%s" "tick=`echo no`")
+    _Assert(cadr(res) == "tick=`echo no`" "backticks in an argument stay literal")
 )
 
 let((res)

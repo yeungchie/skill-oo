@@ -440,7 +440,7 @@ aj->start()
 => ycSubProcess::AsyncJob
 ```
 
-运行任务，启动进程；已启动时抛出类型化的 `ycException` 错误。命令串中的 `"`、`\`、`$` 会先补一层转义再交给进程接口，接口剥离后 shell 仍收到原文（引号与变量展开语义不变）。
+运行任务，启动进程；已启动时抛出类型化的 `ycException` 错误。命令串中的 `"`、`\`、`$` 与反引号会先补一层转义再交给进程接口，接口剥离后 shell 仍收到原文（引号与变量展开语义不变）。
 
 ```lisp
 aj = ycSubProcess::CreateJob("cat")
