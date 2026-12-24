@@ -2,3 +2,8 @@
 tmp/
 __pycache__/
 .ruff_cache/
+.venv/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
