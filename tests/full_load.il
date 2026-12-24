@@ -3,7 +3,8 @@
 ; Language : Cadence Skill
 ;--------------------------
 ; 通过公开入口 skill-oo/load.il 一次加载全部模块，检查命名空间、
-; 代表函数与错误类均可用；模块间若有符号冲突，加载阶段即报错。
+; 代表函数与错误类均可用；模块间若有符号冲突，加载阶段即报错；
+; 同时验证重复加载会跳过重载。
 
 let((res path dir l_bad)
     res = errset(get_filename(piport) nil)
@@ -18,6 +19,17 @@ let((res path dir l_bad)
     )
     dir = simplifyFilename(pcreReplace(pcreCompile("(?<=/)[^/]+/*$") path "" 0) t)
     load(strcat(dir "../load.il"))
+
+    unless(boundp('_ycSkillOOLoaded)
+        error("full load: load marker is not set")
+    )
+    let((cache)
+        cache = evalstring("ycPathLib::_PathCache")
+        load(strcat(dir "../load.il"))
+        unless(eq(cache evalstring("ycPathLib::_PathCache"))
+            error("full load: repeated load reloaded modules")
+        )
+    )
 
     foreach(ns list(
             "ycNamespace"

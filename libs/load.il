@@ -48,4 +48,7 @@ let((dir pkgs)
     )
 )
 
+; Mark the full load complete so the public entry can skip repeated loads.
+_ycSkillOOLoaded = t
+
 ; END
