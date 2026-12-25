@@ -49,7 +49,7 @@ log 套件首次加载时会先在未加载 `ycDateTime` 的会话里跑一次�
 
 subprocess 套件同理：首次加载时先在未加载 `ycQueue` / `ycString` 的会话里跑隔离检查（`tests/subprocess/isolated.il`、`tests/subprocess/isolated_string.il`），成功输出 `YC SUBPROCESS ISOLATED PASSED` 与 `YC SUBPROCESS STRING ISOLATED PASSED`；对应依赖已加载时该检查跳过。
 
-> 修改某个 `libs/<模块>/src/` 后必须**重启 CIW** 再跑对应 `load.il`：同一会话内已加载过对应库时，`load.il` 会打印提示并复用内存中的旧代码，改动静默无效。
+> 修改某个 `src/skill_oo/libs/<模块>/src/` 后必须**重启 CIW** 再跑对应 `load.il`：同一会话内已加载过对应库时，`load.il` 会打印提示并复用内存中的旧代码，改动静默无效。
 
 pathlib、io、regex、log 与 sqlite 套件会在 cwd 下创建并清理各自的临时夹具；subprocess 套件直接运行短命令，codec、utf8、string、units、radix、textwrap、tabulate、datetime、lang、exception、namespace、queue 与 collection 套件仅做内存运算，均无夹具。
 

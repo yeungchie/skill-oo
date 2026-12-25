@@ -19,17 +19,17 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     if(findNamespace("ycIni") == nil || findSymbol("Decode" ?namespace "ycIni") == nil || !fboundp(findSymbol("Decode" ?namespace "ycIni"))
-        ; libs/codec/load.il relies on ycPathLib; when ycPathLib is absent,
-        ; enter through libs/load.il so the bootstrap order is respected.
+        ; src/skill_oo/libs/codec/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; enter through src/skill_oo/libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")
                 findSymbol("Path" ?namespace "ycPathLib")
                 fboundp(findSymbol("Path" ?namespace "ycPathLib"))
             )
-            loadi(simplifyFilename(strcat(dir "../../../libs/codec/load.il") t))
-            loadi(simplifyFilename(strcat(dir "../../../libs/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../../src/skill_oo/libs/codec/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../../src/skill_oo/libs/load.il") t))
         )
-        printf("ycIni: re-running tests with previously loaded code; restart CIW if you edited libs/codec/ini/src/\n")
+        printf("ycIni: re-running tests with previously loaded code; restart CIW if you edited src/skill_oo/libs/codec/ini/src/\n")
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

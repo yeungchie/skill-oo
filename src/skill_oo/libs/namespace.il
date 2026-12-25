@@ -1,13 +1,13 @@
 ;--------------------------
-; Program  : skill-oo(libs/namespace.il)
+; Program  : skill-oo(src/skill_oo/libs/namespace.il)
 ; Language : Cadence Skill
 ;--------------------------
 
 ; Known namespaces accepted by ycNamespace:::Require. This is a plain name
-; list: loading order and file lists stay in libs/load.il and each package
+; list: loading order and file lists stay in src/skill_oo/libs/load.il and each package
 ; load.il; shells created by Require hold no code - they only make
 ; cross-library references (ycOther:::name) readable before that library is
-; loaded. Keep this list in sync with the packages under libs/.
+; loaded. Keep this list in sync with the packages under src/skill_oo/libs/.
 
 unless(findNamespace("ycNamespace")
     makeNamespace("ycNamespace")

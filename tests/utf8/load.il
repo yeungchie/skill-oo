@@ -23,17 +23,17 @@ let((res path dir)
             findSymbol("Decode" ?namespace "ycUtf8")
             fboundp(findSymbol("Decode" ?namespace "ycUtf8"))
         )
-        ; libs/utf8/load.il relies on ycPathLib; when ycPathLib is absent,
-        ; enter through libs/load.il so the bootstrap order is respected.
+        ; src/skill_oo/libs/utf8/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; enter through src/skill_oo/libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")
                 findSymbol("Path" ?namespace "ycPathLib")
                 fboundp(findSymbol("Path" ?namespace "ycPathLib"))
             )
-            loadi(simplifyFilename(strcat(dir "../../libs/utf8/load.il") t))
-            loadi(simplifyFilename(strcat(dir "../../libs/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/utf8/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/load.il") t))
         )
-        printf("ycUtf8: re-running tests with previously loaded code; restart CIW if you edited libs/utf8/src/\n")
+        printf("ycUtf8: re-running tests with previously loaded code; restart CIW if you edited src/skill_oo/libs/utf8/src/\n")
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

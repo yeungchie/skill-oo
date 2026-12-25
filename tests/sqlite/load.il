@@ -19,7 +19,7 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     unless(findNamespace("ycSQLite")
-        loadi(strcat(dir "../../libs/load.il"))
+        loadi(strcat(dir "../../src/skill_oo/libs/load.il"))
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

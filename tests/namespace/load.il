@@ -19,7 +19,7 @@ let((res path dir)
         dir = strcat(dir "/")
     )
     unless(findNamespace("ycNamespace")
-        loadi(strcat(dir "../../libs/namespace.il"))
+        loadi(strcat(dir "../../src/skill_oo/libs/namespace.il"))
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

@@ -3,7 +3,7 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-; libs/load.il bootstraps ycPathLib before this file runs, so the loader
+; src/skill_oo/libs/load.il bootstraps ycPathLib before this file runs, so the loader
 ; only needs CurrentFile() and Path::load. core carries the shared sentinels
 ; and must be loaded before any format.
 let((dir)

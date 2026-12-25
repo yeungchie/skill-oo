@@ -3,7 +3,7 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-; libs/load.il bootstraps ycPathLib before this file runs; this loader only
+; src/skill_oo/libs/load.il bootstraps ycPathLib before this file runs; this loader only
 ; needs CurrentFile() and Path::load. The two forms stay separate: the reader
 ; resolves 'ycCodec:::Type when reading the second form, which must happen
 ; after ns.il has created the namespace.

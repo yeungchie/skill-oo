@@ -25,7 +25,7 @@ let((res path dir)
 )
 
 unless(findNamespace("ycSQLite")
-    loadi(simplifyFilename(strcat(_TutorialDir "../../../libs/load.il")))
+    loadi(simplifyFilename(strcat(_TutorialDir "../../../src/skill_oo/libs/load.il")))
 )
 
 procedure(_TutorialSql(t_name "t")  ; -> str

@@ -3,7 +3,7 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-; libs/load.il bootstraps ycPathLib before this file runs; the loader only
+; src/skill_oo/libs/load.il bootstraps ycPathLib before this file runs; the loader only
 ; needs CurrentFile() and Path::load to reach every source below.
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()

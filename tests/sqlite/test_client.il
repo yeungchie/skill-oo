@@ -1,7 +1,7 @@
 let((tmp wrapper envPath db info bad parse)
     tmp = "ycSQLiteTmpTest"
     system(strcat("rm -rf " tmp " && mkdir -p " tmp))
-    wrapper = strcat(_TestDir "../../libs/sqlite/src/sqlite3.sh")
+    wrapper = strcat(_TestDir "../../src/skill_oo/libs/sqlite/src/sqlite3.sh")
     envPath = strcat(tmp "/sqlite3-env")
     system(lsprintf("cp %s %s && chmod +x %s" wrapper envPath envPath))
 

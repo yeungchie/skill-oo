@@ -1,5 +1,5 @@
 let((db wrapper c r row alist seq blob emptyResult count)
-    wrapper = strcat(_TestDir "../../libs/sqlite/src/sqlite3.sh")
+    wrapper = strcat(_TestDir "../../src/skill_oo/libs/sqlite/src/sqlite3.sh")
 
     c = ycSQLite::Client(?timeout 3)
     _Assert(c->timeout() == 3

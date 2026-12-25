@@ -22,7 +22,3 @@ path = "src/skill_oo/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/skill_oo"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"load.il" = "skill_oo/load.il"
-"libs" = "skill_oo/libs"

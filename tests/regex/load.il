@@ -23,17 +23,17 @@ let((res path dir)
             findSymbol("Compile" ?namespace "ycRegEx")
             fboundp(findSymbol("Compile" ?namespace "ycRegEx"))
         )
-        ; libs/regex/load.il relies on ycPathLib; when ycPathLib is absent,
-        ; enter through libs/load.il so the bootstrap order is respected.
+        ; src/skill_oo/libs/regex/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; enter through src/skill_oo/libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")
                 findSymbol("Path" ?namespace "ycPathLib")
                 fboundp(findSymbol("Path" ?namespace "ycPathLib"))
             )
-            loadi(simplifyFilename(strcat(dir "../../libs/regex/load.il") t))
-            loadi(simplifyFilename(strcat(dir "../../libs/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/regex/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/load.il") t))
         )
-        printf("ycRegEx: re-running tests with previously loaded code; restart CIW if you edited libs/regex/src/\n")
+        printf("ycRegEx: re-running tests with previously loaded code; restart CIW if you edited src/skill_oo/libs/regex/src/\n")
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

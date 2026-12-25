@@ -23,17 +23,17 @@ let((res path dir)
             findSymbol("Current" ?namespace "ycDateTime")
             fboundp(findSymbol("Current" ?namespace "ycDateTime"))
         )
-        ; libs/datetime/load.il relies on ycPathLib; when ycPathLib is absent,
-        ; enter through libs/load.il so the bootstrap order is respected.
+        ; src/skill_oo/libs/datetime/load.il relies on ycPathLib; when ycPathLib is absent,
+        ; enter through src/skill_oo/libs/load.il so the bootstrap order is respected.
         if(and(
                 findNamespace("ycPathLib")
                 findSymbol("Path" ?namespace "ycPathLib")
                 fboundp(findSymbol("Path" ?namespace "ycPathLib"))
             )
-            loadi(simplifyFilename(strcat(dir "../../libs/datetime/load.il") t))
-            loadi(simplifyFilename(strcat(dir "../../libs/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/datetime/load.il") t))
+            loadi(simplifyFilename(strcat(dir "../../src/skill_oo/libs/load.il") t))
         )
-        printf("ycDateTime: re-running tests with previously loaded code; restart CIW if you edited libs/datetime/src/\n")
+        printf("ycDateTime: re-running tests with previously loaded code; restart CIW if you edited src/skill_oo/libs/datetime/src/\n")
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

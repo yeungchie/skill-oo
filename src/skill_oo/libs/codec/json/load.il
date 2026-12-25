@@ -3,9 +3,9 @@
 ; Language : Cadence Skill
 ;--------------------------
 
-; Internal loader: load via libs/codec/load.il or libs/load.il so ycCodec core is present.
+; Internal loader: load via src/skill_oo/libs/codec/load.il or src/skill_oo/libs/load.il so ycCodec core is present.
 
-; The codec umbrella (or libs/load.il) bootstraps ycPathLib first; this
+; The codec umbrella (or src/skill_oo/libs/load.il) bootstraps ycPathLib first; this
 ; loader only needs CurrentFile() and Path::load to reach every source below.
 let((dir)
     dir = ycPathLib::CurrentFile()->parent()

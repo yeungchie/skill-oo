@@ -1,5 +1,5 @@
 ;--------------------------
-; Program  : skill-oo(libs/load.il)
+; Program  : skill-oo(src/skill_oo/libs/load.il)
 ; Language : Cadence Skill
 ;--------------------------
 
