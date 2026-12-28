@@ -9,8 +9,8 @@ let((f f2)
     _Assert(f->str() == "(1 2 3)"  "formatter: original unchanged")
 )
 _Assert(
-    ycPretty::Formatter(list(1 2 3))->width(5)->indent("\t")->str()
-        == "(\n\t1\n\t2\n\t3\n)"
+    ycPretty::Formatter(list(1 2 3))->width(5)->indent(4)->str()
+        == "(\n    1\n    2\n    3\n)"
     "formatter: width and indent chain"
 )
 _Assert(
@@ -59,8 +59,8 @@ _AssertErrorMsg(
     "formatter: bad maxDepth"
 )
 _AssertErrorMsg(
-    lambda(() ycPretty::Formatter(1 ?indent 5))
-    "argument for keyword ?indent should be a string"
+    lambda(() ycPretty::Formatter(1 ?indent "  "))
+    "argument for keyword ?indent should be an integer"
     "formatter: bad indent type"
 )
 let((f)
@@ -71,9 +71,9 @@ let((f)
         "formatter: width setter range"
     )
     _AssertErrorMsg(
-        lambda(() f->indent(strcat("a" intToChar(10) "b")))
-        "ycPretty::Formatter->indent: ?indent must be a single-line string"
-        "formatter: indent setter newline"
+        lambda(() f->indent(0))
+        "ycPretty::Formatter->indent: ?indent must be a positive integer"
+        "formatter: indent setter range"
     )
     _AssertErrorMsg(
         lambda(() f->placeholder(""))
@@ -101,8 +101,8 @@ let((f)
         "formatter: maxLength setter range"
     )
     _AssertErrorClass(
-        lambda(() f->indent(5))
-        'ycException::ArgumentError
+        lambda(() f->indent("  "))
+        'ycException::RangeError
         "formatter: indent setter type"
     )
     _AssertErrorClass(

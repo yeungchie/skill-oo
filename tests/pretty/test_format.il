@@ -208,9 +208,9 @@ _AssertErrorMsg(
     "format: float maxDepth type"
 )
 _AssertErrorMsg(
-    lambda(() ycPretty::Format(1 ?indent 5))
-    "argument for keyword ?indent should be a string"
-    "format: non-string indent"
+    lambda(() ycPretty::Format(1 ?indent "  "))
+    "argument for keyword ?indent should be an integer"
+    "format: non-integer indent"
 )
 _AssertErrorMsg(
     lambda(() ycPretty::Format(1 ?placeholder 5))
@@ -218,9 +218,9 @@ _AssertErrorMsg(
     "format: non-string placeholder"
 )
 _AssertErrorMsg(
-    lambda(() ycPretty::Format(1 ?indent strcat("a" intToChar(10) "b")))
-    "ycPretty::Format: ?indent must be a single-line string"
-    "format: multiline indent"
+    lambda(() ycPretty::Format(1 ?indent 0))
+    "ycPretty::Format: ?indent must be a positive integer"
+    "format: zero indent"
 )
 _AssertErrorMsg(
     lambda(() ycPretty::Format(1 ?placeholder ""))

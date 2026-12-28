@@ -33,7 +33,7 @@ defclass(_FormatterData () (
     )
     _indent(
         \@initarg _indent
-        \@initform "  "
+        \@initform 2
     )
     _placeholder(
         \@initarg _placeholder
@@ -76,7 +76,7 @@ defmethod(printself (self(Formatter))  ; -> str
 
 ; ---------- 构造 ----------
 
-procedure(_MkFormatter(g_value n_maxDepth n_maxItems n_maxString n_maxLength g_width t_indent t_placeholder "gxxxxgtt")  ; -> Formatter
+procedure(_MkFormatter(g_value n_maxDepth n_maxItems n_maxString n_maxLength g_width n_indent t_placeholder "gxxxxgxt")  ; -> Formatter
     ; 用已校验的选项构造 Formatter 实例（内部实现）。
     ;
     ; **参数**
@@ -86,7 +86,7 @@ procedure(_MkFormatter(g_value n_maxDepth n_maxItems n_maxString n_maxLength g_w
     ;   n_maxString  (int)     - 字符串最多保留码点数
     ;   n_maxLength  (int)     - 总文本最多码点数
     ;   g_width      (int|nil) - 行宽
-    ;   t_indent     (str)     - 每层缩进单位
+    ;   n_indent     (int)     - 每层缩进空格数
     ;   t_placeholder (str)    - 截断占位符
     ;
     ; **返回**
@@ -98,11 +98,11 @@ procedure(_MkFormatter(g_value n_maxDepth n_maxItems n_maxString n_maxLength g_w
         ?_maxString n_maxString
         ?_maxLength n_maxLength
         ?_width g_width
-        ?_indent t_indent
+        ?_indent n_indent
         ?_placeholder t_placeholder))
 )
 
-procedure(Formatter(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent "  ") (placeholder "...") "gxxxxgtt")  ; -> Formatter
+procedure(Formatter(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent 2) (placeholder "...") "gxxxxgxt")  ; -> Formatter
     ; 构造持有值与布局选项的格式化器。
     ;
     ; **参数**
@@ -112,7 +112,7 @@ procedure(Formatter(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (ma
     ;   ?maxString   (int)     - 字符串最多保留码点数；默认 160
     ;   ?maxLength   (int)     - 总文本最多码点数；默认 4096
     ;   ?width       (int|nil) - 行宽；nil 不换行（默认）
-    ;   ?indent      (str)     - 每层缩进单位；默认 "  "
+    ;   ?indent      (int)     - 每层缩进空格数；默认 2
     ;   ?placeholder (str)     - 截断占位符；默认 "..."
     ;
     ; **返回**
@@ -151,14 +151,14 @@ procedure(_InstallFormatter(self "g")  ; -> t
         )
 
         self->indent = lambda((g_indent "g")  ; -> Formatter
-            ; 设置每层缩进单位并返回新 Formatter；原对象不变。
+            ; 设置每层缩进空格数并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   g_indent  (str) - 每层缩进单位
+            ;   g_indent  (int) - 每层缩进空格数
             ;
             ; **返回**
-            ;   (Formatter) - 新实例；非法值抛出 ArgumentError
-            _CheckText("ycPretty::Formatter->indent" "indent" g_indent nil)
+            ;   (Formatter) - 新实例；非法值抛出 RangeError
+            _CheckPositive("ycPretty::Formatter->indent" "indent" g_indent)
             _MkFormatter(
                 g_data->_value
                 g_data->_maxDepth g_data->_maxItems g_data->_maxString g_data->_maxLength

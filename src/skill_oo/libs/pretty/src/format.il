@@ -85,7 +85,7 @@ procedure(_CheckText(t_ctx t_name g_value g_nonEmpty "ttgg")  ; -> nil
     nil
 )
 
-procedure(_CheckOptions(t_ctx n_maxDepth n_maxItems n_maxString n_maxLength g_width t_indent t_placeholder "txxxxgtt")  ; -> nil
+procedure(_CheckOptions(t_ctx n_maxDepth n_maxItems n_maxString n_maxLength g_width n_indent t_placeholder "txxxxgxt")  ; -> nil
     ; 统一校验 Format / Print / Formatter 的布局选项。
     ;
     ; **参数**
@@ -95,7 +95,7 @@ procedure(_CheckOptions(t_ctx n_maxDepth n_maxItems n_maxString n_maxLength g_wi
     ;   n_maxString  (int)     - 字符串最多保留码点数
     ;   n_maxLength  (int)     - 总文本最多码点数
     ;   g_width      (int|nil) - 行宽
-    ;   t_indent     (str)     - 每层缩进单位
+    ;   n_indent     (int)     - 每层缩进空格数
     ;   t_placeholder (str)    - 截断占位符
     ;
     ; **返回**
@@ -105,7 +105,7 @@ procedure(_CheckOptions(t_ctx n_maxDepth n_maxItems n_maxString n_maxLength g_wi
     _CheckPositive(t_ctx "maxString" n_maxString)
     _CheckPositive(t_ctx "maxLength" n_maxLength)
     _CheckWidth(t_ctx g_width)
-    _CheckText(t_ctx "indent" t_indent nil)
+    _CheckPositive(t_ctx "indent" n_indent)
     _CheckText(t_ctx "placeholder" t_placeholder t)
     nil
 )
@@ -1053,7 +1053,7 @@ procedure(_WritePort(t_text g_port t_ctx "tgt")  ; -> t
 
 ; ---------- 公开入口 ----------
 
-procedure(Format(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent "  ") (placeholder "...") "gxxxxgtt")  ; -> str
+procedure(Format(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent 2) (placeholder "...") "gxxxxgxt")  ; -> str
     ; 将任意 SKILL 值格式化为可读文本。
     ;
     ; **参数**
@@ -1063,19 +1063,23 @@ procedure(Format(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLe
     ;   ?maxString   (int)     - 字符串最多保留码点数；默认 160
     ;   ?maxLength   (int)     - 总文本最多码点数；默认 4096
     ;   ?width       (int|nil) - 行宽；nil 不换行（默认）
-    ;   ?indent      (str)     - 每层缩进单位；默认 "  "
+    ;   ?indent      (int)     - 每层缩进空格数；默认 2
     ;   ?placeholder (str)     - 截断占位符；默认 "..."
     ;
     ; **返回**
     ;   (str) - 格式化文本；选项非法时抛出 ArgumentError 或 RangeError
     _CheckOptions("ycPretty::Format" maxDepth maxItems maxString maxLength width indent placeholder)
-    let((n_limit l_res)
+    let((n_limit l_res t_indent p)
         n_limit = maxLength + 1
         unless(n_limit > 0
             n_limit = maxLength
         )
+        for(i 1 min(indent n_limit)
+            p = tconc(p " ")
+        )
+        t_indent = buildString(car(p) "")
         l_res = _Render(
-            g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit nil
+            g_value maxDepth maxItems maxString placeholder width t_indent "" 0 n_limit nil
         )
         _CapLength(
             car(l_res)
@@ -1085,7 +1089,7 @@ procedure(Format(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLe
     )
 )
 
-procedure(Print(g_value \@key (port nil) (newline nil) (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent "  ") (placeholder "...") "gggxxxxgtt")  ; -> t
+procedure(Print(g_value \@key (port nil) (newline nil) (maxDepth 6) (maxItems 32) (maxString 160) (maxLength 4096) (width nil) (indent 2) (placeholder "...") "gggxxxxgxt")  ; -> t
     ; 将任意 SKILL 值格式化并写到端口。
     ;
     ; **参数**
@@ -1097,19 +1101,23 @@ procedure(Print(g_value \@key (port nil) (newline nil) (maxDepth 6) (maxItems 32
     ;   ?maxString   (int)     - 字符串最多保留码点数；默认 160
     ;   ?maxLength   (int)     - 总文本最多码点数；默认 4096
     ;   ?width       (int|nil) - 行宽；nil 不换行（默认）
-    ;   ?indent      (str)     - 每层缩进单位；默认 "  "
+    ;   ?indent      (int)     - 每层缩进空格数；默认 2
     ;   ?placeholder (str)     - 截断占位符；默认 "..."
     ;
     ; **返回**
     ;   (t) - 写入成功；选项或端口非法、写入失败时抛出 ycException
-    let((t_text n_limit l_res)
+    let((t_text n_limit l_res t_indent p)
         _CheckOptions("ycPretty::Print" maxDepth maxItems maxString maxLength width indent placeholder)
         n_limit = maxLength + 1
         unless(n_limit > 0
             n_limit = maxLength
         )
+        for(i 1 min(indent n_limit)
+            p = tconc(p " ")
+        )
+        t_indent = buildString(car(p) "")
         l_res = _Render(
-            g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit nil
+            g_value maxDepth maxItems maxString placeholder width t_indent "" 0 n_limit nil
         )
         t_text = _CapLength(
             car(l_res)

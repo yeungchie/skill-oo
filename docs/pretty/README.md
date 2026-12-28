@@ -12,7 +12,7 @@ Cadence SKILL++ 的可读文本格式化库：把 SKILL 值输出为有界、可
 + 字符串使用引号与转义；选项可限制深度、容器项数、字符串码点数、总文本码点数。
 + 循环引用按对象身份提前结束：祖先容器再次出现或 list 的 `cdr` 链成环时输出占位符，同一容器作为兄弟复用仍正常展开。
 + `?maxLength` 同时作为展开与布局预算：达到上限后停止展开和宽度判断，自引用或高分支结构不会为被截断部分继续遍历。
-+ `?width` 指定行宽时按显示列宽换行，`?indent` 指定每层缩进单位。
++ `?width` 指定行宽时按显示列宽换行，`?indent` 指定每层缩进的空格数。
 + 记法约定：例程注释中 `; =>` 标记返回值；错误例写 `; *Error*` 标记错误消息。
 
 ## 快速上手
@@ -59,7 +59,7 @@ ycPretty::Format(
     [ ?maxString n_maxString ]
     [ ?maxLength n_maxLength ]
     [ ?width n_width ]
-    [ ?indent t_indent ]
+    [ ?indent n_indent ]
     [ ?placeholder t_placeholder ]
 )
 => str
@@ -67,7 +67,7 @@ ycPretty::Format(
 
 **描述**
 
-把任意 SKILL 值格式化为可读文本。非容器标量使用 `%A`；list 与 table 由本库递归生成字面量形式，字符串按 UTF-8 码点截断，超出预算的部分以占位符标记。`?width` 为 `nil` 时始终单行；指定宽度后按显示列宽决定容器是否换行，每层缩进追加一个 `?indent`，结束分隔符对齐当前层缩进。`?maxLength` 同时约束展开与宽度判断；被截断的结果按预算内可见前缀布局。递归受 `?maxDepth` 限制；table 条目按自身遍历顺序输出，`?maxItems` 截断遵循同一顺序。循环引用按对象身份检测：祖先容器再次出现或 list 的 `cdr` 链成环时立即以占位符结束该分支，同一容器作为兄弟复用仍完整展开。数值越界或文本取值非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`，实参类型不符由参数检查拒绝。
+把任意 SKILL 值格式化为可读文本。非容器标量使用 `%A`；list 与 table 由本库递归生成字面量形式，字符串按 UTF-8 码点截断，超出预算的部分以占位符标记。`?width` 为 `nil` 时始终单行；指定宽度后按显示列宽决定容器是否换行，每层缩进追加 `?indent` 个空格，结束分隔符对齐当前层缩进。`?maxLength` 同时约束展开与宽度判断；被截断的结果按预算内可见前缀布局。递归受 `?maxDepth` 限制；table 条目按自身遍历顺序输出，`?maxItems` 截断遵循同一顺序。循环引用按对象身份检测：祖先容器再次出现或 list 的 `cdr` 链成环时立即以占位符结束该分支，同一容器作为兄弟复用仍完整展开。数值越界或文本取值非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`，实参类型不符由参数检查拒绝。
 
 **参数**
 
@@ -79,7 +79,7 @@ ycPretty::Format(
 | ?maxString n_maxString | int | `160` | 字符串最多保留的码点数；正整数 |
 | ?maxLength n_maxLength | int | `4096` | 返回文本最多码点数（占位符计入上限）；正整数 |
 | ?width n_width | int / nil | `nil` | 行宽；`nil` 不换行，正整数按显示列宽换行 |
-| ?indent t_indent | str | `"  "` | 每层缩进单位；不得包含换行 |
+| ?indent n_indent | int | `2` | 每层缩进空格数；正整数 |
 | ?placeholder t_placeholder | str | `"..."` | 截断占位符；非空且不得包含换行 |
 
 **返回值**
@@ -128,7 +128,7 @@ ycPretty::Print(
     [ ?maxString n_maxString ]
     [ ?maxLength n_maxLength ]
     [ ?width n_width ]
-    [ ?indent t_indent ]
+    [ ?indent n_indent ]
     [ ?placeholder t_placeholder ]
 )
 => t
@@ -150,7 +150,7 @@ ycPretty::Print(
 | ?maxString n_maxString | int | `160` | 同 `Format` |
 | ?maxLength n_maxLength | int | `4096` | 同 `Format` |
 | ?width n_width | int / nil | `nil` | 同 `Format` |
-| ?indent t_indent | str | `"  "` | 同 `Format` |
+| ?indent n_indent | int | `2` | 同 `Format` |
 | ?placeholder t_placeholder | str | `"..."` | 同 `Format` |
 
 **返回值**
@@ -187,7 +187,7 @@ ycPretty::Formatter(
     [ ?maxString n_maxString ]
     [ ?maxLength n_maxLength ]
     [ ?width n_width ]
-    [ ?indent t_indent ]
+    [ ?indent n_indent ]
     [ ?placeholder t_placeholder ]
 )
 => ycPretty::Formatter
@@ -207,7 +207,7 @@ ycPretty::Formatter(
 | ?maxString n_maxString | int | `160` | 字符串最多保留码点数 |
 | ?maxLength n_maxLength | int | `4096` | 返回文本最多码点数 |
 | ?width n_width | int / nil | `nil` | 行宽 |
-| ?indent t_indent | str | `"  "` | 每层缩进单位 |
+| ?indent n_indent | int | `2` | 每层缩进空格数 |
 | ?placeholder t_placeholder | str | `"..."` | 截断占位符 |
 
 **返回值**
@@ -231,7 +231,7 @@ f->str()
 ; => 格式化展示（实际返回为字符串）：
 ;    (1 2 3)
 
-f->width(5)->indent("  ")->str()
+f->width(5)->indent(2)->str()
 ; => 格式化展示（实际返回为字符串）：
 ;    (
 ;      1
@@ -350,19 +350,19 @@ ycPretty::Formatter(list(1 2))->width(5)->width(nil)->str()
 ##### indent <sub>`method`</sub>
 
 ```text
-f->indent(t_indent)
+f->indent(n_indent)
 => ycPretty::Formatter
 ```
 
 **描述**
 
-设置每层缩进单位并返回新的 `Formatter`；不得包含换行，非法值抛出 `ycException::ArgumentError`。
+设置每层缩进空格数并返回新的 `Formatter`；非法值抛出 `ycException::RangeError`。
 
 **参数**
 
 | 名称 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| t_indent | str |  | 每层缩进单位 |
+| n_indent | int |  | 每层缩进空格数（正整数） |
 
 **返回值**
 
@@ -371,7 +371,7 @@ f->indent(t_indent)
 **例程**
 
 ```lisp
-ycPretty::Formatter(list(1 2))->width(4)->indent("    ")->str()
+ycPretty::Formatter(list(1 2))->width(4)->indent(4)->str()
 ; => 格式化展示（实际返回为字符串）：
 ;    (
 ;        1
@@ -623,7 +623,7 @@ listTbl = makeTable("demoList" nil)
 listTbl['a] = list(1 2)
 ycPretty::Format(listTbl ?width 8)
 
-ycPretty::Format(list(1 2) ?width 4 ?indent "    ")
+ycPretty::Format(list(1 2) ?width 4 ?indent 4)
 ```
 
 依次输出的格式化文本：

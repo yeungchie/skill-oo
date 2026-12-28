@@ -10,7 +10,7 @@ _Assert(
     "width: list breaks"
 )
 _Assert(
-    ycPretty::Format(list(1 2) ?width 4 ?indent "\t") == "(\n\t1\n\t2\n)"
+    ycPretty::Format(list(1 2) ?width 4 ?indent 4) == "(\n    1\n    2\n)"
     "width: custom indent"
 )
 _Assert(

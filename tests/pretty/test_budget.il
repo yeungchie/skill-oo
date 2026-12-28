@@ -209,18 +209,12 @@ let((l_a l_b l_self m_a m_b out l_perf)
     )
 )
 
-let((t_ind out l_perf n_i)
-    t_ind = " "
-    n_i = 0
-    while(n_i < 20
-        t_ind = strcat(t_ind t_ind)
-        n_i++
-    )
+let((out l_perf)
     l_perf = measureTime(
         out = ycPretty::Format(list(1 2 3)
             ?maxLength 64
             ?width 1
-            ?indent t_ind)
+            ?indent 2147483647)
     )
     _Assert(
         ycUtf8::CharCount(out ?strict nil) == 64 && caddr(l_perf) < 0.2
