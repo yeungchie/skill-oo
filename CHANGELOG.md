@@ -1,0 +1,16 @@
+# 更新日志
+
+本文件记录 skill-oo 的版本变更。版本号遵循语义化版本，Python 包版本由
+`src/skill_oo/__init__.py` 的 `__version__` 提供。
+
+## 0.2.0 - 2026-12-28
+
+### 新增
+
+- 新增 `ycPretty` 模块：`Format`、`Print` 与不可变链式 `Formatter`，支持 list/table 字面量、映射形式、预算截断与 `?width`/`?indent` 多行布局。
+
+## 0.1.0 - 2026-12-25
+
+### 新增
+
+- 首次发布 skill-oo：模块化 SKILL++ 工具库与 Python 包入口。

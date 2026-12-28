@@ -16,6 +16,7 @@
 + [ycUtf8](utf8/README.md) —— UTF-8 编解码、码点操作与显示宽度。
 + [ycString](string/README.md) —— 字符串操作、链式调整、转义与标识符转换。
 + [ycTextwrap](textwrap/README.md) —— 定宽折行、缩进与截断。
++ [ycPretty](pretty/README.md) —— SKILL 值的可读格式化：字面量列表、映射 table 与多行缩进文本。
 
 ### 编解码
 

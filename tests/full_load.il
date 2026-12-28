@@ -52,6 +52,7 @@ let((res path dir l_bad)
             "ycGeom"
             "ycTextwrap"
             "ycTabulate"
+            "ycPretty"
             "ycDateTime"
             "ycLog"
             "ycQueue"
@@ -79,6 +80,7 @@ let((res path dir l_bad)
             list("ycGeom" "Point")
             list("ycTextwrap" "Wrap")
             list("ycTabulate" "Render")
+            list("ycPretty" "Format")
             list("ycDateTime" "Parse")
             list("ycLog" "Logger")
             list("ycQueue" "FIFO")

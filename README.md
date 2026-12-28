@@ -37,6 +37,10 @@ python -m skill_oo >> ~/.cdsinit
 
 模块与教程目录见 [docs/README.md](https://github.com/yeungchie/skill-oo/blob/main/docs/README.md)。
 
+## 更新记录
+
+见 [CHANGELOG.md](CHANGELOG.md)。
+
 ## License
 
 Copyright (c) 2026 YEUNGCHIE

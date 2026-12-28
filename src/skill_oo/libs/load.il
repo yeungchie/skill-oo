@@ -38,6 +38,7 @@ let((dir pkgs)
         "geom"
         "textwrap"
         "tabulate"
+        "pretty"
         "datetime"
         "log"
         "queue"

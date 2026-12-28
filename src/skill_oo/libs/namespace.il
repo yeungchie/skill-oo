@@ -46,6 +46,7 @@ _ValidNames = list(
     "ycGeom"
     "ycTextwrap"
     "ycTabulate"
+    "ycPretty"
     "ycDateTime"
     "ycLog"
     "ycQueue"
