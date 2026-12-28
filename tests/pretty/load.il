@@ -41,19 +41,20 @@ let((res path dir)
         )
         loadi(strcat(dir "../../src/skill_oo/libs/utf8/load.il"))
     )
-    unless(and(
-            findNamespace("ycIO")
-            findSymbol("Open" ?namespace "ycIO")
-            fboundp(findSymbol("Open" ?namespace "ycIO"))
-        )
-        loadi(strcat(dir "../../src/skill_oo/libs/io/load.il"))
-    )
+    ; 先加载 ycPretty，再加载可选的 ycIO，回归验证 ycIO 缺席时的独立加载。
     unless(and(
             findNamespace("ycPretty")
             findSymbol("Format" ?namespace "ycPretty")
             fboundp(findSymbol("Format" ?namespace "ycPretty"))
         )
         loadi(strcat(dir "../../src/skill_oo/libs/pretty/load.il"))
+    )
+    unless(and(
+            findNamespace("ycIO")
+            findSymbol("Open" ?namespace "ycIO")
+            fboundp(findSymbol("Open" ?namespace "ycIO"))
+        )
+        loadi(strcat(dir "../../src/skill_oo/libs/io/load.il"))
     )
     _TestDir = dir
     unless(fboundp('_TestRun)

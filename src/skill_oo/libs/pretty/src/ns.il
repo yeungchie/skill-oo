@@ -12,10 +12,12 @@ addToNamespace("ycPretty"
         _CheckText  ; proc
         _CheckOptions  ; proc
         _DisplayWidth  ; proc
+        _MeasureText  ; proc
         _FormatScalar  ; proc
         _FlatList  ; proc
         _FlatTable  ; proc
         _Flat  ; proc
+        _FlatMeasure  ; proc
         _RenderList  ; proc
         _RenderTable  ; proc
         _Render  ; proc

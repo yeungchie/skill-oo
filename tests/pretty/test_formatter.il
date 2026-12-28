@@ -47,6 +47,7 @@ let((f)
     f = ycPretty::Formatter(list(1 2))
     _Assert(
         index(printself(f) "ycPretty::Formatter") != nil
+            && index(printself(f) "placeholder=\"...\"") != nil
         "formatter: printself"
     )
 )
@@ -98,6 +99,26 @@ let((f)
         lambda(() f->maxLength(0))
         'ycException::RangeError
         "formatter: maxLength setter range"
+    )
+    _AssertErrorClass(
+        lambda(() f->indent(5))
+        'ycException::ArgumentError
+        "formatter: indent setter type"
+    )
+    _AssertErrorClass(
+        lambda(() f->maxDepth(1.5))
+        'ycException::RangeError
+        "formatter: maxDepth setter type"
+    )
+    _AssertErrorMsg(
+        lambda(() f->maxDepth(1.5))
+        "ycPretty::Formatter->maxDepth: ?maxDepth must be a non-negative integer"
+        "formatter: maxDepth setter type context"
+    )
+    _AssertErrorMsg(
+        lambda(() f->print(?port 123))
+        "ycPretty::Formatter->print: ?port must be an output port"
+        "formatter: print port context"
     )
 )
 

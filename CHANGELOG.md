@@ -7,7 +7,7 @@
 
 ### 新增
 
-- 新增 `ycPretty` 模块：`Format`、`Print` 与不可变链式 `Formatter`，支持 list/table 字面量、映射形式、预算截断与 `?width`/`?indent` 多行布局。
+- 新增 `ycPretty` 模块：`Format`、`Print` 与不可变链式 `Formatter`，支持 list/table 字面量、映射形式、预算截断与 `?width`/`?indent` 多行布局；`?maxLength` 同时作为展开与布局预算，自引用或高分支结构达到上限后提前停止展开与宽度判定。
 
 ## 0.1.0 - 2026-12-25
 

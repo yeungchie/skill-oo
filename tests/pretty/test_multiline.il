@@ -26,6 +26,13 @@ _Assert(
     ycPretty::Format(list(1 2) ?width 4 ?placeholder "~") == "(\n  1\n  2\n)"
     "width: placeholder not used for line breaks"
 )
+let((tbl)
+    tbl = makeTable("prettyEmptyWidth" nil)
+    _Assert(
+        ycPretty::Format(tbl ?width 1) == "{}"
+        "width: empty table stays single line"
+    )
+)
 
 ; ---- table layout ----
 let((tbl)

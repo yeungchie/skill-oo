@@ -63,14 +63,15 @@ defmethod(printself (self(Formatter))  ; -> str
     ;
     ; **返回**
     ;   (str) - 含当前布局选项的摘要
-    lsprintf("<%A width=%A indent=%A maxDepth=%d maxItems=%d maxString=%d maxLength=%d>"
+    lsprintf("<%A width=%A indent=%A maxDepth=%d maxItems=%d maxString=%d maxLength=%d placeholder=%A>"
         className(self)
         self->_data->_width
         self->_data->_indent
         self->_data->_maxDepth
         self->_data->_maxItems
         self->_data->_maxString
-        self->_data->_maxLength)
+        self->_data->_maxLength
+        self->_data->_placeholder)
 )
 
 ; ---------- 构造 ----------
@@ -149,99 +150,99 @@ procedure(_InstallFormatter(self "g")  ; -> t
             )
         )
 
-        self->indent = lambda((t_indent "t")  ; -> Formatter
+        self->indent = lambda((g_indent "g")  ; -> Formatter
             ; 设置每层缩进单位并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   t_indent  (str) - 每层缩进单位
+            ;   g_indent  (str) - 每层缩进单位
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 ArgumentError
-            _CheckText("ycPretty::Formatter->indent" "indent" t_indent nil)
+            _CheckText("ycPretty::Formatter->indent" "indent" g_indent nil)
             _MkFormatter(
                 g_data->_value
                 g_data->_maxDepth g_data->_maxItems g_data->_maxString g_data->_maxLength
-                g_data->_width t_indent g_data->_placeholder
+                g_data->_width g_indent g_data->_placeholder
             )
         )
 
-        self->maxDepth = lambda((n_maxDepth "x")  ; -> Formatter
+        self->maxDepth = lambda((g_maxDepth "g")  ; -> Formatter
             ; 设置最大展开深度并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   n_maxDepth  (int) - 最大展开深度
+            ;   g_maxDepth  (int) - 最大展开深度
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 RangeError
-            _CheckDepth("ycPretty::Formatter->maxDepth" n_maxDepth)
+            _CheckDepth("ycPretty::Formatter->maxDepth" g_maxDepth)
             _MkFormatter(
                 g_data->_value
-                n_maxDepth g_data->_maxItems g_data->_maxString g_data->_maxLength
+                g_maxDepth g_data->_maxItems g_data->_maxString g_data->_maxLength
                 g_data->_width g_data->_indent g_data->_placeholder
             )
         )
 
-        self->maxItems = lambda((n_maxItems "x")  ; -> Formatter
+        self->maxItems = lambda((g_maxItems "g")  ; -> Formatter
             ; 设置每容器最多显示项数并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   n_maxItems  (int) - 每容器项数上限
+            ;   g_maxItems  (int) - 每容器项数上限
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 RangeError
-            _CheckPositive("ycPretty::Formatter->maxItems" "maxItems" n_maxItems)
+            _CheckPositive("ycPretty::Formatter->maxItems" "maxItems" g_maxItems)
             _MkFormatter(
                 g_data->_value
-                g_data->_maxDepth n_maxItems g_data->_maxString g_data->_maxLength
+                g_data->_maxDepth g_maxItems g_data->_maxString g_data->_maxLength
                 g_data->_width g_data->_indent g_data->_placeholder
             )
         )
 
-        self->maxString = lambda((n_maxString "x")  ; -> Formatter
+        self->maxString = lambda((g_maxString "g")  ; -> Formatter
             ; 设置字符串码点上限并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   n_maxString  (int) - 字符串码点上限
+            ;   g_maxString  (int) - 字符串码点上限
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 RangeError
-            _CheckPositive("ycPretty::Formatter->maxString" "maxString" n_maxString)
+            _CheckPositive("ycPretty::Formatter->maxString" "maxString" g_maxString)
             _MkFormatter(
                 g_data->_value
-                g_data->_maxDepth g_data->_maxItems n_maxString g_data->_maxLength
+                g_data->_maxDepth g_data->_maxItems g_maxString g_data->_maxLength
                 g_data->_width g_data->_indent g_data->_placeholder
             )
         )
 
-        self->maxLength = lambda((n_maxLength "x")  ; -> Formatter
+        self->maxLength = lambda((g_maxLength "g")  ; -> Formatter
             ; 设置总文本码点上限并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   n_maxLength  (int) - 总文本码点上限
+            ;   g_maxLength  (int) - 总文本码点上限
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 RangeError
-            _CheckPositive("ycPretty::Formatter->maxLength" "maxLength" n_maxLength)
+            _CheckPositive("ycPretty::Formatter->maxLength" "maxLength" g_maxLength)
             _MkFormatter(
                 g_data->_value
-                g_data->_maxDepth g_data->_maxItems g_data->_maxString n_maxLength
+                g_data->_maxDepth g_data->_maxItems g_data->_maxString g_maxLength
                 g_data->_width g_data->_indent g_data->_placeholder
             )
         )
 
-        self->placeholder = lambda((t_placeholder "t")  ; -> Formatter
+        self->placeholder = lambda((g_placeholder "g")  ; -> Formatter
             ; 设置截断占位符并返回新 Formatter；原对象不变。
             ;
             ; **参数**
-            ;   t_placeholder  (str) - 截断占位符
+            ;   g_placeholder  (str) - 截断占位符
             ;
             ; **返回**
             ;   (Formatter) - 新实例；非法值抛出 ArgumentError
-            _CheckText("ycPretty::Formatter->placeholder" "placeholder" t_placeholder t)
+            _CheckText("ycPretty::Formatter->placeholder" "placeholder" g_placeholder t)
             _MkFormatter(
                 g_data->_value
                 g_data->_maxDepth g_data->_maxItems g_data->_maxString g_data->_maxLength
-                g_data->_width g_data->_indent t_placeholder
+                g_data->_width g_data->_indent g_placeholder
             )
         )
 
@@ -271,18 +272,21 @@ procedure(_InstallFormatter(self "g")  ; -> t
             ;
             ; **返回**
             ;   (t) - 写入成功
-            Print(
-                g_data->_value
-                ?port port
-                ?newline newline
-                ?maxDepth g_data->_maxDepth
-                ?maxItems g_data->_maxItems
-                ?maxString g_data->_maxString
-                ?maxLength g_data->_maxLength
-                ?width g_data->_width
-                ?indent g_data->_indent
-                ?placeholder g_data->_placeholder
+            let((t_text)
+                t_text = Format(
+                    g_data->_value
+                    ?maxDepth g_data->_maxDepth
+                    ?maxItems g_data->_maxItems
+                    ?maxString g_data->_maxString
+                    ?maxLength g_data->_maxLength
+                    ?width g_data->_width
+                    ?indent g_data->_indent
+                    ?placeholder g_data->_placeholder
+                )
+                when(newline t_text = strcat(t_text "\n"))
+                _WritePort(t_text port "ycPretty::Formatter->print")
             )
+            t
         )
         t
     )

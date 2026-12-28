@@ -1,7 +1,8 @@
-_TestRun("ycPretty" 82
+_TestRun("ycPretty" 105
     "test_format.il"
     "test_multiline.il"
     "test_formatter.il"
+    "test_budget.il"
 )
 
 ; END

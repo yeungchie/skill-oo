@@ -7,9 +7,10 @@ Cadence SKILL++ 的可读文本格式化库：把 SKILL 值输出为有界、可
 ## 概要
 
 + `Format` 返回格式化字符串；`Print` 直接写端口；`Formatter` 提供不可变链式配置。
-+ list 输出 `(...)`，table 输出 `{key: value, ...}`；`nil` 输出 `nil`，空 table 输出 `{}`。
++ list 输出 `(...)`，table 输出 `{key: value, ...}`；`nil` 输出 `nil`，空 table 输出 `{}`；table 按自身遍历顺序输出。
 + 列表与 table 自行递归生成文本，避免 `%A` 把函数名开头的列表显示成调用形式。
 + 字符串使用引号与转义；选项可限制深度、容器项数、字符串码点数、总文本码点数。
++ `?maxLength` 同时作为展开与布局预算：达到上限后停止展开和宽度判断，自引用或高分支结构不会为被截断部分继续遍历。
 + `?width` 指定行宽时按显示列宽换行，`?indent` 指定每层缩进单位。
 + 记法约定：例程注释中 `; =>` 标记返回值；错误例写 `; *Error*` 标记错误消息。
 
@@ -65,7 +66,7 @@ ycPretty::Format(
 
 **描述**
 
-把任意 SKILL 值格式化为可读文本。非容器标量使用 `%A`；list 与 table 由本库递归生成字面量形式，字符串按 UTF-8 码点截断，超出预算的部分以占位符标记。`?width` 为 `nil` 时始终单行；指定宽度后按显示列宽决定容器是否换行，每层缩进追加一个 `?indent`，结束分隔符对齐当前层缩进。递归受 `?maxDepth` 限制。选项非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
+把任意 SKILL 值格式化为可读文本。非容器标量使用 `%A`；list 与 table 由本库递归生成字面量形式，字符串按 UTF-8 码点截断，超出预算的部分以占位符标记。`?width` 为 `nil` 时始终单行；指定宽度后按显示列宽决定容器是否换行，每层缩进追加一个 `?indent`，结束分隔符对齐当前层缩进。`?maxLength` 同时约束展开与宽度判断；被截断的结果按预算内可见前缀布局。递归受 `?maxDepth` 限制；table 条目按自身遍历顺序输出，`?maxItems` 截断遵循同一顺序。数值越界或文本取值非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`，实参类型不符由参数检查拒绝。
 
 **参数**
 
@@ -82,7 +83,7 @@ ycPretty::Format(
 
 **返回值**
 
-`str` — 格式化文本；选项非法时抛出异常。
+`str` — 格式化文本；选项取值非法时抛出异常。
 
 **例程**
 
@@ -193,7 +194,7 @@ ycPretty::Formatter(
 
 **描述**
 
-构造持有值与布局选项的格式化器。配置方法返回新的 `Formatter`，原对象不变；末端用 `str()` 取字符串，或用 `print()` 写到端口。构造选项语义与 `Format` 相同，非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`。
+构造持有值与布局选项的格式化器。配置方法返回新的 `Formatter`，原对象不变；末端用 `str()` 取字符串，或用 `print()` 写到端口。构造选项语义与 `Format` 相同；取值非法时抛出 `ycException::ArgumentError` 或 `ycException::RangeError`，实参类型不符由参数检查拒绝。
 
 **参数**
 
