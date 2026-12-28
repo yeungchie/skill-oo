@@ -141,12 +141,71 @@ let((l_lst out l_perf)
             ?width 2147483647)
     )
     _Assert(
-        ycUtf8::CharCount(out ?strict nil) == 64 && index(out "...") != nil
-        "budget: cyclic list wide layout capped"
+        out == "(1 \"ab\" (2 3) ...)"
+        "budget: cyclic list wide layout stops on spine cycle"
     )
     _Assert(
         caddr(l_perf) < 0.2
         "budget: cyclic list width probe stops at maxLength"
+    )
+)
+
+let((l_a l_b l_self m_a m_b out l_perf)
+    l_a = list(1)
+    l_b = list(2)
+    rplacd(l_a l_b)
+    rplacd(l_b l_a)
+    l_perf = measureTime(
+        out = ycPretty::Format(l_a
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 2147483647)
+    )
+    _Assert(
+        out == "(1 2 ...)" && caddr(l_perf) < 0.2
+        "budget: front mutual cdr cycle stops on spine cycle"
+    )
+    l_perf = measureTime(
+        out = ycPretty::Format(l_a
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 4)
+    )
+    _Assert(
+        ycUtf8::CharCount(out ?strict nil) < 64
+            && index(out "...") != nil
+            && caddr(l_perf) < 0.2
+        "budget: front mutual cdr cycle stops in multiline layout"
+    )
+    l_self = list(1)
+    rplacd(l_self l_self)
+    l_perf = measureTime(
+        out = ycPretty::Format(l_self
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 2147483647)
+    )
+    _Assert(
+        out == "(1 ...)" && caddr(l_perf) < 0.2
+        "budget: self cdr cycle stops on spine cycle"
+    )
+    m_a = list(1)
+    m_b = list(2)
+    rplaca(m_a m_b)
+    rplaca(m_b m_a)
+    l_perf = measureTime(
+        out = ycPretty::Format(m_a
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 2147483647)
+    )
+    _Assert(
+        out == "((...))" && caddr(l_perf) < 0.2
+        "budget: front mutual car cycle stops on ancestor revisit"
     )
 )
 
@@ -166,6 +225,40 @@ let((t_ind out l_perf n_i)
     _Assert(
         ycUtf8::CharCount(out ?strict nil) == 64 && caddr(l_perf) < 0.2
         "budget: long indent stops at output budget"
+    )
+)
+
+let((a b out l_perf)
+    a = makeTable("budgetFrontA" nil)
+    b = makeTable("budgetFrontB" nil)
+    a['next] = b
+    b['next] = a
+    l_perf = measureTime(
+        out = ycPretty::Format(a
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 2147483647)
+    )
+    _Assert(
+        out == "{next: {next: ...}}" && caddr(l_perf) < 0.2
+        "budget: mutual table cycle stops on ancestor revisit"
+    )
+)
+
+let((l_lst out l_perf)
+    l_lst = list(1)
+    rplaca(l_lst l_lst)
+    l_perf = measureTime(
+        out = ycPretty::Format(l_lst
+            ?maxDepth 2147483647
+            ?maxItems 2147483647
+            ?maxLength 4096
+            ?width 2147483647)
+    )
+    _Assert(
+        out == "(...)" && caddr(l_perf) < 0.2
+        "budget: nested list cycle stops on ancestor revisit"
     )
 )
 

@@ -196,8 +196,8 @@ procedure(_FormatScalar(g_value n_strlen t_ph n_limit "gxtx")  ; -> str
     )
 )
 
-procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit "lxxxtx")  ; -> str
-    ; 单行格式化列表（内部实现）；输出最多 n_limit 个码点。
+procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit g_seen "lxxxtxg")  ; -> list
+    ; 单行格式化列表（内部实现）；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   l_list   (list) - 列表
@@ -206,52 +206,67 @@ procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit "lxxxtx")  ; ->
     ;   n_strlen (int)  - 字符串码点上限
     ;   t_ph     (str)  - 占位符
     ;   n_limit  (int)  - 输出码点预算
+    ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - `(...)` 文本，最多 n_limit 个码点
-    prog((t_out n_used n_count t_part)
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    prog((t_out n_used n_count l_res l_hare g_cycle)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
         )
         t_out = "("
         n_used = 1
         when(n_used >= n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(t_out n_used))
         )
         n_count = 0
-        while(l_list && n_count < n_items && n_used < n_limit
+        l_hare = l_list
+        while(l_list && n_count < n_items && n_used < n_limit && !g_cycle
             when(n_count > 0
                 t_out = strcat(t_out " ")
                 n_used++
                 when(n_used >= n_limit
-                    return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+                    return(list(t_out n_used))
                 )
             )
-            t_part = _Flat(car(l_list) n_depth - 1 n_items n_strlen t_ph n_limit - n_used)
-            t_out = strcat(t_out t_part)
-            n_used = n_used + ycUtf8:::CharCount(t_part ?strict nil)
+            l_res = _Flat(
+                car(l_list)
+                n_depth - 1 n_items n_strlen t_ph n_limit - n_used
+                g_seen
+            )
+            t_out = strcat(t_out car(l_res))
+            n_used = n_used + cadr(l_res)
             l_list = cdr(l_list)
             n_count++
+            when(l_hare && listp(l_hare)
+                l_hare = cdr(l_hare)
+                when(l_hare && listp(l_hare)
+                    l_hare = cdr(l_hare)
+                )
+            )
+            when(l_list && l_hare && eq(l_list l_hare)
+                g_cycle = t
+            )
         )
         when(l_list && n_used < n_limit
             t_out = strcat(t_out " ")
             n_used++
             when(n_used < n_limit
-                t_part = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
-                t_out = strcat(t_out t_part)
-                n_used = n_used + ycUtf8:::CharCount(t_part ?strict nil)
+                l_res = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
+                t_out = strcat(t_out l_res)
+                n_used = n_used + ycUtf8:::CharCount(l_res ?strict nil)
             )
         )
         when(n_used < n_limit
             t_out = strcat(t_out ")")
             n_used++
         )
-        return(t_out)
+        return(list(t_out n_used))
     )
 )
 
-procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; -> str
-    ; 单行格式化 table（内部实现）；输出最多 n_limit 个码点。
+procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg")  ; -> list
+    ; 单行格式化 table（内部实现）；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   g_table  (table) - 表
@@ -260,17 +275,18 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; 
     ;   n_strlen (int)   - 字符串码点上限
     ;   t_ph     (str)   - 占位符
     ;   n_limit  (int)   - 输出码点预算
+    ;   g_seen   (list)  - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - `{key: value, ...}` 文本，最多 n_limit 个码点
-    prog((t_out n_used n_count t_key t_val)
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    prog((t_out n_used n_count l_res)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
         )
         t_out = "{"
         n_used = 1
         when(n_used >= n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(t_out n_used))
         )
         n_count = 0
         prog(nil
@@ -280,9 +296,9 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; 
                         t_out = strcat(t_out ", ")
                         n_used = n_used + 2
                         when(n_used < n_limit
-                            t_val = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
-                            t_out = strcat(t_out t_val)
-                            n_used = n_used + ycUtf8:::CharCount(t_val ?strict nil)
+                            l_res = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
+                            t_out = strcat(t_out l_res)
+                            n_used = n_used + ycUtf8:::CharCount(l_res ?strict nil)
                         )
                     )
                     return(t)
@@ -296,17 +312,25 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; 
                         )
                     )
                     when(n_used < n_limit
-                        t_key = _Flat(g_key n_depth - 1 n_items n_strlen t_ph n_limit - n_used)
-                        t_out = strcat(t_out t_key)
-                        n_used = n_used + ycUtf8:::CharCount(t_key ?strict nil)
+                        l_res = _Flat(
+                            g_key
+                            n_depth - 1 n_items n_strlen t_ph n_limit - n_used
+                            g_seen
+                        )
+                        t_out = strcat(t_out car(l_res))
+                        n_used = n_used + cadr(l_res)
                     )
                     when(n_used < n_limit
                         t_out = strcat(t_out ": ")
                         n_used = n_used + 2
                         when(n_used < n_limit
-                            t_val = _Flat(g_table[g_key] n_depth - 1 n_items n_strlen t_ph n_limit - n_used)
-                            t_out = strcat(t_out t_val)
-                            n_used = n_used + ycUtf8:::CharCount(t_val ?strict nil)
+                            l_res = _Flat(
+                                g_table[g_key]
+                                n_depth - 1 n_items n_strlen t_ph n_limit - n_used
+                                g_seen
+                            )
+                            t_out = strcat(t_out car(l_res))
+                            n_used = n_used + cadr(l_res)
                         )
                     )
                 )
@@ -321,14 +345,14 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; 
             n_used++
         )
         when(n_used > n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(ycUtf8:::Slice(t_out 1 n_limit ?strict nil) n_limit))
         )
-        return(t_out)
+        return(list(t_out n_used))
     )
 )
 
-procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; -> str
-    ; 单行格式化任意值（内部实现）；输出最多 n_limit 个码点。
+procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg")  ; -> list
+    ; 单行格式化任意值（内部实现）；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   g_value  (any) - 值
@@ -337,41 +361,85 @@ procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit "gxxxtx")  ; -> st
     ;   n_strlen (int) - 字符串码点上限
     ;   t_ph     (str) - 占位符
     ;   n_limit  (int) - 输出码点预算
+    ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - 单行文本，最多 n_limit 个码点
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
     prog((t_out n_len)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
+        )
+        when(!null(g_value)
+            && (listp(g_value) || tablep(g_value))
+            && memq(g_value g_seen)
+            t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
+            when(t_out == nil
+                return(list("" 0))
+            )
+            n_len = ycUtf8:::CharCount(t_out ?strict nil)
+            return(list(t_out n_len))
         )
         cond(
-            (null(g_value) t_out = "nil")
+            (null(g_value)
+                when(n_limit < 3
+                    return(list(
+                        ycUtf8:::Slice("nil" 1 n_limit ?strict nil)
+                        n_limit
+                    ))
+                )
+                return(list("nil" 3))
+            )
             (listp(g_value)
-                t_out = if(n_depth <= 0
-                    ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
-                    _FlatList(g_value n_depth n_items n_strlen t_ph n_limit)
+                if(n_depth <= 0
+                then
+                    t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
+                    when(t_out == nil
+                        return(list("" 0))
+                    )
+                    n_len = ycUtf8:::CharCount(t_out ?strict nil)
+                    return(list(t_out n_len))
+                else
+                    return(_FlatList(
+                        g_value n_depth n_items n_strlen t_ph n_limit
+                        cons(g_value g_seen)
+                    ))
                 )
             )
             (tablep(g_value)
-                t_out = if(n_depth <= 0
-                    ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
-                    _FlatTable(g_value n_depth n_items n_strlen t_ph n_limit)
+                if(n_depth <= 0
+                then
+                    t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
+                    when(t_out == nil
+                        return(list("" 0))
+                    )
+                    n_len = ycUtf8:::CharCount(t_out ?strict nil)
+                    return(list(t_out n_len))
+                else
+                    return(_FlatTable(
+                        g_value n_depth n_items n_strlen t_ph n_limit
+                        cons(g_value g_seen)
+                    ))
                 )
             )
-            (t t_out = _FormatScalar(g_value n_strlen t_ph n_limit))
+            (t
+                t_out = _FormatScalar(g_value n_strlen t_ph n_limit)
+                when(t_out == ""
+                    return(list("" 0))
+                )
+                n_len = ycUtf8:::CharCount(t_out ?strict nil)
+                when(n_len > n_limit
+                    return(list(
+                        ycUtf8:::Slice(t_out 1 n_limit ?strict nil)
+                        n_limit
+                    ))
+                )
+                return(list(t_out n_len))
+            )
         )
-        when(t_out == nil
-            t_out = ""
-        )
-        n_len = ycUtf8:::CharCount(t_out ?strict nil)
-        when(n_len > n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
-        )
-        return(t_out)
     )
 )
 
-procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_charLimit "gxxxtxx")  ; -> list
+procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_charLimit g_seen "gxxxtxxg")  ; -> list
     ; 测量单行格式化前缀的显示宽度与码点数。
     ;
     ; **参数**
@@ -382,12 +450,18 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
     ;   t_ph         (str) - 占位符
     ;   n_widthLimit (int) - 显示宽度上限
     ;   n_charLimit  (int) - 码点预算
+    ;   g_seen       (list) - 祖先容器列表
     ;
     ; **返回**
     ;   (list) - (显示宽度 码点数)；显示宽度超过上限时为 -1
-    prog((n_w n_c n_count l_items l_res n_room n_take g_widthOver g_charStop)
+    prog((n_w n_c n_count l_items l_res n_room n_take g_widthOver g_charStop l_seen2 l_hare g_cycle)
         when(n_charLimit <= 0
             return(list(0 0))
+        )
+        when(!null(g_value)
+            && (listp(g_value) || tablep(g_value))
+            && memq(g_value g_seen)
+            return(_MeasureText(t_ph n_widthLimit n_charLimit))
         )
         cond(
             (null(g_value)
@@ -399,6 +473,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                     return(_MeasureText(t_ph n_widthLimit n_charLimit))
                 else
                     progn(
+                        l_seen2 = cons(g_value g_seen)
                         n_w = 1
                         n_c = 1
                         when(n_w > n_widthLimit
@@ -409,7 +484,8 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                         )
                         l_items = g_value
                         n_count = 0
-                        while(l_items && n_count < n_items
+                        l_hare = g_value
+                        while(l_items && n_count < n_items && !g_cycle
                             when(n_count > 0
                                 n_w++
                                 n_c++
@@ -424,6 +500,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                                 car(l_items)
                                 n_depth - 1 n_items n_strlen t_ph
                                 n_widthLimit - n_w n_charLimit - n_c
+                                l_seen2
                             )
                             when(car(l_res) < 0
                                 return(list(-1 n_c))
@@ -435,6 +512,15 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                             )
                             l_items = cdr(l_items)
                             n_count++
+                            when(l_hare && listp(l_hare)
+                                l_hare = cdr(l_hare)
+                                when(l_hare && listp(l_hare)
+                                    l_hare = cdr(l_hare)
+                                )
+                            )
+                            when(l_items && l_hare && eq(l_items l_hare)
+                                g_cycle = t
+                            )
                         )
                         when(l_items
                             n_w++
@@ -472,6 +558,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                     return(_MeasureText(t_ph n_widthLimit n_charLimit))
                 else
                     progn(
+                        l_seen2 = cons(g_value g_seen)
                         n_w = 1
                         n_c = 1
                         when(n_w > n_widthLimit
@@ -530,6 +617,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                                     g_key
                                     n_depth - 1 n_items n_strlen t_ph
                                     n_widthLimit - n_w n_charLimit - n_c
+                                    l_seen2
                                 )
                                 when(car(l_res) < 0
                                     g_widthOver = t
@@ -557,6 +645,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                                     g_value[g_key]
                                     n_depth - 1 n_items n_strlen t_ph
                                     n_widthLimit - n_w n_charLimit - n_c
+                                    l_seen2
                                 )
                                 when(car(l_res) < 0
                                     g_widthOver = t
@@ -600,8 +689,8 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
 
 ; ---------- 多行布局 ----------
 
-procedure(_RenderList(l_list n_depth n_items n_strlen t_ph n_width t_indent t_pad n_limit "lxxxtxttx")  ; -> str
-    ; 多行格式化列表（内部实现）；输出最多 n_limit 个码点。
+procedure(_RenderList(l_list n_depth n_items n_strlen t_ph n_width t_indent t_pad n_limit g_seen "lxxxtxttxg")  ; -> list
+    ; 多行格式化列表（内部实现）；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   l_list   (list) - 列表
@@ -613,13 +702,15 @@ procedure(_RenderList(l_list n_depth n_items n_strlen t_ph n_width t_indent t_pa
     ;   t_indent (str)  - 每层缩进
     ;   t_pad    (str)  - 当前行缩进
     ;   n_limit  (int)  - 输出码点预算
+    ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - 多行列表文本，最多 n_limit 个码点
-    prog((t_indentPart t_childPad n_childPadLen n_childCol t_out n_used n_count t_part)
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    prog((t_indentPart t_childPad n_childPadLen n_childCol t_out n_used n_count l_res l_seen2 l_hare g_cycle)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
         )
+        l_seen2 = cons(l_list g_seen)
         t_indentPart = if(length(t_indent) <= n_limit
             t_indent
             ycUtf8:::Slice(t_indent 1 n_limit ?strict nil)
@@ -630,33 +721,51 @@ procedure(_RenderList(l_list n_depth n_items n_strlen t_ph n_width t_indent t_pa
         t_out = "("
         n_used = 1
         when(n_used >= n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(t_out n_used))
         )
         n_count = 0
-        while(l_list && n_count < n_items && n_used < n_limit
+        l_hare = l_list
+        while(l_list && n_count < n_items && n_used < n_limit && !g_cycle
             t_out = strcat(t_out "\n" t_childPad)
             n_used = n_used + 1 + n_childPadLen
             when(n_used >= n_limit
-                return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+                if(n_used > n_limit
+                then
+                    return(list(
+                        ycUtf8:::Slice(t_out 1 n_limit ?strict nil)
+                        n_limit
+                    ))
+                else
+                    return(list(t_out n_used))
+                )
             )
-            t_part = _Render(
+            l_res = _Render(
                 car(l_list)
                 n_depth - 1 n_items n_strlen t_ph n_width t_indent
                 t_childPad n_childCol
-                n_limit - n_used
+                n_limit - n_used l_seen2
             )
-            t_out = strcat(t_out t_part)
-            n_used = n_used + ycUtf8:::CharCount(t_part ?strict nil)
+            t_out = strcat(t_out car(l_res))
+            n_used = n_used + cadr(l_res)
             l_list = cdr(l_list)
             n_count++
+            when(l_hare && listp(l_hare)
+                l_hare = cdr(l_hare)
+                when(l_hare && listp(l_hare)
+                    l_hare = cdr(l_hare)
+                )
+            )
+            when(l_list && l_hare && eq(l_list l_hare)
+                g_cycle = t
+            )
         )
         when(l_list && n_used < n_limit
             t_out = strcat(t_out "\n" t_childPad)
             n_used = n_used + 1 + n_childPadLen
             when(n_used < n_limit
-                t_part = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
-                t_out = strcat(t_out t_part)
-                n_used = n_used + ycUtf8:::CharCount(t_part ?strict nil)
+                l_res = ycUtf8:::Slice(t_ph 1 n_limit - n_used ?strict nil)
+                t_out = strcat(t_out l_res)
+                n_used = n_used + ycUtf8:::CharCount(l_res ?strict nil)
             )
         )
         when(n_used < n_limit
@@ -664,14 +773,17 @@ procedure(_RenderList(l_list n_depth n_items n_strlen t_ph n_width t_indent t_pa
             n_used = n_used + 1 + ycUtf8:::CharCount(t_pad ?strict nil) + 1
         )
         when(n_used > n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(
+                ycUtf8:::Slice(t_out 1 n_limit ?strict nil)
+                n_limit
+            ))
         )
-        return(t_out)
+        return(list(t_out n_used))
     )
 )
 
-procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_pad n_limit "gxxxtxttx")  ; -> str
-    ; 多行格式化 table（内部实现）；输出最多 n_limit 个码点。
+procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_pad n_limit g_seen "gxxxtxttxg")  ; -> list
+    ; 多行格式化 table（内部实现）；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   g_table  (table) - 表
@@ -683,13 +795,15 @@ procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_
     ;   t_indent (str)   - 每层缩进
     ;   t_pad    (str)   - 当前行缩进
     ;   n_limit  (int)   - 输出码点预算
+    ;   g_seen   (list)  - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - 多行 table 文本，最多 n_limit 个码点
-    prog((t_indentPart t_childPad n_childPadLen n_childCol t_out n_used n_count t_key t_val g_over)
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    prog((t_indentPart t_childPad n_childPadLen n_childCol t_out n_used n_count t_key t_val l_res g_over l_seen2)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
         )
+        l_seen2 = cons(g_table g_seen)
         t_indentPart = if(length(t_indent) <= n_limit
             t_indent
             ycUtf8:::Slice(t_indent 1 n_limit ?strict nil)
@@ -700,7 +814,7 @@ procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_
         t_out = "{"
         n_used = 1
         when(n_used >= n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(t_out n_used))
         )
         n_count = 0
         g_over = nil
@@ -730,9 +844,14 @@ procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_
                     g_over = t
                     return(t)
                 )
-                t_key = _Flat(g_key n_depth - 1 n_items n_strlen t_ph n_limit - n_used)
+                l_res = _Flat(
+                    g_key
+                    n_depth - 1 n_items n_strlen t_ph n_limit - n_used
+                    l_seen2
+                )
+                t_key = car(l_res)
                 t_out = strcat(t_out t_key)
-                n_used = n_used + ycUtf8:::CharCount(t_key ?strict nil)
+                n_used = n_used + cadr(l_res)
                 when(n_used >= n_limit
                     g_over = t
                     return(t)
@@ -743,15 +862,16 @@ procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_
                     g_over = t
                     return(t)
                 )
-                t_val = _Render(
+                l_res = _Render(
                     g_table[g_key]
                     n_depth - 1 n_items n_strlen t_ph n_width t_indent
                     t_childPad
                     n_childCol + _DisplayWidth(t_key) + 2
-                    n_limit - n_used
+                    n_limit - n_used l_seen2
                 )
+                t_val = car(l_res)
                 t_out = strcat(t_out t_val)
-                n_used = n_used + ycUtf8:::CharCount(t_val ?strict nil)
+                n_used = n_used + cadr(l_res)
                 when(n_used >= n_limit
                     g_over = t
                     return(t)
@@ -760,21 +880,32 @@ procedure(_RenderTable(g_table n_depth n_items n_strlen t_ph n_width t_indent t_
             )
         )
         when(g_over
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            if(n_used > n_limit
+            then
+                return(list(
+                    ycUtf8:::Slice(t_out 1 n_limit ?strict nil)
+                    n_limit
+                ))
+            else
+                return(list(t_out n_used))
+            )
         )
         when(n_used < n_limit
             t_out = strcat(t_out "\n" t_pad "}")
             n_used = n_used + 1 + ycUtf8:::CharCount(t_pad ?strict nil) + 1
         )
         when(n_used > n_limit
-            return(ycUtf8:::Slice(t_out 1 n_limit ?strict nil))
+            return(list(
+                ycUtf8:::Slice(t_out 1 n_limit ?strict nil)
+                n_limit
+            ))
         )
-        return(t_out)
+        return(list(t_out n_used))
     )
 )
 
-procedure(_Render(g_value n_depth n_items n_strlen t_ph g_width t_indent t_pad n_col n_limit "gxxxtgttxx")  ; -> str
-    ; 按宽度预算渲染任意值；输出最多 n_limit 个码点。
+procedure(_Render(g_value n_depth n_items n_strlen t_ph g_width t_indent t_pad n_col n_limit g_seen "gxxxtgttxxg")  ; -> list
+    ; 按宽度预算渲染任意值；文本最多 n_limit 个码点。
     ;
     ; **参数**
     ;   g_value  (any)     - 值
@@ -787,41 +918,52 @@ procedure(_Render(g_value n_depth n_items n_strlen t_ph g_width t_indent t_pad n
     ;   t_pad    (str)     - 当前行缩进
     ;   n_col    (int)     - 当前起始列
     ;   n_limit  (int)     - 输出码点预算
+    ;   g_seen   (list)    - 祖先容器列表
     ;
     ; **返回**
-    ;   (str) - 渲染文本，最多 n_limit 个码点
-    prog((n_avail)
+    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    prog((n_avail t_out n_len)
         when(n_limit <= 0
-            return("")
+            return(list("" 0))
+        )
+        when(!null(g_value)
+            && (listp(g_value) || tablep(g_value))
+            && memq(g_value g_seen)
+            t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
+            when(t_out == nil
+                return(list("" 0))
+            )
+            n_len = ycUtf8:::CharCount(t_out ?strict nil)
+            return(list(t_out n_len))
         )
         when(null(g_width)
-            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit))
+            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen))
         )
         when(null(g_value) || n_depth <= 0 || (!listp(g_value) && !tablep(g_value))
-            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit))
+            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen))
         )
         when(tablep(g_value) && length(g_value) == 0
-            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit))
+            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen))
         )
         n_avail = g_width - n_col
         when(
             n_avail >= 0
             && car(_FlatMeasure(
                 g_value n_depth n_items n_strlen t_ph
-                n_avail n_limit
+                n_avail n_limit g_seen
             )) >= 0
-            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit))
+            return(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen))
         )
         if(listp(g_value)
         then
             return(_RenderList(
                 g_value n_depth n_items n_strlen t_ph
-                g_width t_indent t_pad n_limit
+                g_width t_indent t_pad n_limit g_seen
             ))
         else
             return(_RenderTable(
                 g_value n_depth n_items n_strlen t_ph
-                g_width t_indent t_pad n_limit
+                g_width t_indent t_pad n_limit g_seen
             ))
         )
     )
@@ -927,13 +1069,16 @@ procedure(Format(g_value \@key (maxDepth 6) (maxItems 32) (maxString 160) (maxLe
     ; **返回**
     ;   (str) - 格式化文本；选项非法时抛出 ArgumentError 或 RangeError
     _CheckOptions("ycPretty::Format" maxDepth maxItems maxString maxLength width indent placeholder)
-    let((n_limit)
+    let((n_limit l_res)
         n_limit = maxLength + 1
         unless(n_limit > 0
             n_limit = maxLength
         )
+        l_res = _Render(
+            g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit nil
+        )
         _CapLength(
-            _Render(g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit)
+            car(l_res)
             maxLength
             placeholder
         )
@@ -957,14 +1102,17 @@ procedure(Print(g_value \@key (port nil) (newline nil) (maxDepth 6) (maxItems 32
     ;
     ; **返回**
     ;   (t) - 写入成功；选项或端口非法、写入失败时抛出 ycException
-    let((t_text n_limit)
+    let((t_text n_limit l_res)
         _CheckOptions("ycPretty::Print" maxDepth maxItems maxString maxLength width indent placeholder)
         n_limit = maxLength + 1
         unless(n_limit > 0
             n_limit = maxLength
         )
+        l_res = _Render(
+            g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit nil
+        )
         t_text = _CapLength(
-            _Render(g_value maxDepth maxItems maxString placeholder width indent "" 0 n_limit)
+            car(l_res)
             maxLength
             placeholder
         )

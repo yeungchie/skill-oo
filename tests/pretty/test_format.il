@@ -17,6 +17,17 @@ _Assert(ycPretty::Format("中文") == "\"中文\""  "format: unicode string")
 ; ---- lists ----
 _Assert(ycPretty::Format(list(1 2 3)) == "(1 2 3)"  "format: list")
 _Assert(ycPretty::Format(list(1 2 list(3 4))) == "(1 2 (3 4))"  "format: nested list")
+_Assert(
+    ycPretty::Format(list(list(1) list(1))) == "((1) (1))"
+    "format: equal sibling containers are not cycles"
+)
+let((x)
+    x = list(1)
+    _Assert(
+        ycPretty::Format(list(x x)) == "((1) (1))"
+        "format: shared sibling container is not an ancestor cycle"
+    )
+)
 _Assert(ycPretty::Format(list('getVersion)) == "(getVersion)"  "format: function-like list")
 _Assert(ycPretty::Format(list('plus 1 2)) == "(plus 1 2)"  "format: operator-like list")
 _Assert(ycPretty::Format(list(1 nil 3)) == "(1 nil 3)"  "format: list with nil")
