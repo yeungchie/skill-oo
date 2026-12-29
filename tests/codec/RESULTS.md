@@ -3,7 +3,7 @@
 | 套件 | 结果 |
 | --- | --- |
 | core | PASS: 19 / FAIL: 0 |
-| json | PASS: 250 / FAIL: 0 |
+| json | PASS: 272 / FAIL: 0 |
 | yaml | PASS: 240 / FAIL: 0 |
 | csv | PASS: 247 / FAIL: 0 |
 | toml | PASS: 177 / FAIL: 0 |

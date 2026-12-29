@@ -31,6 +31,12 @@ _Assert(ycJson::Encode("") == "\"\""  "encode: empty string")
 _Assert(ycJson::Encode("abc") == "\"abc\""  "encode: plain string")
 _Assert(ycJson::Encode("中") == "\"中\""  "encode: utf-8 passes through")
 _Assert(ycJson::Encode("/") == "\"/\""  "encode: slash not escaped")
+_Assert(ycJson::Encode("100%") == "\"100%\""  "encode: percent string fast path")
+_Assert(
+    ycJson::Encode(strcat("a" intToChar(127) "b"))
+        == strcat("\"" "a" intToChar(127) "b" "\"")
+    "encode: DEL byte passes through"
+)
 _Assert(ycJson::Encode(strcat("a" intToChar(34) "b")) == strcat("\"" "a" "\\\"" "b" "\"")  "encode: escaped quote")
 _Assert(ycJson::Encode(strcat("a" intToChar(92) "b")) == strcat("\"" "a" "\\\\" "b" "\"")  "encode: escaped backslash")
 _Assert(
@@ -51,6 +57,11 @@ _AssertError(lambda(() ycJson::Encode(list('foo)))  "encode: list with symbol er
 
 ; --- 对象 ---
 _Assert(ycJson::Encode(makeTable("ycTest")) == "{}"  "encode: empty table")
+let((v)
+    v = makeTable("ycTest")
+    v[""] = 1
+    _Assert(ycJson::Encode(v) == "{\"\":1}"  "encode: empty object key")
+)
 let((d)
     d = ycCollection::Dict(list(list("b" 1) list("a" 2)))
     _Assert(ycJson::Encode(d) == "{\"b\":1,\"a\":2}"  "encode: dict keeps order")
@@ -118,10 +129,14 @@ let((v)
     _Assert(ycJson::Encode(v ?indent 2) == "{\n  \"a\": [\n    1,\n    2\n  ]\n}"  "encode: indent nested object")
 )
 _Assert(ycJson::Encode(list(1 2) ?indent 2) == "[\n  1,\n  2\n]"  "encode: indent array")
+_Assert(ycJson::Encode(list(list(1 2)) ?indent 3) == "[\n   [\n      1,\n      2\n   ]\n]"  "encode: nested indent three spaces")
 _Assert(ycJson::Encode("x" ?indent 2) == "\"x\""  "encode: indent irrelevant for scalar")
 _Assert(ycJson::Encode(5 ?indent 0) == "5"  "encode: indent zero is compact")
+_Assert(ycJson::Encode(list(1 2) ?indent -1) == "[1,2]"  "encode: negative indent is compact")
 _Assert(ycJson::Encode(makeTable("ycTest") ?indent 2) == "{}"  "encode: indent empty object")
 _AssertError(lambda(() ycJson::Encode(5 ?indent "x"))  "encode: indent type error")
+_AssertErrorClass(lambda(() ycJson::Encode(5 ?indent 1.5)) 'ycException::ArgumentError
+    "encode: float indent is ArgumentError")
 
 ; --- 嵌套深度 ---
 _Assert(errset(ycJson::Encode(_NestArrayValue(800)) nil) != nil  "encode: 800-deep nesting ok")
@@ -130,6 +145,8 @@ _Assert(errset(ycJson::Encode(_NestArrayValue(900) ?maxDepth 1000) nil) != nil  
 _AssertError(lambda(() ycJson::Encode(list(list(1)) ?maxDepth 1))  "encode: maxDepth rejects deeper than limit")
 _AssertError(lambda(() ycJson::Encode(1 ?maxDepth 0))  "encode: maxDepth zero errors")
 _AssertError(lambda(() ycJson::Encode(1 ?maxDepth "x"))  "encode: maxDepth type error")
+_AssertErrorClass(lambda(() ycJson::Encode(1 ?maxDepth 1.5)) 'ycException::RangeError
+    "encode: float maxDepth is RangeError")
 
 ; --- 往返一致性 ---
 let((v item)
@@ -144,6 +161,16 @@ _Assert(ycJson::Encode(list(1) ?format "jsonl") == "1\n"  "encode: jsonl format 
 _Assert(ycJson::Encode(list(list(1 2)) ?format "jsonl" ?indent 2) == strcat("[1,2]" intToChar(10))  "encode: jsonl ignores indent")
 _AssertJsonDumpEq(ycJson::Decode(ycJson::Encode(list(list(1 2)) ?format "jsonl" ?indent 2) ?format "jsonl") list(list(1 2))  "encode: jsonl indent roundtrip")
 _AssertErrorMsg(lambda(() ycJson::Encode(1 ?format "xml")) "unknown format"  "encode: unknown format errors")
+_AssertErrorClass(lambda(() ycJson::Encode(1 ?format 5)) 'ycException::TypeError
+    "encode: format type error is TypeError")
+_AssertErrorClass(lambda(() ycJson::Encode(1 ?nilAs 5)) 'ycException::TypeError
+    "encode: nilAs type error is TypeError")
+_AssertErrorClass(lambda(() ycJson::Encode(1 ?format "xml")) 'ycException::ArgumentError
+    "encode: unknown format is ArgumentError")
+_AssertErrorClass(lambda(() ycJson::Encode(nil ?nilAs "null")) 'ycException::ArgumentError
+    "encode: unknown nilAs is ArgumentError")
+_AssertErrorClass(lambda(() ycJson::Encode(5 ?format "jsonl")) 'ycException::ArgumentError
+    "encode: jsonl non-list is ArgumentError")
 _TestChildDone = t
 
 ; END

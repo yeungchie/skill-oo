@@ -91,7 +91,7 @@ ycJson::Decode(
 | --- | --- | --- | --- |
 | t_str | str | | 输入文本 |
 | ?format t_format | str | "json" | `"json"`、`"jsonc"` 或 `"jsonl"`；其他值抛出 `ycException::ArgumentError` |
-| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限抛出 `ycException::RangeError`） |
+| ?maxDepth n_max | int | 800 | 最大嵌套深度；须为正整数，否则抛出 `ycException::RangeError` |
 
 `?format` 的有效值：
 
@@ -136,16 +136,16 @@ ycJson::Decode("1e3")                       ; => 1000.0
 ycJson::Decode("2147483648")                ; => 2147483648.0
 ycJson::Decode("\"a\\u4e2d\"")              ; => "a中"
 ycJson::Decode("[1, 2,]")
-; *Error* ycJson::Decode: unexpected character at line 1, column 7
+; *Error* ycJson::DecodeError | ycJson::Decode: unexpected character at line 1, column 7
 
-ycJson::Decode(jsonc ?format "jsonc")             ; => <table: a = 1>
+ycJson::Decode(jsonc ?format "jsonc")             ; => <ycCollection::Dict size=1>
 ycJson::Decode(jsonc_array ?format "jsonc")       ; => (1 2)
 ycJson::Decode(jsonl_values ?format "jsonl")      ; => (1 2)
 ycJson::Decode(jsonl_bad ?format "jsonl")
-; *Error* ycJson::Decode: unexpected character at line 3, column 1
+; *Error* ycJson::DecodeError | ycJson::Decode: unexpected character at line 3, column 1
 
 ycJson::Decode("1" ?format "xml")
-; *Error* ycJson::Decode: unknown format "xml"
+; *Error* ArgumentError | ycJson::Decode: unknown format "xml"
 ```
 
 ### ycJson::Encode <sub>`function`</sub>
@@ -166,7 +166,7 @@ ycJson::Encode(
 
 **描述**
 
-编码库内表示为文本。`?format "json"`（默认）或 `"jsonc"` 输出单个值：`nil` 按 `?nilAs` 输出 `[]` 或 `false`、`t` 与 `ycCodec::True` 输出 `true`、其余哨兵输出对应字面量；对象键默认把字符串原样、符号取符号名、fixnum 转为十进制（`?strict t` 时非字符串键抛出 `ycJson::EncodeError`；其他键型始终抛出 `ycJson::EncodeError`）；不同键转为同一文本时抛出 `ycJson::EncodeError`；不可表示的值（普通符号、缺键标记、非有限浮点、其他类型）抛出 `ycJson::EncodeError`。`?format "jsonl"` 把值列表逐行输出：每个元素按紧凑规则输出为一行，行间以换行分隔，非空输入末尾默认补一个换行（`?finalNewline nil` 可关），`g_val` 非列表即抛出 `ycException::ArgumentError`；`?indent` 仅对单值格式生效。对象键默认不排序：Dict 按插入顺序，table 按遍历顺序；需要确定性输出时传 `?sortKeys t`。
+编码库内表示为文本。`?format "json"`（默认）或 `"jsonc"` 输出单个值：`nil` 按 `?nilAs` 输出 `[]` 或 `false`；`t` 与 `ycCodec::True` 输出 `true`，`ycCodec::False` 输出 `false`，`ycCodec::Null` 输出 `null`，`ycCodec::Missing` 抛出 `ycJson::EncodeError`。对象键默认把字符串原样、符号取符号名、fixnum 转为十进制；`?strict t` 时非字符串键抛出 `ycJson::EncodeError`，其他无法转换的键型始终抛出 `ycJson::EncodeError`；不同键转为同一文本时抛出 `ycJson::EncodeError`；其他不可表示的值（普通符号、非有限浮点、其他类型）抛出 `ycJson::EncodeError`。`?format "jsonl"` 把值列表逐行输出：每个元素按紧凑规则输出为一行，行间以换行分隔，非空输入末尾默认补一个换行（`?finalNewline nil` 可关），`g_val` 非列表即抛出 `ycException::ArgumentError`；`?indent` 仅对单值格式生效。对象键默认不排序：Dict 按插入顺序，table 按遍历顺序；`?sortKeys t` 按字符串升序输出。
 
 **参数**
 
@@ -174,12 +174,12 @@ ycJson::Encode(
 | --- | --- | --- | --- |
 | g_val | any | | 待编码值；`"jsonl"` 时为列表 |
 | ?format t_format | str | "json" | `"json"`/`"jsonc"` 或 `"jsonl"`；其他值抛出 `ycException::ArgumentError` |
-| ?indent n_indent | int | nil | 缩进空格数；正整数启用多行美化，其余等价紧凑输出 |
-| ?sortKeys g_sort | t / nil | nil | 对象键是否按字符串升序输出；默认随 Dict 插入顺序（table 输入随遍历顺序） |
-| ?strict g_strict | t / nil | nil | t 时对象键必须为字符串，符号/整数键抛出 `ycJson::EncodeError` |
+| ?indent n_indent | int | nil | 缩进空格数；正整数启用多行美化，`nil`/`0`/负数等价紧凑输出，其他类型抛出 `ycException::ArgumentError` |
+| ?sortKeys g_sort | t / nil | nil | `t` 按字符串升序输出；`nil` 保持 Dict 插入顺序（table 随遍历顺序） |
+| ?strict g_strict | t / nil | nil | `t` 时对象键必须为字符串，符号/整数键抛出 `ycJson::EncodeError`；`nil` 时按对象键规则转换 |
 | ?nilAs t_nilAs | str | "array" | `nil` 的输出形式：`"array"`（`[]`）或 `"false"` |
-| ?finalNewline g_finalNewline | t / nil | t | `"jsonl"` 非空输出末尾是否补换行 |
-| ?maxDepth n_max | int | 800 | 最大嵌套深度（≥1；超限抛出 `ycException::RangeError`） |
+| ?finalNewline g_finalNewline | t / nil | t | `"jsonl"` 非空输出：`t` 末尾补换行，`nil` 不补 |
+| ?maxDepth n_max | int | 800 | 最大嵌套深度；须为正整数，否则抛出 `ycException::RangeError` |
 
 `?format` 的有效值：
 
@@ -210,7 +210,7 @@ ycJson::Encode(1.0)                         ; => "1.0"
 ycJson::Encode("a\"b")                      ; => "\"a\\\"b\""
 ycJson::Encode(list(nil))                   ; => "[[]]"
 ycJson::Encode('foo)
-; *Error* ycJson::Encode: cannot dump value of type symbol
+; *Error* ycJson::EncodeError | ycJson::Encode: cannot dump value of type symbol
 
 ycJson::Encode(list(1 2) ?format "jsonl")
 ; => 逐行展示（实际返回为字符串）：
@@ -249,7 +249,7 @@ ycTry(
 ; => 2
 ```
 
-`ycJson::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时不可表示的值、非字符串键、重复键与嵌套过深。
+`ycJson::EncodeError`（继承 `ycException::EncodeError`）覆盖编码时不可表示的值、严格模式下的非字符串键、无法转换的对象键、重复键与嵌套过深。
 
 ```lisp
 ycTry(
@@ -263,7 +263,7 @@ ycTry(
 ; => "unrepresentable"
 ```
 
-入参不是字符串或 `?format` 类型错误抛出 `ycException::TypeError`；未知 `?format` 抛出 `ycException::ArgumentError`；`?maxDepth` 非法抛出 `ycException::RangeError`。
+入参不是字符串，或 `?format` / `?nilAs` 类型错误抛出 `ycException::TypeError`；未知 `?format` / `?nilAs`、`?indent` 非法，或 `"jsonl"` 输入不是列表抛出 `ycException::ArgumentError`；`?maxDepth` 非法抛出 `ycException::RangeError`。
 
 ## 类型映射
 
@@ -291,9 +291,9 @@ res->has("nope")                     ; => nil
 
 ## 边界与限制
 
-+ 嵌套深度默认上限 800，可用 `?maxDepth` 调整（≥1）；解码超限抛出 `ycJson::DecodeError`，编码超限抛出 `ycJson::EncodeError`（消息含 `nesting too deep`）。解码约 900 层、编码约 1150 层触语言递归栈上界（简单递归语言栈约 8000–9000 帧；编解码每层耗多帧），默认值留安全余量；超过语言栈能力时由运行环境以栈溢出错误中断（可捕获）。
++ 嵌套深度默认上限 800，可用 `?maxDepth` 调整（≥1）；解码超限抛出 `ycJson::DecodeError`，编码超限抛出 `ycJson::EncodeError`（消息含 `nesting too deep`）。提高 `?maxDepth` 后仍受运行环境递归栈限制，超出时由运行环境以栈溢出错误中断（可捕获）。
 + `?nilAs "false"` 有损：`nil` 编码为 `false` 后解码得 `ycCodec::False`。不同键（如字符串 `"1"` 与整数 `1`）转为同一文本时不会合并，而是抛出 `ycJson::EncodeError`；`?strict t` 直接拒绝非字符串键。
-+ 整数字面量在 32 位范围内解码为 fixnum，超出为 flonum；编码 fixnum 为精确十进制，编码 flonum 为最短可回环形式（整数值保留一位小数，如 `1.0`）。
++ 整数字面量在 32 位范围内解码为 fixnum，超出为 flonum；编码 fixnum 为精确十进制，编码 flonum 先用 15 位有效数字格式化，无法精确回环时改用 17 位有效数字，缺小数点或指数时补 `.0`（如 `1.0`）。
 + 解码时超出双精度范围的指数（如 `1e999`）得到无穷；非有限浮点（无穷、NaN）不可编码，抛出 `ycJson::EncodeError`。
 + `\u0000`（NUL）无法保存在字符串中，解码时被丢弃。
 + 错误消息以当前上下文前缀标识来源：解码为 `ycJson::Decode: <说明> at line <行>, column <列>`（均从 1 起，列按字节计），编码为 `ycJson::Encode:`，类型对象为 `ycCodec::Type:` / `ycCodec::Type->toSkill:`。

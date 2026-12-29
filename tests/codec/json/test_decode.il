@@ -43,6 +43,8 @@ _Assert(ycJson::Decode("1E-2") == 0.01  "decode: 1E-2")
 _Assert(ycJson::Decode("2.5e+2") == 250.0  "decode: 2.5e+2")
 _Assert(ycJson::Decode("2147483647") == 2147483647  "decode: fixnum max")
 _Assert(fixp(ycJson::Decode("2147483647"))  "decode: fixnum max stays fixnum")
+_Assert(fixp(ycJson::Decode("999999999"))  "decode: small int fast path")
+_Assert(fixp(ycJson::Decode("-99999999"))  "decode: small negative int fast path")
 _Assert(floatp(ycJson::Decode("2147483648"))  "decode: overflow int becomes flonum")
 _Assert(ycJson::Decode("2147483648") == atof("2147483648")  "decode: overflow value preserved")
 _Assert(ycJson::Decode("-2147483648") == -atof("2147483648")  "decode: fixnum min")
@@ -77,6 +79,8 @@ _Assert(
 _Assert(ycJson::Decode("\"\\u0041\"") == "A"  "decode: \\u0041")
 _Assert(ycJson::Decode("\"\\u4E2D\"") == "中"  "decode: \\u4E2D")
 _Assert(ycJson::Decode("\"\\u00e9\"") == strcat(intToChar(195) intToChar(169))  "decode: \\u00e9 to utf-8 bytes")
+_Assert(ycJson::Decode("\"\\u0000\"") == ""  "decode: \\u0000 dropped")
+_Assert(ycJson::Decode("\"a\\u0000b\"") == "ab"  "decode: \\u0000 dropped in middle")
 _Assert(
     ycJson::Decode("\"\\ud83d\\ude00\"")
         == strcat(intToChar(240) intToChar(159) intToChar(152) intToChar(128))
@@ -110,6 +114,7 @@ _AssertError(lambda(() ycJson::Decode("[1]]"))  "decode: rejects extra close bra
 
 ; --- 对象 ---
 _Assert(_JsonMapSize(ycJson::Decode("{}")) == 0  "decode: empty object")
+_Assert(let((t_v) t_v = ycJson::Decode("{\"\":1}") _JsonMapGet(t_v "") == 1)  "decode: empty object key")
 let((v)
     v = ycJson::Decode("{\"a\":1}")
     _Assert(classp(v 'ycCollection::Dict)  "decode: object is Dict")
@@ -151,6 +156,8 @@ _AssertError(lambda(() ycJson::Decode("[]" ?maxDepth 0))  "decode: maxDepth zero
 _AssertErrorClass(lambda(() ycJson::Decode("[]" ?maxDepth 0)) 'ycException::RangeError
     "decode: maxDepth zero is RangeError")
 _AssertError(lambda(() ycJson::Decode("[]" ?maxDepth "x"))  "decode: maxDepth type error")
+_AssertErrorClass(lambda(() ycJson::Decode("[]" ?maxDepth 1.5)) 'ycException::RangeError
+    "decode: float maxDepth is RangeError")
 
 ; --- 错误位置 ---
 _AssertErrorMsg(lambda(() ycJson::Decode("x")) "line 1, column 1"  "decode: error position line 1")

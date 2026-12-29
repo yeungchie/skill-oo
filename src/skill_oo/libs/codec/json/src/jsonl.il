@@ -4,29 +4,16 @@ useNamespace("ycJson")
 ; ---------- jsonl 切分与辅助 ----------
 
 procedure(_LineSplit(t_s "t")  ; -> list
-    ; 按 \n 切分文本为行列表（保留空行，供行号对应）。
+    ; 按 \n 切分文本为段列表（保留空段，供行号对应；末尾换行保留末尾空段）。
     ;
     ; **参数**
     ;   t_s  (str) - 输入文本
     ;
     ; **返回**
     ;   (list) - 各行文本（不含 \n；行尾 \r 原样保留）
-    let((res len start)
-        res = nil
-        len = length(t_s)
-        when(0 < len
-            start = 1
-            for(k 1 len
-                when(_Code(t_s k) == 10
-                    res = tconc(res substring(t_s start k - start))
-                    start = k + 1
-                )
-            )
-            when(start <= len
-                res = tconc(res substring(t_s start len - start + 1))
-            )
-        )
-        car(res)
+    if(t_s == ""
+        nil
+        parseString(t_s "\n" t)
     )
 )
 
@@ -38,15 +25,16 @@ procedure(_LineBlankp(t_line "t")  ; -> t | nil
     ;
     ; **返回**
     ;   (t|nil) - 全空白或空串时为 t
-    let((len c blank)
+    let((len k c blank)
         blank = t
         len = length(t_line)
-        when(0 < len
-            for(k 1 len
-                unless(_Code(t_line k) == 32 || _Code(t_line k) == 9 || _Code(t_line k) == 13
-                    blank = nil
-                )
+        k = 1
+        while(blank && k <= len
+            c = _Code(t_line k)
+            unless(c == 32 || c == 9 || c == 13
+                blank = nil
             )
+            k++
         )
         blank
     )
@@ -60,11 +48,17 @@ procedure(_Newlines(n_n "x")  ; -> str
     ;
     ; **返回**
     ;   (str) - n_n 个 "\n" 组成的串
-    let((item)
+    let((n unit item)
+        n = n_n
+        unit = "\n"
         item = ""
-        when(0 < n_n
-            for(k 1 n_n
-                item = strcat(item "\n")
+        while(0 < n
+            when(remainder(n 2) == 1
+                item = strcat(item unit)
+            )
+            n = n / 2
+            when(0 < n
+                unit = strcat(unit unit)
             )
         )
         item

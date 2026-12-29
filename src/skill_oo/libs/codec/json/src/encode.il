@@ -40,11 +40,20 @@ procedure(_IndentStr(n_level n_indent "xx")  ; -> str
     ;
     ; **返回**
     ;   (str) - 缩进空白串
-    let((item)
-        item = ""
+    let((n unit item)
+        n = 0
         when(0 < n_level && 0 < n_indent
-            for(k 1 n_level * n_indent
-                item = strcat(item " ")
+            n = n_level * n_indent
+        )
+        unit = " "
+        item = ""
+        while(0 < n
+            when(remainder(n 2) == 1
+                item = strcat(item unit)
+            )
+            n = n / 2
+            when(0 < n
+                unit = strcat(unit unit)
             )
         )
         item
@@ -61,39 +70,44 @@ procedure(_EncodeString(t_s "t")  ; -> str
     ;   (str) - 带双引号的 JSON 字符串文本
     let((len run p c)
         len = length(t_s)
-        run = 1
-        p = nil
-        when(0 < len
-            for(k 1 len
-                c = _Code(t_s k)
-                cond(
-                    (c == 34 || c == 92 || c < 32
-                        {
-                        when(run < k
-                            p = tconc(p substring(t_s run k - run))
+        if(!pcreExecute(#.pcreCompile("[\"\\\\\\x00-\\x1f]") t_s)
+        then
+            lsprintf("\"%s\"" t_s)
+        else
+            run = 1
+            p = nil
+            when(0 < len
+                for(k 1 len
+                    c = _Code(t_s k)
+                    cond(
+                        (c == 34 || c == 92 || c < 32
+                            {
+                            when(run < k
+                                p = tconc(p substring(t_s run k - run))
+                            )
+                            p = tconc(p
+                            case(c
+                                (34 "\\\"")
+                                (92 "\\\\")
+                                (8 "\\b")
+                                (12 "\\f")
+                                (10 "\\n")
+                                (13 "\\r")
+                                (9 "\\t")
+                                (t sprintf(nil "\\u%04x" c))
+                            )
+                            )
+                            run = k + 1
+                            }
                         )
-                        p = tconc(p
-                        case(c
-                            (34 "\\\"")
-                            (92 "\\\\")
-                            (8 "\\b")
-                            (12 "\\f")
-                            (10 "\\n")
-                            (13 "\\r")
-                            (9 "\\t")
-                            (t sprintf(nil "\\u%04x" c))
-                        )
-                        )
-                        run = k + 1
-                        }
                     )
                 )
+                when(run <= len
+                    p = tconc(p substring(t_s run len - run + 1))
+                )
             )
-            when(run <= len
-                p = tconc(p substring(t_s run len - run + 1))
-            )
+            lsprintf("\"%s\"" _Build(p))
         )
-        lsprintf("\"%s\"" _Build(p))
     )
 )
 
@@ -115,7 +129,7 @@ procedure(_EncodeNumber(n_num "n")  ; -> str
             unless(atof(item) == n_num
                 item = sprintf(nil "%.17g" n_num)
             )
-            unless(pcreMatchp("[.eE]" item)
+            unless(pcreExecute(#.pcreCompile("[.eE]") item)
                 item = strcat(item ".0")
             )
             item
@@ -123,34 +137,49 @@ procedure(_EncodeNumber(n_num "n")  ; -> str
     )
 )
 
-procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
+procedure(_EncodeValue(g_val n_depth g_opt l_p "gxgl")  ; -> list
     ; 单值输出分发：nil 即空数组、t/哨兵出字面量，其余按类型派发；超深或不可表示类型报错。
     ;
     ; **参数**
     ;   g_val     (any) - 待输出值
     ;   n_depth   (int) - 当前嵌套深度（顶层 0）
     ;   g_opt     (table) - 编码选项表（indent/sortKeys/strict/nilAs/maxDepth）
+    ;   l_p       (list) - 输出片段 tconc 头容器
     ;
     ; **返回**
-    ;   (str) - 该值的 JSON 文本
+    ;   (list) - 追加片段后的 tconc 头容器
     when(n_depth > g_opt["maxDepth"]
         EncodeError("ycJson::Encode: nesting too deep (limit %d)"
             g_opt["maxDepth"])->raise(?context nil)
     )
     cond(
         (g_val == nil
-            if(g_opt["nilAs"] == "array" "[]" "false")
+            tconc(l_p if(g_opt["nilAs"] == "array" "[]" "false"))
         )
-        (member(g_val list(t ycCodec:::True)) "true")
-        (g_val == ycCodec:::False "false")
-        (g_val == ycCodec:::Null "null")
+        (g_val == t || g_val == ycCodec:::True
+            tconc(l_p "true")
+        )
+        (g_val == ycCodec:::False
+            tconc(l_p "false")
+        )
+        (g_val == ycCodec:::Null
+            tconc(l_p "null")
+        )
         (g_val == ycCodec:::Missing
             EncodeError("ycJson::Encode: cannot dump the Missing marker")->raise(?context nil)
         )
-        (stringp(g_val) _EncodeString(g_val))
-        (numberp(g_val) _EncodeNumber(g_val))
-        (ycCodec:::_MapP(g_val) _EncodeTable(g_val n_depth g_opt))
-        (listp(g_val) _EncodeList(g_val n_depth g_opt))
+        (stringp(g_val)
+            tconc(l_p _EncodeString(g_val))
+        )
+        (numberp(g_val)
+            tconc(l_p _EncodeNumber(g_val))
+        )
+        (ycCodec:::_MapP(g_val)
+            _EncodeTable(g_val n_depth g_opt l_p)
+        )
+        (listp(g_val)
+            _EncodeList(g_val n_depth g_opt l_p)
+        )
         (t
             EncodeError("ycJson::Encode: cannot dump value of type %s"
                 symbolToString(type(g_val)))->raise(?context nil)
@@ -158,69 +187,71 @@ procedure(_EncodeValue(g_val n_depth g_opt "gxg")  ; -> str
     )
 )
 
-procedure(_EncodeList(l_arr n_depth g_opt "lxg")  ; -> str
+procedure(_EncodeList(l_arr n_depth g_opt l_p "lxgl")  ; -> list
     ; 输出列表为 JSON 数组；缩进为正时逐元素换行缩进。
     ;
     ; **参数**
     ;   l_arr     (list) - 非空列表
     ;   n_depth   (int) - 当前嵌套深度
     ;   g_opt     (table) - 编码选项表
+    ;   l_p       (list) - 输出片段 tconc 头容器
     ;
     ; **返回**
-    ;   (str) - JSON 数组文本
-    let((indent2 items q pad padIn)
+    ;   (list) - 追加数组片段后的 tconc 头容器
+    let((indent2 pad padIn first)
         indent2 = g_opt["indent"]
         when(indent2 > 0
             pad = _IndentStr(n_depth indent2)
             padIn = _IndentStr(n_depth + 1 indent2)
         )
-        items = nil
-        foreach(item l_arr
-            items = tconc(items _EncodeValue(item n_depth + 1 g_opt))
-        )
-        items = car(items)
         if(indent2 > 0
         then
-            q = nil
-            while(items
-                q = tconc(q
-                    lsprintf("%s%s%s"
-                        padIn
-                        car(items)
-                        if(cdr(items) "," "")
-                    )
+            l_p = tconc(l_p "[\n")
+            first = t
+            foreach(item l_arr
+                unless(first
+                    l_p = tconc(l_p ",\n")
                 )
-                items = cdr(items)
+                first = nil
+                l_p = tconc(l_p padIn)
+                l_p = _EncodeValue(item n_depth + 1 g_opt l_p)
             )
-            lsprintf("[\n%s\n%s]" buildString(car(q) "\n") pad)
+            l_p = tconc(l_p "\n")
+            l_p = tconc(l_p pad)
+            tconc(l_p "]")
         else
-            lsprintf("[%s]" buildString(items ","))
+            l_p = tconc(l_p "[")
+            first = t
+            foreach(item l_arr
+                unless(first
+                    l_p = tconc(l_p ",")
+                )
+                first = nil
+                l_p = _EncodeValue(item n_depth + 1 g_opt l_p)
+            )
+            tconc(l_p "]")
         )
     )
 )
 
-procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
+procedure(_EncodeTable(g_obj n_depth g_opt l_p "gxgl")  ; -> list
     ; 输出映射为 JSON 对象；键限字符串/符号/fixnum，sortKeys 非 nil 时按 alphalessp 排序。
     ;
     ; **参数**
     ;   g_obj     (table|Dict) - 待输出映射
     ;   n_depth   (int) - 当前嵌套深度
     ;   g_opt     (table) - 编码选项表
+    ;   l_p       (list) - 输出片段 tconc 头容器
     ;
     ; **返回**
-    ;   (str) - JSON 对象文本
+    ;   (list) - 追加对象片段后的 tconc 头容器
     if(ycCodec:::_MapSize(g_obj) == 0
-        "{}"
-        let((keys orig strs p pad padIn ks indent2)
+        tconc(l_p "{}")
+        let((orig strs pad padIn ks indent2 first)
             indent2 = g_opt["indent"]
-            keys = nil
-            foreach(k ycCodec:::_MapKeys(g_obj)
-                keys = tconc(keys k)
-            )
-            keys = car(keys)
             orig = makeTable("ycJsonKeys" ycCodec:::Missing)
             strs = nil
-            foreach(k keys
+            foreach(k ycCodec:::_MapKeys(g_obj)
                 ks = _KeyStr(k g_opt)
                 when(orig[ks] != ycCodec:::Missing
                     EncodeError("ycJson::Encode: duplicate object key %A after string conversion"
@@ -237,25 +268,46 @@ procedure(_EncodeTable(g_obj n_depth g_opt "gxg")  ; -> str
                 pad = _IndentStr(n_depth indent2)
                 padIn = _IndentStr(n_depth + 1 indent2)
             )
-            p = nil
-            foreach(ks2 strs
-                p = tconc(p
-                    if(indent2 > 0
-                        lsprintf("%s%s: %s"
-                            padIn
-                            _EncodeString(ks2)
-                            _EncodeValue(ycCodec:::_MapGet(g_obj orig[ks2]) n_depth + 1 g_opt)
-                        )
-                        lsprintf("%s:%s"
-                            _EncodeString(ks2)
-                            _EncodeValue(ycCodec:::_MapGet(g_obj orig[ks2]) n_depth + 1 g_opt)
-                        )
+            if(indent2 > 0
+            then
+                l_p = tconc(l_p "{\n")
+                first = t
+                foreach(ks2 strs
+                    unless(first
+                        l_p = tconc(l_p ",\n")
+                    )
+                    first = nil
+                    l_p = tconc(l_p padIn)
+                    l_p = tconc(l_p _EncodeString(ks2))
+                    l_p = tconc(l_p ": ")
+                    l_p = _EncodeValue(
+                        ycCodec:::_MapGet(g_obj orig[ks2])
+                        n_depth + 1
+                        g_opt
+                        l_p
                     )
                 )
-            )
-            if(indent2 > 0
-                lsprintf("{\n%s\n%s}" buildString(car(p) "\n") pad)
-                lsprintf("{%s}" buildString(car(p) ","))
+                l_p = tconc(l_p "\n")
+                l_p = tconc(l_p pad)
+                tconc(l_p "}")
+            else
+                l_p = tconc(l_p "{")
+                first = t
+                foreach(ks2 strs
+                    unless(first
+                        l_p = tconc(l_p ",")
+                    )
+                    first = nil
+                    l_p = tconc(l_p _EncodeString(ks2))
+                    l_p = tconc(l_p ":")
+                    l_p = _EncodeValue(
+                        ycCodec:::_MapGet(g_obj orig[ks2])
+                        n_depth + 1
+                        g_opt
+                        l_p
+                    )
+                )
+                tconc(l_p "}")
             )
         )
     )
@@ -303,27 +355,31 @@ procedure(Encode(g_val \@key (format "json") (indent nil) (sortKeys nil) (strict
         opt["maxDepth"] = maxDepth
         case(format
             (("json" "jsonc")
-                _EncodeValue(g_val 0 opt)
+                let((p)
+                    p = _EncodeValue(g_val 0 opt nil)
+                    buildString(car(p) "")
+                )
             )
             ("jsonl"
                 unless(listp(g_val)
                     ycException:::ArgumentError("ycJson::Encode: format \"jsonl\" expects a list")->raise(?context nil)
                 )
-                let((p item)
+                let((p)
                     ; jsonl 每条记录必须单行，?indent 不参与
                     opt["indent"] = 0
                     p = nil
                     foreach(item2 g_val
-                        p = tconc(p _EncodeValue(item2 0 opt))
-                    )
-                    item = buildString(car(p) "\n")
-                    cond(
-                        (item == "" "")
-                        (finalNewline
-                            strcat(item "\n")
+                        when(p
+                            p = tconc(p "\n")
                         )
-                        (t item)
+                        p = _EncodeValue(item2 0 opt p)
                     )
+                    when(p
+                        when(finalNewline
+                            p = tconc(p "\n")
+                        )
+                    )
+                    if(p buildString(car(p) "") "")
                 )
             )
             (t

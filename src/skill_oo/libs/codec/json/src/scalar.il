@@ -227,7 +227,7 @@ procedure(_Number(t_s n_i "tx")  ; -> list
     ;
     ; **返回**
     ;   (list) - (数值 下一位置)；整数走 fixnum（范围内），否则 flonum
-    let((len k c tok v num)
+    let((len k c tok isFloat)
         len = length(t_s)
         k = n_i
         c = _Code(t_s k)
@@ -253,6 +253,7 @@ procedure(_Number(t_s n_i "tx")  ; -> list
             _Error(t_s k "invalid number")
         )
         when(_Code(t_s k) == 46
+            isFloat = t
             k++
             unless(_Digitp(_Code(t_s k))
                 _Error(t_s if(k <= len k len) "invalid number")
@@ -263,6 +264,7 @@ procedure(_Number(t_s n_i "tx")  ; -> list
         )
         c = _Code(t_s k)
         when(c == 101 || c == 69
+            isFloat = t
             k++
             c = _Code(t_s k)
             when(c == 43 || c == 45
@@ -276,16 +278,18 @@ procedure(_Number(t_s n_i "tx")  ; -> list
             )
         )
         tok = substring(t_s n_i k - n_i)
-        if(pcreMatchp("[.eE]" tok)
-        then
+        if(isFloat
             list(atof(tok) k)
-        else
-            v = atof(tok)
-            if(v >= (-2147483647 - 1) && v <= 2147483647
-                num = atoi(tok)
-                num = v
+            if(length(tok) <= 9
+                list(atoi(tok) k)
+                let((v)
+                    v = atof(tok)
+                    if(v >= (-2147483647 - 1) && v <= 2147483647
+                        list(atoi(tok) k)
+                        list(v k)
+                    )
+                )
             )
-            list(num k)
         )
     )
 )
