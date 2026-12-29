@@ -10,6 +10,7 @@ Cadence SKILL++ 的集合库：当前提供保持插入顺序的键值字典 `yc
 + 键与值都可以是任意 SKILL 值；键的比较沿用原生 table 的规则：字符串与符号按内容，列表按结构，整数与浮点数视为不同键。
 + 键存在但值为 `nil` 与键不存在是两种状态：`has` 能区分，`get` 分别返回 `nil` 或抛出 `ycException::KeyError`。
 + 缺键读取默认抛出 `ycException::KeyError`；用 `?default` 指定返回值可改为返回给定值。
++ `get` 的结果是 `Dict` 时可继续 `->get(...)` 链式读取；需要整条路径共用缺键默认值或明确中间类型错误时使用 `getIn`。
 + 删除键后重新写入同一键，会排到顺序链末尾。
 + 键在写入后不应再修改；尤其是列表键，修改内容会改变查表结果。
 + `copy` 返回新的 `Dict`；`toTable` 返回原生 table 拷贝，table 本身不保留顺序。
@@ -42,6 +43,13 @@ d->get("missing")
 ; *Error* ycCollection::Dict->get: key not found: "missing"
 d->get("missing" ?default nil)
 ; => nil
+
+; 嵌套读取
+nested = ycCollection::Dict(list(list("server" ycCollection::Dict(list(list("host" "localhost"))))))
+nested->getIn(list("server" "host"))
+; => "localhost"
+nested->getIn(list("server" "tls") ?default "off")
+; => "off"
 
 ; 导出原生 table 拷贝
 tbl = d->toTable()
@@ -164,6 +172,47 @@ d->get("x" ?default "none")
 ; => "none"
 d->get("x")
 ; *Error* ycCollection::Dict->get: key not found: "x"
+```
+
+#### getIn <sub>`method`</sub>
+
+```text
+d->getIn(
+    g_keys
+    [ ?default g_default ]
+)
+=> any
+```
+
+按路径读取嵌套字典。`g_keys` 是键列表，按顺序从当前字典逐层读取；每层取到的值若还要继续向下读取，必须是 `Dict`。路径为空（`list()` 或 `nil`）时返回当前字典自身。
+
+任一层缺键时，指定了 `?default` 就原样返回给定值，否则抛出 `ycException::KeyError`；中途值不是 `Dict`（包括键存在但值为 `nil`）时抛出 `ycException::TypeError`，即使指定了 `?default` 也不会吞掉该类型错误。
+
+| 参数 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_keys | list | | 键路径列表；元素可以是任意键值，列表键本身需写成内层列表；空列表返回 `self`；不是列表时抛出 `ycException::ArgumentError` |
+| ?default g_default | any | | 可选，任一层缺键时的返回值；未指定（或传入共享标记 `ycLang::NoneArg`）时抛出 `ycException::KeyError` |
+
+```lisp
+d = ycCollection::Dict(list(
+    list("server" ycCollection::Dict(list(
+        list("host" "localhost")
+        list("nilv" nil)
+    )))
+    list("flags" ycCollection::Dict(list(list("debug" nil))))
+))
+d->getIn(list("server" "host"))
+; => "localhost"
+d->getIn(list("flags" "debug"))
+; => nil
+d->getIn(list("server" "tls") ?default "off")
+; => "off"
+d->getIn(list("server" "host" "x"))
+; => 抛出 ycException::TypeError（中途值不是 Dict）
+d->getIn(list("server" "missing"))
+; => 抛出 ycException::KeyError（key not found）
+d->getIn("server")
+; => 抛出 ycException::ArgumentError（路径不是列表）
 ```
 
 #### has <sub>`method`</sub>
@@ -396,6 +445,7 @@ tbl3["missing"]
 | 操作 | 复杂度 | 说明 |
 | --- | --- | --- |
 | `set` / `get` / `has` | O(1) | 原生 table 直接存取 |
+| `getIn` | O(深度) | 按键路径逐层查表，每层 O(1) |
 | `delete` | O(n) | 重建顺序链，保持剩余键的相对顺序 |
 | `keys` / `values` / `items` | O(n) | 按顺序生成新列表 |
 | `size` / `isEmpty` | O(1) | 读取计数器 |

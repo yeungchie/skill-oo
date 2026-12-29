@@ -43,6 +43,7 @@
 
 ### 语言辅助
 
++ [ycNamespace](namespace/README.md) —— 命名空间占位与函数/变量存在性断言。
 + [ycLang](lang/README.md) —— 作用域资源管理：`ycWith` 与对象进入/退出协议。
 + [ycException](exception/README.md) —— 对象化错误、语句级捕获/清理与按类分派。
 

@@ -306,6 +306,86 @@ let((d)
     _Assert(d->delete("a") == 1  "dict: delete returns old value")
 )
 
+; ---------- 13. getIn 路径读取 ----------
+
+let((d sub)
+    sub = ycCollection::Dict(list(
+        list("x" 1)
+        list("nested" ycCollection::Dict(list(list("y" 2))))
+        list("nilv" nil)
+    ))
+    d = ycCollection::Dict(list(
+        list("sub" sub)
+        list("num" 7)
+        list("nilv" nil)
+    ))
+    _Assert(d->getIn(list("sub" "x")) == 1  "dict: getIn reads nested value")
+    _Assert(d->getIn(list("sub" "nested" "y")) == 2  "dict: getIn reads deep path")
+    _Assert(d->getIn(list("sub" "nilv")) == nil  "dict: getIn final nil value")
+    _Assert(d->getIn(list("sub" "nilv") ?default "fallback") == nil
+        "dict: getIn existing nil value keeps nil")
+    _Assert(eq(d->getIn(list()) d)  "dict: getIn empty path returns self")
+    _Assert(eq(d->getIn(list("sub")) sub)  "dict: getIn final Dict returns same instance")
+    _Assert(d->get("sub")->get("x") == 1  "dict: get chain into nested dict still works")
+)
+
+let((d)
+    d = ycCollection::Dict(list(
+        list(list(1 2) "pair")
+        list(nil "nilkey")
+    ))
+    _Assert(d->getIn(list(list(1 2))) == "pair"  "dict: getIn accepts list key")
+    _Assert(d->getIn(list(nil)) == "nilkey"  "dict: getIn accepts nil key")
+)
+
+let((d)
+    d = ycCollection::Dict(list(
+        list("sub" ycCollection::Dict(list(list("x" 1))))
+        list("num" 7)
+        list("nilv" nil)
+    ))
+    _Assert(d->getIn(list("sub" "missing") ?default "none") == "none"
+        "dict: getIn ?default returns given value")
+    _Assert(d->getIn(list("missing" "x") ?default 0) == 0
+        "dict: getIn ?default covers missing intermediate key")
+    _Assert(d->getIn(list("missing") ?default nil) == nil
+        "dict: getIn ?default nil is allowed")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("sub" "missing")))
+        'ycException::KeyError "key not found"
+        "dict: getIn missing final key raises KeyError")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("missing" "x")))
+        'ycException::KeyError "key not found"
+        "dict: getIn missing intermediate key raises KeyError")
+    _AssertErrorClass(lambda(() d->getIn(list("missing") ?default 'ycLang:::NoneArg))
+        'ycException::KeyError
+        "dict: getIn explicit NoneArg keeps missing-key error")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("num" "x")))
+        'ycException::TypeError "expected Dict"
+        "dict: getIn non-Dict intermediate raises TypeError")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("num" "x") ?default 0))
+        'ycException::TypeError "expected Dict"
+        "dict: getIn ?default does not hide TypeError")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("nilv" "x") ?default 0))
+        'ycException::TypeError "expected Dict"
+        "dict: getIn nil intermediate raises TypeError")
+    _AssertErrorClassMsg(lambda(() d->getIn(list("sub" "x" "y")))
+        'ycException::TypeError "expected Dict"
+        "dict: getIn scalar final value cannot descend")
+)
+
+let((d)
+    d = ycCollection::Dict()
+    _AssertErrorClassMsg(lambda(() d->getIn("sub"))
+        'ycException::ArgumentError "path must be a list"
+        "dict: getIn rejects string path")
+    _AssertErrorClass(lambda(() d->getIn(7))
+        'ycException::ArgumentError
+        "dict: getIn rejects integer path")
+    _AssertErrorClass(lambda(() d->getIn('sub))
+        'ycException::ArgumentError
+        "dict: getIn rejects symbol path")
+)
+
 _TestChildDone = t
 
 ; END

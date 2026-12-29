@@ -1,4 +1,5 @@
 ycNamespace:::Require("ycLang")
+ycNamespace:::Require("ycException")
 
 useNamespace("ycCollection")
 
@@ -24,6 +25,37 @@ procedure(_MissingKey(g_obj t_method g_key g_default "gtgg")  ; -> any
             className(g_obj) t_method g_key)->raise(?context nil)
     )
     g_default
+)
+
+procedure(_GetIn(g_root l_path g_obj l_keys g_default "glglg")  ; -> any
+    ; 沿键路径逐层读取嵌套字典，缺键交给 ?default 契约，中途非 Dict 抛出 TypeError。
+    ;
+    ; **参数**
+    ;   g_root       (Dict) - 调用方字典对象，用于错误消息里的类名
+    ;   l_path       (list) - 完整键路径，用于错误消息
+    ;   g_obj        (any) - 当前层的值
+    ;   l_keys       (list) - 剩余键列表；空列表表示路径结束
+    ;   g_default    (any) - 缺键返回值；未指定时为共享标记 ycLang::NoneArg
+    ;
+    ; **返回**
+    ;   (any) - 路径末端的值；缺键时返回 g_default 或抛出 ycException::KeyError
+    prog((cur keys key)
+        cur = g_obj
+        keys = l_keys
+        while(keys
+            key = car(keys)
+            unless(classp(cur 'Dict)
+                ycException:::TypeError("%A->getIn: expected Dict before key %A in path %A, got %A"
+                    className(g_root) key l_path cur)->raise(?context nil)
+            )
+            unless(cur->has(key)
+                return(_MissingKey(g_root "getIn" key g_default))
+            )
+            cur = cur->get(key)
+            keys = cdr(keys)
+        )
+        return(cur)
+    )
 )
 
 ; ---------- Dict 数据桶 ----------
@@ -55,6 +87,7 @@ defclass(Dict () (
     ; 状态放在 initializeInstance 的闭包里（_DictData），不作为实例槽暴露。
     set()
     get()
+    getIn()
     has()
     delete()
     keys()
@@ -79,7 +112,7 @@ defmethod(printself (self(Dict))  ; -> str
 inScheme(
 defmethod(initializeInstance (self(Dict) \@optional g_items)
     ; 构造 Dict 实例时校验初始值，在闭包里建三件套并安装方法集：
-    ; set/get/has/delete/keys/values/items/size/isEmpty/clear/copy。
+    ; set/get/getIn/has/delete/keys/values/items/size/isEmpty/clear/copy。
     ;
     ; **参数**
     ;   g_items  (list|table|nil) - 初始二元列表或 table；默认 nil
@@ -141,6 +174,22 @@ defmethod(initializeInstance (self(Dict) \@optional g_items)
             else
                 _MissingKey(self "get" g_key default)
             )
+        )
+
+        self->getIn = lambda((g_keys \@key (default 'ycLang:::NoneArg) "gg")  ; -> any
+            ; 按路径读取嵌套字典；缺键按 ?default 契约处理，中途值不是 Dict 时抛出 TypeError。
+            ;
+            ; **参数**
+            ;   g_keys     (list) - 键路径列表；空列表（nil）返回 self
+            ;   ?default   (any) - 缺键时返回的值；默认未指定（缺键报错）
+            ;
+            ; **返回**
+            ;   (any) - 路径末端的值；缺键时为 ?default 的给定值；空路径为 self
+            when(g_keys && !listp(g_keys)
+                ycException:::ArgumentError("%A->getIn: path must be a list, got %A"
+                    className(self) g_keys)->raise(?context nil)
+            )
+            _GetIn(self g_keys self g_keys default)
         )
 
         self->has = lambda((g_key "g")  ; -> t | nil
