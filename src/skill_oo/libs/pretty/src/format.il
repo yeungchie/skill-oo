@@ -232,15 +232,15 @@ procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit g_seen "lxxxtxg
     ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
     prog((l_out t_out n_used n_count l_res l_hare g_cycle)
         when(n_limit <= 0
-            return(list("" 0))
+            return(list("" 0 nil))
         )
         l_out = tconc(nil "(")
         n_used = 1
         when(n_used >= n_limit
-            return(list(buildString(car(l_out) "") n_used))
+            return(list(buildString(car(l_out) "") n_used nil))
         )
         n_count = 0
         l_hare = l_list
@@ -249,7 +249,7 @@ procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit g_seen "lxxxtxg
                 l_out = tconc(l_out " ")
                 n_used++
                 when(n_used >= n_limit
-                    return(list(buildString(car(l_out) "") n_used))
+                    return(list(buildString(car(l_out) "") n_used nil))
                 )
             )
             l_res = _Flat(
@@ -284,7 +284,7 @@ procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit g_seen "lxxxtxg
             l_out = tconc(l_out ")")
             n_used++
         )
-        return(list(buildString(car(l_out) "") n_used))
+        return(list(buildString(car(l_out) "") n_used nil))
     )
 )
 
@@ -301,15 +301,15 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit g_seen "gxxxt
     ;   g_seen   (list)  - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
     prog((l_out t_out n_used n_count l_res)
         when(n_limit <= 0
-            return(list("" 0))
+            return(list("" 0 nil))
         )
         l_out = tconc(nil "{")
         n_used = 1
         when(n_used >= n_limit
-            return(list(buildString(car(l_out) "") n_used))
+            return(list(buildString(car(l_out) "") n_used nil))
         )
         n_count = 0
         prog(nil
@@ -369,9 +369,9 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit g_seen "gxxxt
         )
         t_out = buildString(car(l_out) "")
         when(n_used > n_limit
-            return(list(ycUtf8:::Slice(t_out 1 n_limit ?strict nil) n_limit))
+            return(list(ycUtf8:::Slice(t_out 1 n_limit ?strict nil) n_limit nil))
         )
-        return(list(t_out n_used))
+        return(list(t_out n_used nil))
     )
 )
 
@@ -388,20 +388,20 @@ procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg") 
     ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
     prog((t_out n_len)
         when(n_limit <= 0
-            return(list("" 0))
+            return(list("" 0 nil))
         )
         when(!null(g_value)
             && (listp(g_value) || tablep(g_value))
             && memq(g_value g_seen)
             t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
             when(t_out == nil
-                return(list("" 0))
+                return(list("" 0 nil))
             )
             n_len = ycUtf8:::CharCount(t_out ?strict nil)
-            return(list(t_out n_len))
+            return(list(t_out n_len nil))
         )
         cond(
             (null(g_value)
@@ -409,19 +409,20 @@ procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg") 
                     return(list(
                         ycUtf8:::Slice("nil" 1 n_limit ?strict nil)
                         n_limit
+                        nil
                     ))
                 )
-                return(list("nil" 3))
+                return(list("nil" 3 nil))
             )
             (listp(g_value)
                 if(n_depth <= 0
                 then
                     t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
                     when(t_out == nil
-                        return(list("" 0))
+                        return(list("" 0 nil))
                     )
                     n_len = ycUtf8:::CharCount(t_out ?strict nil)
-                    return(list(t_out n_len))
+                    return(list(t_out n_len nil))
                 else
                     return(_FlatList(
                         g_value n_depth n_items n_strlen t_ph n_limit
@@ -434,10 +435,10 @@ procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg") 
                 then
                     t_out = ycUtf8:::Slice(t_ph 1 n_limit ?strict nil)
                     when(t_out == nil
-                        return(list("" 0))
+                        return(list("" 0 nil))
                     )
                     n_len = ycUtf8:::CharCount(t_out ?strict nil)
-                    return(list(t_out n_len))
+                    return(list(t_out n_len nil))
                 else
                     return(_FlatTable(
                         g_value n_depth n_items n_strlen t_ph n_limit
@@ -951,7 +952,7 @@ procedure(_Render(g_value n_depth n_items n_strlen t_ph g_width t_indent t_pad n
     ;   g_seen   (list)    - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 [ASCII 快路标志])；文本最多 n_limit 个码点
     prog((n_avail t_out n_len)
         when(n_limit <= 0
             return(list("" 0))
