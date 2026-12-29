@@ -590,8 +590,12 @@ procedure(_TopDescription(g_err)  ; -> str
     ;
     ; **返回**
     ;   (str) - 可读的单行描述；超长消息按显示上限裁剪
-    let((text)
-        text = lsprintf("%A" className(g_err))
+    let((text t_name)
+        t_name = lsprintf("%A" className(g_err))
+        when(length(t_name) > 13 && substring(t_name 1 13) == "ycException::"
+            t_name = substring(t_name 14)
+        )
+        text = t_name
         when(g_err->context()
             text = lsprintf("%s @%s" text g_err->context())
         )

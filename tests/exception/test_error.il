@@ -353,8 +353,13 @@ let((e inner outer caught depthSym long1000 long1001 long1500 preview i zh d top
 
     _AssertErrorMsg(lambda(()
         ycException::IOError(long1500)->raise(?context nil)
-    ) "ycException::IOError | "
-        "raise: top-level long message keeps class prefix")
+    ) "*Error* IOError | "
+        "raise: top-level shortens ycException class prefix")
+
+    _AssertErrorMsg(lambda(()
+        ycException::IOError("ctx-show")->raise(?context "ycUser::Run")
+    ) "*Error* IOError @ycUser::Run | ctx-show"
+        "raise: top-level combines short class name and context")
 
     errset(ycException::Error("last-top")->raise() nil)
     _Assert(ycException::LastRaised()->message() == "last-top"

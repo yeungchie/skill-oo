@@ -13,7 +13,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 + `ycErrorCase` 按错误类分派，写法接近 `case`；分支先写具体子类，再写父类。
 + `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 + 参数类原生 `error()`（消息形如 `argument #N`、`argument for keyword` 或 `argument ... should be`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
-+ 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述。
++ 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述，`ycException` 命名空间的错误类省略 `ycException::` 前缀。
 + `printself` / `%A` 输出对象字段形式 `ycException::IOError(message="...", source="...", context=..., cause=..., details=...)`；`message` 字段超长时只显示前 1000 字节，`cause` 字段只显示原因对象的类名、不展开原因链。`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
 ## 快速上手
@@ -1401,12 +1401,12 @@ ycException::Error
 
 ## 边界
 
-+ 错误消息在对象中完整保留；`printself` / `%A` 的 `message` 字段与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。`printself` 的 `cause` 字段只显示类名；顶层文本只含类名、可选上下文与消息预览，不显示来源与原因链。
++ 错误消息在对象中完整保留；`printself` / `%A` 的 `message` 字段与顶层描述只显示前 1000 字节，超出部分标记为 `... (N bytes omitted)`。上限按字节计，纯 ASCII 即 1000 个字符；中文字符不会被截成半个。`printself` 的 `cause` 字段只显示类名；顶层文本只含类名、可选上下文与消息预览，不显示来源与原因链；`ycException` 命名空间的错误类在顶层显示时省略 `ycException::` 前缀，其他命名空间的错误类保留完整类名。
 + `details` 表按只读约定使用；换上下文重抛保留同一个表引用，不做深拷贝。需要独立副本时由调用方自行复制。
 + `LastRaised()` 只保留最近一次进入 `Raise` / `raise` 的错误对象；被 `ycTry` 捕获但未重抛的原生 `error()` 不更新记录。需要保留更早的错误时，应在处理器中自行复制或收集 `toSkill()` 快照。
 + 原生 `error()` 按消息中的 argstring 诊断格式区分：`argument #N`、`argument for keyword` 或 `argument ... should be` 包装为 `TypeError`，其余包装为 `NativeError`；自动包装时 `source()` 为 `nil`。
 + 没有完整调用栈：`context()` 只保留最近一次抛出点；自动上下文是尽力而为，取不到时为 `nil`。
-+ 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `ycException::IOError @上下文 | 消息` 的描述；文本只含类名、可选上下文与消息预览，不再只显示通用 throw 信息。此时无法再按类型捕获。
++ 顶层直接 `e->raise()` 没有活动 `ycTry` 时，会退化为原生 `error()`，输出形如 `IOError @上下文 | 消息` 的描述（`ycException` 命名空间的错误类省略前缀，其他命名空间保留完整类名）；文本只含类名、可选上下文与消息预览，不再只显示通用 throw 信息。此时无法再按类型捕获。
 + 需要按类型处理时，必须在外层使用 `ycTry`；`ycTry` 没有 `?except` 时会把错误继续抛出，最外层最终仍以原生错误显示具体描述。
 + 顶层没有活动 `ycTry` 时，`errset` 能拿到具体消息但拿不到错误对象；活动 `ycTry` 内再用 `errset` 截住 `Raise` 的 `throw` 时，`?except` 看不到该错误。不要用 `errset` 包住可能 `raise` 的调用。
 + `err(err)` 不能按标签捕获；本模块只用 `throw` 与内部标签。
