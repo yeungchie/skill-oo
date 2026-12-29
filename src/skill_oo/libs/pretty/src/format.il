@@ -232,8 +232,8 @@ procedure(_FlatList(l_list n_depth n_items n_strlen t_ph n_limit g_seen "lxxxtxg
     ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
-    prog((l_out t_out n_used n_count l_res l_hare g_cycle)
+    ;   (list) - (文本 码点数 nil)；文本最多 n_limit 个码点
+    prog((l_out n_used n_count l_res l_hare g_cycle)
         when(n_limit <= 0
             return(list("" 0 nil))
         )
@@ -301,7 +301,7 @@ procedure(_FlatTable(g_table n_depth n_items n_strlen t_ph n_limit g_seen "gxxxt
     ;   g_seen   (list)  - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 nil)；文本最多 n_limit 个码点
     prog((l_out t_out n_used n_count l_res)
         when(n_limit <= 0
             return(list("" 0 nil))
@@ -388,7 +388,7 @@ procedure(_Flat(g_value n_depth n_items n_strlen t_ph n_limit g_seen "gxxxtxg") 
     ;   g_seen   (list) - 祖先容器列表
     ;
     ; **返回**
-    ;   (list) - (文本 码点数 ASCII 快路标志)；文本最多 n_limit 个码点
+    ;   (list) - (文本 码点数 [ASCII 快路标志])；容器与占位符路径的第三项为 nil
     prog((t_out n_len)
         when(n_limit <= 0
             return(list("" 0 nil))
@@ -675,7 +675,7 @@ procedure(_FlatMeasure(g_value n_depth n_items n_strlen t_ph n_widthLimit n_char
                             )
                         )
                         when(g_widthOver
-                            return(list(-1 0))
+                            return(list(-1 n_c))
                         )
                         when(g_charStop
                             return(list(n_w n_c))
