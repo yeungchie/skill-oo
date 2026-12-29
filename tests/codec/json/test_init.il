@@ -48,7 +48,7 @@ procedure(_JsonMapSize(g_map "g")  ; -> int（table 或 Dict 的键值数）
     if(tablep(g_map) length(g_map) g_map->size())
 )
 
-_TestRun("ycJson" 272
+_TestRun("ycJson" 279
     "test_decode.il"
     "test_encode.il"
     "test_variants.il"

@@ -2,7 +2,7 @@ ycNamespace:::Require("ycCodec")
 
 useNamespace("ycJson")
 
-; 解码默认嵌套深度上限：实测约 900 层触语言栈上界，取 800 留安全余量；可用 ?maxDepth 调整。
+; 解码默认嵌套深度上限，取 800 留安全余量；可用 ?maxDepth 调整。
 _MaxDecodeDepth = 800
 
 
@@ -22,20 +22,22 @@ procedure(_SkipWs(t_s n_i g_relaxed "txg")  ; -> int
         len = length(t_s)
         stop = nil
         while(!stop && n_i <= len
-            c = _Code(t_s n_i)
+            c = charToInt(getchar(t_s n_i))
             cond(
                 (c == 32 || c == 9 || c == 10 || c == 13
                     n_i++
                 )
-                (g_relaxed && c == 47 && _Code(t_s n_i + 1) == 47
+                (g_relaxed && c == 47 && n_i < len && charToInt(getchar(t_s n_i + 1)) == 47
                     n_i = n_i + 2
-                    while(n_i <= len && _Code(t_s n_i) != 10
+                    while(n_i <= len && charToInt(getchar(t_s n_i)) != 10
                         n_i++
                     )
                 )
-                (g_relaxed && c == 47 && _Code(t_s n_i + 1) == 42
+                (g_relaxed && c == 47 && n_i < len && charToInt(getchar(t_s n_i + 1)) == 42
                     close = n_i + 2
-                    while(close <= len - 1 && !(_Code(t_s close) == 42 && _Code(t_s close + 1) == 47)
+                    while(close <= len - 1
+                            && !(charToInt(getchar(t_s close)) == 42
+                                && charToInt(getchar(t_s close + 1)) == 47)
                         close++
                     )
                     if(close <= len - 1
@@ -68,10 +70,11 @@ procedure(_Value(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
         when(n_depth > n_max
             _Error(t_s n_i lsprintf("nesting too deep (limit %d)" n_max))
         )
-        c = _Code(t_s n_i)
+        c = getchar(t_s n_i)
         when(!c
             _Error(t_s n_i "unexpected end of input")
         )
+        c = charToInt(c)
         case(c
             (34 _String(t_s n_i))
             (123 _Object(t_s n_i g_relaxed n_depth n_max))
@@ -80,7 +83,7 @@ procedure(_Value(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
             (102 _Literal(t_s n_i))
             (110 _Literal(t_s n_i))
             (t
-                if(c == 45 || _Digitp(c)
+                if(c == 45 || (c >= 48 && c <= 57)
                     _Number(t_s n_i)
                     _Error(t_s n_i "unexpected character")
                 )
@@ -105,26 +108,45 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
         k = _SkipWs(t_s n_i + 1 g_relaxed)
         obj = ycCodec:::_MapNew()
         done = nil
-        when(_Code(t_s k) == 125
+        c = getchar(t_s k)
+        c = when(c charToInt(c))
+        when(c == 125
             done = t
             k++
         )
         while(!done
-            k = _SkipWs(t_s k g_relaxed)
-            unless(_Code(t_s k) == 34
+            unless(c && c == 34
                 _Error(t_s k "expected string key")
             )
             r = _String(t_s k)
             key = car(r)
-            k = _SkipWs(t_s cadr(r) g_relaxed)
-            unless(_Code(t_s k) == 58
+            k = cadr(r)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+            when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                k = _SkipWs(t_s k g_relaxed)
+                c = getchar(t_s k)
+                c = when(c charToInt(c))
+            )
+            unless(c && c == 58
                 _Error(t_s k "expected ':'")
             )
-            k = _SkipWs(t_s k + 1 g_relaxed)
+            k++
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+            when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                k = _SkipWs(t_s k g_relaxed)
+            )
             r = _Value(t_s k g_relaxed n_depth + 1 n_max)
             ycCodec:::_MapSet(obj key car(r))
-            k = _SkipWs(t_s cadr(r) g_relaxed)
-            c = _Code(t_s k)
+            k = cadr(r)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+            when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                k = _SkipWs(t_s k g_relaxed)
+                c = getchar(t_s k)
+                c = when(c charToInt(c))
+            )
             case(c
                 (125
                     {
@@ -134,8 +156,15 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
                 )
                 (44
                     {
-                    k = _SkipWs(t_s k + 1 g_relaxed)
-                    when(g_relaxed && _Code(t_s k) == 125
+                    k++
+                    c = getchar(t_s k)
+                    c = when(c charToInt(c))
+                    when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                        k = _SkipWs(t_s k g_relaxed)
+                        c = getchar(t_s k)
+                        c = when(c charToInt(c))
+                    )
+                    when(g_relaxed && c == 125
                         done = t
                         k++
                     )
@@ -166,16 +195,23 @@ procedure(_Array(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
         k = _SkipWs(t_s n_i + 1 g_relaxed)
         res = nil
         done = nil
-        when(_Code(t_s k) == 93
+        c = getchar(t_s k)
+        c = when(c charToInt(c))
+        when(c == 93
             done = t
             k++
         )
         while(!done
-            k = _SkipWs(t_s k g_relaxed)
             r = _Value(t_s k g_relaxed n_depth + 1 n_max)
             res = tconc(res car(r))
-            k = _SkipWs(t_s cadr(r) g_relaxed)
-            c = _Code(t_s k)
+            k = cadr(r)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+            when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                k = _SkipWs(t_s k g_relaxed)
+                c = getchar(t_s k)
+                c = when(c charToInt(c))
+            )
             case(c
                 (93
                     {
@@ -185,8 +221,15 @@ procedure(_Array(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
                 )
                 (44
                     {
-                    k = _SkipWs(t_s k + 1 g_relaxed)
-                    when(g_relaxed && _Code(t_s k) == 93
+                    k++
+                    c = getchar(t_s k)
+                    c = when(c charToInt(c))
+                    when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+                        k = _SkipWs(t_s k g_relaxed)
+                        c = getchar(t_s k)
+                        c = when(c charToInt(c))
+                    )
+                    when(g_relaxed && c == 93
                         done = t
                         k++
                     )

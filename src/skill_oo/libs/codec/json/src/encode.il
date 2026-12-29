@@ -78,7 +78,7 @@ procedure(_EncodeString(t_s "t")  ; -> str
             p = nil
             when(0 < len
                 for(k 1 len
-                    c = _Code(t_s k)
+                    c = charToInt(getchar(t_s k))
                     cond(
                         (c == 34 || c == 92 || c < 32
                             {

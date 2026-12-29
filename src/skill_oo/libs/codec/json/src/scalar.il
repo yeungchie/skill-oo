@@ -21,7 +21,7 @@ procedure(_Hex4(t_s n_i "tx")  ; -> int
         )
         v = 0
         for(k n_i n_i + 3
-            c = _Code(t_s k)
+            c = charToInt(getchar(t_s k))
             cond(
                 (c >= 48 && c <= 57 d = c - 48)
                 (c >= 97 && c <= 102 d = c - 87)
@@ -85,7 +85,7 @@ procedure(_String(t_s n_i "tx")  ; -> list
             when(k > len
                 _Error(t_s k "unterminated string")
             )
-            c = _Code(t_s k)
+            c = charToInt(getchar(t_s k))
             case(c
                 (34
                     when(run < k
@@ -100,7 +100,7 @@ procedure(_String(t_s n_i "tx")  ; -> list
                     )
                     esc = k
                     k++
-                    c = _Code(t_s k)
+                    c = when(k <= len charToInt(getchar(t_s k)))
                     when(!c
                         _Error(t_s esc "unterminated string")
                     )
@@ -158,7 +158,9 @@ procedure(_String(t_s n_i "tx")  ; -> list
                             cp = _Hex4(t_s k + 1)
                             k = k + 5
                             when(cp >= 55296 && cp <= 56319
-                                unless(_Code(t_s k) == 92 && _Code(t_s k + 1) == 117
+                                unless(k + 1 <= len
+                                        && charToInt(getchar(t_s k)) == 92
+                                        && charToInt(getchar(t_s k + 1)) == 117
                                     _Error(t_s esc "invalid surrogate pair")
                                 )
                                 lo = _Hex4(t_s k + 2)
@@ -230,51 +232,57 @@ procedure(_Number(t_s n_i "tx")  ; -> list
     let((len k c tok isFloat)
         len = length(t_s)
         k = n_i
-        c = _Code(t_s k)
+        c = charToInt(getchar(t_s k))
         when(c == 45
             k++
-            c = _Code(t_s k)
+            c = when(k <= len charToInt(getchar(t_s k)))
         )
         cond(
             (c == 48
                 k++
+                c = when(k <= len charToInt(getchar(t_s k)))
+                when(c && c >= 48 && c <= 57
+                    _Error(t_s k "invalid number")
+                )
             )
-            (c >= 49 && c <= 57
+            (c && c >= 49 && c <= 57
                 k++
-                while(k <= len && _Digitp(_Code(t_s k))
+                c = when(k <= len charToInt(getchar(t_s k)))
+                while(c && c >= 48 && c <= 57
                     k++
+                    c = when(k <= len charToInt(getchar(t_s k)))
                 )
             )
             (t
                 _Error(t_s n_i "invalid number")
             )
         )
-        when(c == 48 && _Digitp(_Code(t_s k))
-            _Error(t_s k "invalid number")
-        )
-        when(_Code(t_s k) == 46
+        when(c == 46
             isFloat = t
             k++
-            unless(_Digitp(_Code(t_s k))
+            c = when(k <= len charToInt(getchar(t_s k)))
+            unless(c && c >= 48 && c <= 57
                 _Error(t_s if(k <= len k len) "invalid number")
             )
-            while(k <= len && _Digitp(_Code(t_s k))
+            while(c && c >= 48 && c <= 57
                 k++
+                c = when(k <= len charToInt(getchar(t_s k)))
             )
         )
-        c = _Code(t_s k)
         when(c == 101 || c == 69
             isFloat = t
             k++
-            c = _Code(t_s k)
+            c = when(k <= len charToInt(getchar(t_s k)))
             when(c == 43 || c == 45
                 k++
+                c = when(k <= len charToInt(getchar(t_s k)))
             )
-            unless(_Digitp(_Code(t_s k))
+            unless(c && c >= 48 && c <= 57
                 _Error(t_s if(k <= len k len) "invalid number")
             )
-            while(k <= len && _Digitp(_Code(t_s k))
+            while(c && c >= 48 && c <= 57
                 k++
+                c = when(k <= len charToInt(getchar(t_s k)))
             )
         )
         tok = substring(t_s n_i k - n_i)

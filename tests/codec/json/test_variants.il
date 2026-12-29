@@ -5,12 +5,16 @@ _Assert(ycJson::Decode("// c\n1" ?format "jsonc") == 1  "jsonc: leading line com
 _Assert(ycJson::Decode("/* c */ 1" ?format "jsonc") == 1  "jsonc: leading block comment")
 _AssertJsonDumpEq(ycJson::Decode("[1, /* c */ 2]" ?format "jsonc") list(1 2)  "jsonc: block comment inside array")
 _Assert(let((t_v) t_v = ycJson::Decode("{ \"a\" /* c */ : /* c */ 1 }" ?format "jsonc") _JsonMapGet(t_v "a") == 1)  "jsonc: comments between tokens")
+_Assert(let((t_v) t_v = ycJson::Decode("{ \"a\"\n : \t 1 }" ?format "jsonc") _JsonMapGet(t_v "a") == 1)  "jsonc: whitespace around colon")
 _Assert(ycJson::Decode("\"a//b\"" ?format "jsonc") == "a//b"  "jsonc: comment marker inside string")
 _Assert(ycJson::Decode("[] // c" ?format "jsonc") == nil  "jsonc: comment after empty array")
 
 ; --- jsonc：尾逗号 ---
 _AssertJsonDumpEq(ycJson::Decode("[1,2,]" ?format "jsonc") list(1 2)  "jsonc: trailing comma array")
+_AssertJsonDumpEq(ycJson::Decode("[1,\n // c\n 2]" ?format "jsonc") list(1 2)  "jsonc: line comment after comma")
+_AssertJsonDumpEq(ycJson::Decode("[1, /* c */ ]" ?format "jsonc") list(1)  "jsonc: trailing comma with block comment")
 _Assert(let((t_v) t_v = ycJson::Decode("{\"a\":1,}" ?format "jsonc") _JsonMapGet(t_v "a") == 1)  "jsonc: trailing comma object")
+_Assert(let((t_v) t_v = ycJson::Decode("{\"a\":1, /* c */ }" ?format "jsonc") _JsonMapGet(t_v "a") == 1)  "jsonc: object trailing comma with block comment")
 _AssertError(lambda(() ycJson::Decode("[1,,]" ?format "jsonc"))  "jsonc: still rejects double comma")
 _AssertError(lambda(() ycJson::Decode("[,]" ?format "jsonc"))  "jsonc: rejects leading comma")
 _AssertError(lambda(() ycJson::Decode("{,}" ?format "jsonc"))  "jsonc: rejects leading comma in object")

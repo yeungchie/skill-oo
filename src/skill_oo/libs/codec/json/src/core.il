@@ -19,17 +19,6 @@ procedure(_Code(t_s n_i "tx")  ; -> int | nil
     )
 )
 
-procedure(_Digitp(g_c "g")  ; -> t | nil
-    ; 判断字符码是否为 ASCII 数字（nil 安全）。
-    ;
-    ; **参数**
-    ;   g_c  (any) - 字符码或 nil
-    ;
-    ; **返回**
-    ;   (t|nil) - 48..57 时为 t，否则 nil
-    g_c && g_c >= 48 && g_c <= 57
-)
-
 procedure(_LineCol(t_s n_i "tx")  ; -> list
     ; 按字节索引计算行列：行/列均 1-based，列按行内字节偏移。
     ;
@@ -44,7 +33,7 @@ procedure(_LineCol(t_s n_i "tx")  ; -> list
         last = 0
         when(1 < n_i
             for(k 1 n_i - 1
-                when(_Code(t_s k) == 10
+                when(charToInt(getchar(t_s k)) == 10
                     line++
                     last = k
                 )

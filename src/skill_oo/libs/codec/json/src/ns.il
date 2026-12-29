@@ -29,7 +29,6 @@ addToNamespace("ycJson"
 
         ; core.il
         _Code  ; proc
-        _Digitp  ; proc
         _LineCol  ; proc
         _Error  ; proc
         _Build  ; proc
