@@ -96,6 +96,13 @@ _Assert(
     "format: maxString unicode"
 )
 _Assert(
+    ycPretty::Format(
+        strcat(intToChar(255) intToChar(255))
+        ?maxString 1
+    ) == strcat("\"" ycUtf8:::Encode(list(65533)) "...\"")
+    "format: maxString invalid utf8"
+)
+_Assert(
     ycPretty::Format(list(1 2 3) ?maxItems 1 ?placeholder "~") == "(1 ~)"
     "format: placeholder list"
 )
