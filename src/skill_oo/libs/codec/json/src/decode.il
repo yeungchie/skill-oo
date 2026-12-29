@@ -54,7 +54,7 @@ procedure(_SkipWs(t_s n_i g_relaxed "txg")  ; -> int
     )
 )
 
-procedure(_Value(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
+procedure(_Value(t_s n_i g_relaxed n_depth n_max g_c "txgxxg")  ; -> list
     ; 解析任意值：按首字符派发到字符串/对象/数组/字面量/数字。
     ;
     ; **参数**
@@ -63,30 +63,24 @@ procedure(_Value(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
     ;   g_relaxed  (t|nil) - jsonc 放宽开关
     ;   n_depth    (int) - 当前嵌套深度（顶层值 0）
     ;   n_max      (int) - 最大嵌套深度
+    ;   g_c        (int|nil) - 已读取的首字符码；nil 表示已到串尾
     ;
     ; **返回**
     ;   (list) - (值 下一位置)；深度超限或字符非法报错
-    let((c)
-        when(n_depth > n_max
-            _Error(t_s n_i lsprintf("nesting too deep (limit %d)" n_max))
-        )
-        c = getchar(t_s n_i)
-        when(!c
-            _Error(t_s n_i "unexpected end of input")
-        )
-        c = charToInt(c)
-        case(c
-            (34 _String(t_s n_i))
-            (123 _Object(t_s n_i g_relaxed n_depth n_max))
-            (91 _Array(t_s n_i g_relaxed n_depth n_max))
-            (116 _Literal(t_s n_i))
-            (102 _Literal(t_s n_i))
-            (110 _Literal(t_s n_i))
-            (t
-                if(c == 45 || (c >= 48 && c <= 57)
-                    _Number(t_s n_i)
-                    _Error(t_s n_i "unexpected character")
-                )
+    when(!g_c
+        _Error(t_s n_i "unexpected end of input")
+    )
+    case(g_c
+        (34 _String(t_s n_i))
+        (123 _Object(t_s n_i g_relaxed n_depth n_max))
+        (91 _Array(t_s n_i g_relaxed n_depth n_max))
+        (116 _Literal(t_s n_i g_c))
+        (102 _Literal(t_s n_i g_c))
+        (110 _Literal(t_s n_i g_c))
+        (t
+            if(g_c == 45 || (g_c >= 48 && g_c <= 57)
+                _Number(t_s n_i g_c)
+                _Error(t_s n_i "unexpected character")
             )
         )
     )
@@ -104,12 +98,17 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
     ;
     ; **返回**
     ;   (list) - (Dict 闭括号后一位置)
-    let((k c r key obj done)
-        k = _SkipWs(t_s n_i + 1 g_relaxed)
+    let((k c r key obj done depthChecked)
+        k = n_i + 1
         obj = ycCodec:::_MapNew()
         done = nil
         c = getchar(t_s k)
         c = when(c charToInt(c))
+        when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+            k = _SkipWs(t_s k g_relaxed)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+        )
         when(c == 125
             done = t
             k++
@@ -136,9 +135,17 @@ procedure(_Object(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
             c = when(c charToInt(c))
             when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
                 k = _SkipWs(t_s k g_relaxed)
+                c = getchar(t_s k)
+                c = when(c charToInt(c))
             )
-            r = _Value(t_s k g_relaxed n_depth + 1 n_max)
-            ycCodec:::_MapSet(obj key car(r))
+            unless(depthChecked
+                when(n_depth + 1 > n_max
+                    _Error(t_s k lsprintf("nesting too deep (limit %d)" n_max))
+                )
+                depthChecked = t
+            )
+            r = _Value(t_s k g_relaxed n_depth + 1 n_max c)
+            obj->set(key car(r))
             k = cadr(r)
             c = getchar(t_s k)
             c = when(c charToInt(c))
@@ -192,17 +199,25 @@ procedure(_Array(t_s n_i g_relaxed n_depth n_max "txgxx")  ; -> list
     ; **返回**
     ;   (list) - (列表或 nil 闭括号后一位置)
     let((k c res r done)
-        k = _SkipWs(t_s n_i + 1 g_relaxed)
+        k = n_i + 1
         res = nil
         done = nil
         c = getchar(t_s k)
         c = when(c charToInt(c))
+        when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+            k = _SkipWs(t_s k g_relaxed)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+        )
         when(c == 93
             done = t
             k++
         )
+        when(!done && n_depth + 1 > n_max
+            _Error(t_s k lsprintf("nesting too deep (limit %d)" n_max))
+        )
         while(!done
-            r = _Value(t_s k g_relaxed n_depth + 1 n_max)
+            r = _Value(t_s k g_relaxed n_depth + 1 n_max c)
             res = tconc(res car(r))
             k = cadr(r)
             c = getchar(t_s k)
@@ -254,12 +269,22 @@ procedure(_DecodeText(t_s g_relaxed n_max "tgx")  ; -> any
     ;
     ; **返回**
     ;   (any) - 解析产物
-    let((k r val)
-        k = _SkipWs(t_s 1 g_relaxed)
-        r = _Value(t_s k g_relaxed 0 n_max)
+    let((len k r val c)
+        len = length(t_s)
+        k = 1
+        c = when(0 < len charToInt(getchar(t_s 1)))
+        when(c == 32 || c == 9 || c == 10 || c == 13 || (g_relaxed && c == 47)
+            k = _SkipWs(t_s 1 g_relaxed)
+            c = getchar(t_s k)
+            c = when(c charToInt(c))
+        )
+        r = _Value(t_s k g_relaxed 0 n_max c)
         val = car(r)
-        k = _SkipWs(t_s cadr(r) g_relaxed)
-        when(k <= length(t_s)
+        k = cadr(r)
+        when(k <= len
+            k = _SkipWs(t_s k g_relaxed)
+        )
+        when(k <= len
             _Error(t_s k "unexpected trailing characters")
         )
         val

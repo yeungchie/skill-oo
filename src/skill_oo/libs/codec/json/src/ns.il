@@ -28,7 +28,6 @@ addToNamespace("ycJson"
         _EncodeTable  ; proc
 
         ; core.il
-        _Code  ; proc
         _LineCol  ; proc
         _Error  ; proc
         _Build  ; proc
@@ -42,7 +41,6 @@ addToNamespace("ycJson"
 
         ; jsonl.il
         _LineSplit  ; proc
-        _LineBlankp  ; proc
         _Newlines  ; proc
         _DecodeLines  ; proc
     ))

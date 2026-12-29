@@ -17,29 +17,6 @@ procedure(_LineSplit(t_s "t")  ; -> list
     )
 )
 
-procedure(_LineBlankp(t_line "t")  ; -> t | nil
-    ; 判断一行是否全为空（空格/制表/回车）。
-    ;
-    ; **参数**
-    ;   t_line  (str) - 行文本（不含 \n）
-    ;
-    ; **返回**
-    ;   (t|nil) - 全空白或空串时为 t
-    let((len k c blank)
-        blank = t
-        len = length(t_line)
-        k = 1
-        while(blank && k <= len
-            c = _Code(t_line k)
-            unless(c == 32 || c == 9 || c == 13
-                blank = nil
-            )
-            k++
-        )
-        blank
-    )
-)
-
 procedure(_Newlines(n_n "x")  ; -> str
     ; 生成 n_n 个换行符组成的串（jsonl 错误路径的行号前缀）。
     ;
@@ -74,24 +51,36 @@ procedure(_DecodeLines(t_str n_max "tx")  ; -> list
     ;
     ; **返回**
     ;   (list) - 按行序的解码产物列表；无有效行时为 nil
-    let((lines res r line idx)
+    let((lines res line idx ok lineLen linePos lineChar blank)
         lines = _LineSplit(t_str)
         res = nil
         idx = 0
-        while(lines
-            line = car(lines)
-            idx++
-            unless(_LineBlankp(line)
-                r = errset(_DecodeText(line nil n_max) nil)
-                if(r
-                    res = tconc(res car(r))
-                    ; 行内报错：以等长换行前缀重跑，令错误行列指向原始行号
-                    _DecodeText(strcat(_Newlines(idx - 1) line) nil n_max)
+        ok = errset(
+            while(lines
+                line = car(lines)
+                idx++
+                lineLen = length(line)
+                linePos = 1
+                blank = t
+                while(blank && linePos <= lineLen
+                    lineChar = charToInt(getchar(line linePos))
+                    unless(lineChar == 32 || lineChar == 9 || lineChar == 13
+                        blank = nil
+                    )
+                    linePos++
                 )
+                unless(blank
+                    res = tconc(res _DecodeText(line nil n_max))
+                )
+                lines = cdr(lines)
             )
-            lines = cdr(lines)
+            nil
         )
-        car(res)
+        if(ok
+            car(res)
+            ; 行内报错：以等长换行前缀重跑，令错误行列指向原始行号
+            _DecodeText(strcat(_Newlines(idx - 1) line) nil n_max)
+        )
     )
 )
 

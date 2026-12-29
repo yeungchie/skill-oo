@@ -2,23 +2,6 @@ useNamespace("ycJson")
 
 ; ---------- 基础工具 ----------
 
-procedure(_Code(t_s n_i "tx")  ; -> int | nil
-    ; 取字节索引处的字符码（1-based）；索引越界返回 nil。
-    ;
-    ; **参数**
-    ;   t_s  (str) - 输入串
-    ;   n_i  (int) - 1-based 字节索引
-    ;
-    ; **返回**
-    ;   (int|nil) - 该字节的字符码；越界时为 nil
-    let((c)
-        c = getchar(t_s n_i)
-        when(c
-            charToInt(c)
-        )
-    )
-)
-
 procedure(_LineCol(t_s n_i "tx")  ; -> list
     ; 按字节索引计算行列：行/列均 1-based，列按行内字节偏移。
     ;

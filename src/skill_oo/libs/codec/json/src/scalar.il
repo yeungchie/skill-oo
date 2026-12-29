@@ -44,7 +44,7 @@ procedure(_Utf8Str(n_cp "x")  ; -> str
     ;   (str) - UTF-8 字节串
     cond(
         (n_cp < 128
-            strcat(intToChar(n_cp))
+            intToChar(n_cp)
         )
         (n_cp < 2048
             strcat(intToChar(192 + n_cp/64) intToChar(128 + remainder(n_cp 64)))
@@ -81,15 +81,14 @@ procedure(_String(t_s n_i "tx")  ; -> list
         k = n_i + 1
         run = k
         done = nil
-        while(!done
-            when(k > len
-                _Error(t_s k "unterminated string")
-            )
+        while(!done && k <= len
             c = charToInt(getchar(t_s k))
             case(c
                 (34
-                    when(run < k
-                        p = tconc(p substring(t_s run k - run))
+                    when(p
+                        when(run < k
+                            p = tconc(p substring(t_s run k - run))
+                        )
                     )
                     done = t
                 )
@@ -125,31 +124,31 @@ procedure(_String(t_s n_i "tx")  ; -> list
                         )
                         (98
                             {
-                            p = tconc(p strcat(intToChar(8)))
+                            p = tconc(p intToChar(8))
                             k++
                             }
                         )
                         (102
                             {
-                            p = tconc(p strcat(intToChar(12)))
+                            p = tconc(p intToChar(12))
                             k++
                             }
                         )
                         (110
                             {
-                            p = tconc(p strcat(intToChar(10)))
+                            p = tconc(p intToChar(10))
                             k++
                             }
                         )
                         (114
                             {
-                            p = tconc(p strcat(intToChar(13)))
+                            p = tconc(p intToChar(13))
                             k++
                             }
                         )
                         (116
                             {
-                            p = tconc(p strcat(intToChar(9)))
+                            p = tconc(p intToChar(9))
                             k++
                             }
                         )
@@ -191,27 +190,40 @@ procedure(_String(t_s n_i "tx")  ; -> list
                 )
             )
         )
-        list(_Build(p) k + 1)
+        when(!done
+            _Error(t_s k "unterminated string")
+        )
+        list(
+            if(p
+                _Build(p)
+                if(k == n_i + 1
+                    ""
+                    substring(t_s n_i + 1 k - n_i - 1)
+                )
+            )
+            k + 1
+        )
     )
 )
 
-procedure(_Literal(t_s n_i "tx")  ; -> list
+procedure(_Literal(t_s n_i g_c "txg")  ; -> list
     ; 在位置处匹配 true/false/null 字面量（大小写敏感）。
     ;
     ; **参数**
     ;   t_s  (str) - 输入串
     ;   n_i  (int) - 字面量首字符位置
+    ;   g_c  (int|nil) - 已读取的字面量首字符码
     ;
     ; **返回**
     ;   (list) - (值 下一位置)；值分别为 ycCodec::True、ycCodec::False、ycCodec::Null
     cond(
-        (substring(t_s n_i 4) == "true"
+        (g_c == 116 && substring(t_s n_i 4) == "true"
             list(ycCodec:::True n_i + 4)
         )
-        (substring(t_s n_i 5) == "false"
+        (g_c == 102 && substring(t_s n_i 5) == "false"
             list(ycCodec:::False n_i + 5)
         )
-        (substring(t_s n_i 4) == "null"
+        (g_c == 110 && substring(t_s n_i 4) == "null"
             list(ycCodec:::Null n_i + 4)
         )
         (t
@@ -220,19 +232,20 @@ procedure(_Literal(t_s n_i "tx")  ; -> list
     )
 )
 
-procedure(_Number(t_s n_i "tx")  ; -> list
+procedure(_Number(t_s n_i g_c "txg")  ; -> list
     ; 按 JSON 语法扫描数字：严格校验整数/小数/指数写法，超 fixnum 范围回 flonum。
     ;
     ; **参数**
     ;   t_s  (str) - 输入串
     ;   n_i  (int) - 数字首字符位置（'-' 或数字）
+    ;   g_c  (int|nil) - 已读取的数字首字符码
     ;
     ; **返回**
     ;   (list) - (数值 下一位置)；整数走 fixnum（范围内），否则 flonum
     let((len k c tok isFloat)
         len = length(t_s)
         k = n_i
-        c = charToInt(getchar(t_s k))
+        c = g_c
         when(c == 45
             k++
             c = when(k <= len charToInt(getchar(t_s k)))
