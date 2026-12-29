@@ -34,6 +34,13 @@ let((res path dir)
         )
         loadi(strcat(dir "../../src/skill_oo/libs/exception/load.il"))
     )
+    unless(and(
+            findNamespace("ycIO")
+            findSymbol("Open" ?namespace "ycIO")
+            fboundp(findSymbol("Open" ?namespace "ycIO"))
+        )
+        loadi(strcat(dir "../../src/skill_oo/libs/io/load.il"))
+    )
     _TestDir = dir
     unless(fboundp('_TestRun)
         loadi(strcat(_TestDir "../kit.il"))

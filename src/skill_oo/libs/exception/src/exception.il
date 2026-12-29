@@ -55,13 +55,15 @@ defclass(Error () (
     cause()
     details()
     raise()
+    warn()
+    print()
     toSkill()
 ))
 
 
 inScheme(
 procedure(_InstallError(self "g")  ; -> t
-    ; 安装 Error 及其子类共用的访问器与抛出方法。
+    ; 安装 Error 及其子类共用的访问器、输出与抛出方法。
     ;
     ; **参数**
     ;   self  (Error) - 错误实例
@@ -115,6 +117,64 @@ procedure(_InstallError(self "g")  ; -> t
         ; **返回**
         ;   (never) - 总是抛出错误对象，不返回
         Raise(self ?context context)
+    )
+    self->warn = lambda(()  ; -> self
+        ; 以原生 warn 队列输出当前错误描述，不抛出；描述末尾追加换行。
+        ;
+        ; **返回**
+        ;   (Error) - self
+        warn("%s\n" _TopDescription(self))
+        self
+    )
+    self->print = lambda((\@optional g_port "g")  ; -> self
+        ; 将当前错误描述写入输出端口，末尾追加换行，不抛出错误对象本身。
+        ;
+        ; **参数**
+        ;   g_port  (any) - 可选输出端口；省略或 nil 写 poport；支持原生输出端口与 ycIO 端口
+        ;
+        ; **返回**
+        ;   (Error) - self
+        let((t_text g_sym g_cls g_ok)
+            t_text = strcat(_TopDescription(self) "\n")
+            cond(
+                (g_port == nil
+                    unless(errset(printf("%s" t_text) nil)
+                        WriteError("%A->print: write to poport failed"
+                            className(self))->raise(?context nil)
+                    )
+                )
+                (portp(g_port)
+                    unless(outportp(g_port)
+                        _Fail("%A->print: expected an output port, got %A"
+                            className(self) g_port)
+                    )
+                    unless(errset(fprintf(g_port "%s" t_text) nil)
+                        WriteError("%A->print: port write failed"
+                            className(self))->raise(?context nil)
+                    )
+                )
+                (t
+                    g_sym = when(findNamespace("ycIO")
+                        findSymbol("Port" ?namespace "ycIO")
+                    )
+                    g_cls = when(g_sym errset(findClass(g_sym) nil))
+                    g_ok = g_cls && classp(g_port car(g_cls))
+                    unless(g_ok
+                        g_sym = when(findNamespace("ycIO")
+                            findSymbol("StringPort" ?namespace "ycIO")
+                        )
+                        g_cls = when(g_sym errset(findClass(g_sym) nil))
+                        g_ok = g_cls && classp(g_port car(g_cls))
+                    )
+                    unless(g_ok
+                        _Fail("%A->print: expected an output port or ycIO port, got %A"
+                            className(self) g_port)
+                    )
+                    g_port->write(t_text)
+                )
+            )
+            self
+        )
     )
     self->toSkill = lambda((\@key (includeDetails nil))  ; -> list
         ; 返回错误快照。

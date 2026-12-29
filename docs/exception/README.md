@@ -13,7 +13,7 @@ Cadence SKILL++ 的对象化错误与语句级捕获库：错误携带类别、�
 + `ycErrorCase` 按错误类分派，写法接近 `case`；分支先写具体子类，再写父类。
 + `ycExceptionDef` 一行定义自定义错误类与构造器；类名必须先登记进所在模块的命名空间。
 + 参数类原生 `error()`（消息形如 `argument #N`、`argument for keyword` 或 `argument ... should be`）自动包装为 `TypeError`；其余原生 `error()` 包装为 `NativeError`；外来 `throw` 包装为 `ControlError`。原始载荷不可恢复。
-+ 错误模块不主动打印或记录日志；顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述，`ycException` 命名空间的错误类省略 `ycException::` 前缀。
++ 错误模块本身不主动打印或记录日志；需要输出时显式调用 `warn` / `print`。顶层没有 `ycTry` 时由 `Raise` 退化为原生 `error()` 输出描述，`ycException` 命名空间的错误类省略 `ycException::` 前缀。
 + `printself` / `%A` 输出对象字段形式 `ycException::IOError(message="...", source="...", context=..., cause=..., details=...)`；`message` 字段超长时只显示前 1000 字节，`cause` 字段只显示原因对象的类名、不展开原因链。`LastRaised()` 可取回最近一次抛出的完整错误对象。
 
 ## 快速上手
@@ -234,6 +234,53 @@ ycTry(
         e->context()
 )
 ; => "ycRun"
+```
+
+##### print <sub>`method`</sub>
+
+```text
+e->print(
+    [ g_port ]
+)
+=> ycException::Error
+```
+
+把顶层错误描述（形如 `IOError @上下文 | 消息`，`ycException` 命名空间的错误类省略 `ycException::` 前缀）写入输出端口，末尾追加换行；不抛出错误对象本身。`g_port` 省略或为 `nil` 时写 `poport`；支持原生输出端口（如 `poport`、`errport`、`woport`、`outfile` 返回的文件端口）以及 `ycIO::Port` / `ycIO::StringPort`。端口不是输出端口或类型不支持时抛出 `ycException::ArgumentError`；写入失败抛出 `ycException::WriteError`；`ycIO` 包装端口自身的状态错误原样抛出。返回 `self`，支持链式调用。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_port | port / ycIO::Port / ycIO::StringPort / nil | nil | 可选输出端口；省略或 `nil` 写 `poport`；非输出端口或非法类型抛出 `ycException::ArgumentError` |
+
+**例程**
+
+```lisp
+e = ycException::IOError("cannot open")
+w = ycIO::ToString()
+e->print(w)
+w->close()
+w->text()
+; => "IOError | cannot open\n"
+
+e->print(errport)
+; 将 "IOError | cannot open\n" 写入 errport
+```
+
+##### warn <sub>`method`</sub>
+
+```text
+e->warn()
+=> ycException::Error
+```
+
+使用原生 `warn` 队列输出顶层错误描述，末尾追加换行；不抛出错误对象。顶层返回后由系统显示为 `*WARNING* IOError @上下文 | 消息`（`ycException` 命名空间的错误类省略前缀），可用 `muffleWarnings` / `getMuffleWarnings` 控制或读取。返回 `self`，支持链式调用。
+
+**例程**
+
+```lisp
+ycException::ValueError("bad value")->warn()
+; 顶层显示：*WARNING* ValueError | bad value
 ```
 
 ##### toSkill <sub>`method`</sub>

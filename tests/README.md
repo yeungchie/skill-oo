@@ -52,7 +52,7 @@ subprocess 套件同理：首次加载时先在未加载 `ycQueue` / `ycString` 
 
 > 修改某个 `src/skill_oo/libs/<模块>/src/` 后必须**重启 CIW** 再跑对应 `load.il`：同一会话内已加载过对应库时，`load.il` 会打印提示并复用内存中的旧代码，改动静默无效。
 
-pathlib、io、regex、log 与 sqlite 套件会在 cwd 下创建并清理各自的临时夹具；subprocess 套件直接运行短命令，codec、utf8、string、units、radix、textwrap、tabulate、pretty、datetime、lang、exception、namespace、queue 与 collection 套件仅做内存运算，均无夹具。
+pathlib、io、regex、log、exception 与 sqlite 套件会在 cwd 下创建并清理各自的临时夹具；subprocess 套件直接运行短命令，codec、utf8、string、units、radix、textwrap、tabulate、pretty、datetime、lang、namespace、queue 与 collection 套件仅做内存运算，均无夹具。
 
 ## 套件结果
 
