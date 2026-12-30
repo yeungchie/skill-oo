@@ -228,6 +228,71 @@ self->rglob = lambda((t_pattern "t")  ; -> list[Path] | nil
     _GlobPattern(self strcat("**/" t_pattern) "rglob")
 )
 
+self->globUp = lambda((g_pattern \@key first "gg")  ; -> list[Path] | nil
+    ; 从当前路径向上逐级按 glob 模式匹配直接子项，按由近及远的顺序返回全部命中的相对路径。
+    ;
+    ; 起点为本路径；本路径是已存在的普通文件时从其父目录开始。每级目录的直接
+    ; 子项按 fnmatch 规则匹配 g_pattern（*、?、字符类 [seq]/[!seq]；点开头名不特殊；
+    ; 模式针对单个条目名，不含 /），再沿 parent() 上移到文件系统根；按词法查找，
+    ; 不解析符号链接与 ".."。
+    ; 返回路径相对于起点目录：同一目录命中为 "<匹配路径>"，上一级为 "../<匹配路径>"，
+    ; 再上一级为 "../../<匹配路径>"。同一层命中按路径字符串升序排列。
+    ;
+    ; **参数**
+    ;   g_pattern  (str) - 单个条目名的 glob 模式；非字符串、空串、"."、".." 或含 "/" 抛出 ycException::ArgumentError
+    ;   first      (t|nil) - 默认 nil 返回全部命中；t 时找到首个命中即停止，仅返回该条目（仍为单元素列表）
+    ;
+    ; **返回**
+    ;   (list[Path]|nil) - 从起点目录到根依次命中的相对路径列表；无命中返回 nil
+    let((p_start p_dir p_up t_prefix l_res l_levelStrs t_rel)
+        unless(stringp(g_pattern)
+            _error("globUp" "expected string, got %A" g_pattern
+                ?errorClass 'ycException::ArgumentError)
+        )
+        when(g_pattern == "" || g_pattern == "." || g_pattern == ".." || index(g_pattern "/") != nil
+            _error("globUp" "Invalid pattern '%s'" g_pattern
+                ?errorClass 'ycException::ArgumentError)
+        )
+        p_start = if(self->isFile()
+            self->parent()
+            self
+        )
+        p_dir = p_start->absolute()
+        t_prefix = ""
+        while(p_dir
+            l_levelStrs = nil
+            foreach(t_name _DirNames(p_dir->str())
+                when(_Fnmatch1(t_name g_pattern)
+                    l_levelStrs = tconc(l_levelStrs t_name)
+                )
+            )
+            when(car(l_levelStrs)
+                l_levelStrs = sort(car(l_levelStrs) 'alphalessp)
+                when(first
+                    l_levelStrs = list(car(l_levelStrs))
+                )
+                foreach(t_rel l_levelStrs
+                    l_res = tconc(l_res Path(strcat(t_prefix t_rel)))
+                )
+                when(first
+                    p_dir = nil
+                )
+            )
+            when(p_dir
+                p_up = p_dir->parent()
+                if(p_up->str() == p_dir->str()
+                    then
+                    p_dir = nil
+                    else
+                    p_dir = p_up
+                    t_prefix = strcat("../" t_prefix)
+                )
+            )
+        )
+        car(l_res)
+    )
+)
+
 ))
 
 

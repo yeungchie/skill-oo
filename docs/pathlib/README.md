@@ -1504,7 +1504,7 @@ p->iterdir()
 ycPathLib::Path(".")->iterdir()  ; => (...)
 ```
 
-#### glob 与 rglob
+#### glob 系列
 
 ##### glob <sub>`method`</sub>
 
@@ -1566,6 +1566,42 @@ p->rglob(t_pattern)
 
 ```lisp
 ycPathLib::Path("src")->rglob("*.il")  ; => (...)
+```
+
+##### globUp <sub>`method`</sub>
+
+```text
+p->globUp(
+    g_pattern
+    [ ?first g_enable ]
+)
+=> list[Path] | nil
+```
+
+**描述**
+
+从当前路径向上逐级按 glob 模式匹配直接子项，按由近及远的顺序返回命中的相对路径，默认返回全部命中。起点为当前路径；当前路径是已存在的普通文件时从其父目录开始。每级目录按 fnmatch 规则匹配 `g_pattern`（`*`、`?`、字符类 `[seq]`/`[!seq]`；点开头名不特殊；模式针对单个条目名，不能含 `/`），再沿 `parent()` 上移到文件系统根；起点为相对路径时也能越过 `.` 继续向上。返回路径相对于起点目录：同一目录命中为 `<匹配路径>`，上一级为 `../<匹配路径>`，再上一级为 `../../<匹配路径>`。同一层命中按路径字符串升序排列。按目录条目名匹配，不要求目标存在；查找按词法进行，不解析符号链接与 `..`，需要规范化起点时先调用 `resolve()`。
+
+**参数**
+
+| 名称 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| g_pattern | str | | 单个条目名的 glob 模式；非字符串、空串、`.`、`..` 或含 `/` 时抛出 `ycException::ArgumentError` |
+| ?first g_enable | t / nil | nil | 可选；`t` 时找到首个命中即停止并仅返回该条目（仍为单元素列表），`nil` 时返回全部命中 |
+
+**返回值**
+
+`list[Path] | nil` — 从起点目录到根依次命中的相对路径列表；同一层按字符串升序，`?first t` 时至多一个元素；无命中返回 `nil`。
+
+**例程**
+
+```lisp
+; 在 /a/b/c 下，仅 /a/b/c/x.marker 与 /a/x.marker 存在时：
+ycPathLib::Path("/a/b/c")->globUp("*.marker")  ; => ("x.marker" "../../x.marker")
+ycPathLib::Path("/a/b/c")->globUp("*.marker" ?first t)  ; => ("x.marker")
+ycPathLib::Path("/a/b/c")->globUp("absent*")   ; => nil
+ycPathLib::Path("/a/b/file.txt")->globUp("file.txt")  ; => ("file.txt")
+ycPathLib::Path("/a")->globUp("a/b")           ; => 抛出 ycException::ArgumentError（模式含 `/`）
 ```
 
 #### 方法链
@@ -1715,7 +1751,7 @@ ycPathLib::ShellQuote("a;b|&>")      ; => "'a;b|&>'"
 + `load` / `loadi`：目标为目录或缺失，分别抛出 `NotFileError` / `PathNotFoundError`。
 + `iterdir` / `glob` / `rglob`：目标不是目录、符号链接断裂或缺失，分别抛出 `NotDirectoryError` / `BrokenSymlinkError` / `PathNotFoundError`。
 
-纯路径语法、参数类型、非法模式、密码类型、绝对或不可接受的 pattern 等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
+纯路径语法、非法 glob 模式（空串、`.`、`..` 或含 `/`）、参数类型、密码类型等调用方式错误抛出 `ycException::ArgumentError`；依赖模块未加载抛出 `ycException::DependencyError`；`HOME` 或当前文件不可用时抛出 `ycException::StateError`。
 
 ```lisp
 ycTry(

@@ -424,6 +424,7 @@ defclass(Path () (
     ; glob
     glob()
     rglob()
+    globUp()
 
     ; codec
     readJson()
