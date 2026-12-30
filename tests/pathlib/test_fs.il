@@ -340,6 +340,29 @@ let((p_deep l_hits)
     p_base->join("ycp_base.txt")->unlink()
 )
 
+; --- globUp: dotdot start ---
+let((saved_dir p_cwd)
+    p_base->join("ycp_dup.toml")->writeText("parent")
+    p_base->join("a")->join("ycp_dup.toml")->writeText("cwd")
+    p_cwd = p_base->join("a")->join("ycp_cwd_only.toml")
+    p_cwd->writeText("only")
+    saved_dir = getWorkingDir()
+    changeWorkingDir(p_base->join("a")->absolute()->str())
+    unwindProtect(
+        progn(
+            _Assert(_P("..")->globUp("ycp_cwd_only.toml") == nil
+                "globUp: dotdot start does not search current path")
+            _AssertSameStrs(_Sl(_P("..")->globUp("ycp_dup.toml"))
+                list("ycp_dup.toml")
+                "globUp: dotdot start searches parent only")
+        )
+        changeWorkingDir(saved_dir)
+    )
+    p_base->join("ycp_dup.toml")->unlink()
+    p_base->join("a")->join("ycp_dup.toml")->unlink()
+    p_cwd->unlink()
+)
+
 ; --- module entry ---
 let((p_wd)
     p_wd = ycPathLib::Cwd()

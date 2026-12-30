@@ -8,7 +8,7 @@
 
 ### 新增
 
-- `ycPathLib::Path` 新增 `globUp` 方法：从当前路径（当前路径为普通文件时从其父目录）逐级向上按 glob 模式匹配条目，按由近及远的顺序返回命中的相对路径；支持 `?first t` 找到首个命中即停止，未命中返回 `nil`。
+- `ycPathLib::Path` 新增 `globUp` 方法：从当前路径（当前路径为普通文件时从其父目录）逐级向上按 glob 模式匹配条目，起点先经 `resolve()` 规范化，按由近及远的顺序返回命中的相对路径；支持 `?first t` 找到首个命中即停止，未命中返回 `nil`。
 - 新增 `ycPretty` 模块：`Format`、`Print` 与不可变链式 `Formatter`，支持 list/table 字面量、映射形式、预算截断与 `?width`/`?indent` 多行布局（`?indent` 与 `Formatter->indent` 使用每层缩进空格数，默认 2）；`?maxLength` 同时作为展开与布局预算，自引用或高分支结构达到上限后提前停止展开与宽度判定；祖先容器环与 list 的 `cdr` 脊环按对象身份提前输出占位符，同一容器在兄弟位置重复仍正常展开。
 - `ycCollection::Dict` 新增 `getIn` 路径读取方法：按 `g_keys` 键列表逐层读取嵌套字典，整条路径共用 `?default`；中途缺键按 `?default` 处理，中途值不是 `Dict` 时抛出 `ycException::TypeError`。
 - `ycException::Error` 新增 `warn` 与 `print` 方法：`warn` 使用原生 `warn` 队列输出错误描述；`print` 把错误描述写入 `poport`、原生输出端口（含 `errport`、`woport`、文件端口）或 `ycIO` 包装端口，末尾追加换行，两者返回 `self`。

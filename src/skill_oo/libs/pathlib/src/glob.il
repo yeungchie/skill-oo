@@ -233,8 +233,8 @@ self->globUp = lambda((g_pattern \@key first "gg")  ; -> list[Path] | nil
     ;
     ; 起点为本路径；本路径是已存在的普通文件时从其父目录开始。每级目录的直接
     ; 子项按 fnmatch 规则匹配 g_pattern（*、?、字符类 [seq]/[!seq]；点开头名不特殊；
-    ; 模式针对单个条目名，不含 /），再沿 parent() 上移到文件系统根；按词法查找，
-    ; 不解析符号链接与 ".."。
+    ; 模式针对单个条目名，不含 /）。起点先经 resolve() 规范化为绝对路径（折叠
+    ; "."/".." 并解析符号链接），再沿 parent() 上移到文件系统根。
     ; 返回路径相对于起点目录：同一目录命中为 "<匹配路径>"，上一级为 "../<匹配路径>"，
     ; 再上一级为 "../../<匹配路径>"。同一层命中按路径字符串升序排列。
     ;
@@ -257,7 +257,7 @@ self->globUp = lambda((g_pattern \@key first "gg")  ; -> list[Path] | nil
             self->parent()
             self
         )
-        p_dir = p_start->absolute()
+        p_dir = p_start->resolve()
         t_prefix = ""
         while(p_dir
             l_levelStrs = nil
